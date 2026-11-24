@@ -87,14 +87,17 @@ The repository is designed for independent Python and C++ implementations of a s
 | Livy | Implemented | Planned |
 | Runtime environment defaults | Implemented | Planned |
 | Stylus Colors, Prompt, Spinner, TTY | Implemented | Planned |
-| Carmen, Scriptor, broader Runtime lifecycle | Planned or skeletal package namespaces | Planned |
+| Carmen | Planned or skeletal package namespaces | Planned |
+| Scriptor.JSON | Initial Python implementation: in-memory JSON parsing and serialization | Planned |
+| Scriptor.Config, Parsing, Fences; broader Runtime lifecycle | Planned or skeletal package namespaces | Planned |
 
-The `cpp/` directory is currently empty. The implemented Python Runtime settings, Livy, and Stylus APIs are documented in [Runtime](Runtime.md), [Livy](Livy.md), and [Stylus](Stylus.md). Those references describe current behavior; this architecture describes the broader component model.
+The `cpp/` directory is currently empty. The implemented Python Runtime settings, Livy, Scriptor.JSON, and Stylus APIs are documented in [Runtime](Runtime.md), [Livy](Livy.md), [Scriptor](Scriptor.md), and [Stylus](Stylus.md). Those references describe current behavior; this architecture describes the broader component model.
 
 ## Further reading
 
 - [Concepts](Concepts.md) explains the cross-language API approach and language-independent design ideas.
 - [Semantics](Semantics.md) defines expected failures and the shared behavioral contract.
 - [Runtime](Runtime.md) documents package environment defaults and current Runtime settings.
+- [Scriptor](Scriptor.md) documents in-memory interpretation utilities.
 - [Livy](Livy.md) documents the implemented Python logging and diagnostics API.
 - [Stylus](Stylus.md) documents the implemented Python terminal utilities.
