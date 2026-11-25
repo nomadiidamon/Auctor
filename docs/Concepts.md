@@ -28,7 +28,7 @@ The intended flow is to compose these responsibilities: read data with Carmen, i
 
 ## Generic, not domain-specific
 
-Auctor APIs should describe reusable operations rather than encode meanings from a consuming application. Configuration access can read or set a key without knowing what it means. Runtime owns namespaced package defaults and their in-memory values; Scriptor.Config will provide file persistence later. Category names are selected by consumers. A filesystem root provides context but does not grant or restrict authority.
+Auctor APIs should describe reusable operations rather than encode meanings from a consuming application. Configuration access can read or set a key without knowing what it means. Runtime owns namespaced package defaults and their in-memory values; Scriptor.Config will inspect and update configuration content in memory. Carmen or the caller handles reading and writing external sources. Category names are selected by consumers. A filesystem root provides context but does not grant or restrict authority.
 
 This separation keeps the package useful outside its source project and allows each component to be adopted independently.
 

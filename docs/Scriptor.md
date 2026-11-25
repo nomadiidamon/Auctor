@@ -1,8 +1,26 @@
 # Scriptor
 
 Scriptor interprets and transforms content in memory. It does not read or write
-files; Carmen owns filesystem access and may delegate content parsing or
-serialization to Scriptor.
+ files. Carmen or another caller owns filesystem access and can decide whether
+to replace an external source with content returned by Scriptor.
+
+## Shared content contract
+
+The package-level Scriptor contract defines `ContentFormat` (`JSON`, `INI`,
+`ENV`), `DetectionStatus` (`DETECTED`, `UNKNOWN`, `AMBIGUOUS`), and the immutable
+`FormatDetection` result. An unknown result has no format or candidates; an
+ambiguous result lists multiple candidates instead of guessing. The
+`Auctor.Scriptor.Parsing.detect_format` function uses an explicit format hint
+first, then a recognized filename extension, then content inspection. It never
+reads the named file. Assignment-only INI/ENV content is ambiguous unless a
+hint or recognized extension resolves it; unknown extensions do not prevent
+content inspection.
+
+`ScriptorError` is the base for Scriptor-specific failures, and
+`UnsupportedOperationError` identifies operations a helper does not support.
+Format helpers return transformed in-memory content; preservation limitations
+must be documented by the operation that has them. Scriptor does not select
+paths, read files, or persist results.
 
 ## JSON
 
@@ -62,6 +80,22 @@ replacing their siblings; a field set to `None` is removed, while lists are
 replaced as a whole. This is convenient for applying partial configuration
 updates.
 
+## JSON configuration content
+
+`Auctor.Scriptor.Config.JSON` reads and edits top-level entries in standard
+JSON object content. `get_value` reads a value; `set_value`, `add_entry`, and
+`remove_entry` return updated content strings and never mutate the input.
+Missing keys and duplicate additions raise `KeyError`; malformed JSON keeps
+the standard decoder error, and non-object JSON raises `TypeError`.
+
+Edits preserve unrelated source text, including whitespace, ordering, and
+nested value formatting. Replaced or added values use standard compact JSON
+serialization. New entries follow the existing compact or multiline layout;
+an empty multiline object uses two-space indentation. Removing the sole entry
+returns a compact empty object. Only standard JSON is accepted, not JSONC, and
+the config helper currently addresses top-level keys rather than JSON Pointer
+paths.
+
 ### Strict input and JSON Lines
 
 `strict=True` asks parsing and serialization to reject special numeric values
@@ -74,6 +108,25 @@ This format is useful for logs and batches of independent records.
 
 ## Planned areas
 
-`Config`, `Parsing`, and `Fences` are package namespaces for future in-memory
-configuration, pattern recognition, and fenced-block utilities. They do not
-currently expose implementations.
+`Config.JSON` provides in-memory top-level JSON content edits. INI and ENV
+configuration helpers are also implemented. `Fences` operations remain
+planned. `Parsing` currently exposes format detection as well as its namespace
+for future pattern recognition. The shared contract is available from
+`Auctor.Scriptor`.
+
+## Config facade
+
+`Auctor.Scriptor.Config` exposes `get_value`, `set_value`, `add_entry`, and
+`remove_entry` for content strings. Pass `format_hint` or `filename` to resolve
+formats when inspection alone is inconclusive; explicit hints take precedence
+over filenames. INI calls also require `section`. Reads return values, while
+edits return new content strings and leave the input unchanged. Unknown or
+ambiguous formats raise `FormatDetectionError`, whose `detection` attribute
+retains the full result. The facade never reads paths or persists returned
+content; Carmen or the caller owns those decisions.
+
+The facade currently supports simple top-level JSON keys, INI section options,
+and ENV assignment names. Nested JSON edits remain available through the JSON
+value helpers, not this content facade. ENV values are strings and sectionless
+assignment content is ambiguous between INI and ENV unless a hint or recognized
+filename resolves it.

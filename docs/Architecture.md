@@ -34,7 +34,7 @@ Auctor
 | Scriptor | Interpret and transform information in memory | JSON, Config, Parsing, Fences |
 | Stylus | Provide terminal-facing utilities | Colors, TTY, Prompt, Spinner |
 
-Package settings stay Auctor-owned. Runtime aggregates package defaults into a namespaced in-memory mapping; Scriptor.Config will provide file persistence later.
+Package settings stay Auctor-owned. Runtime aggregates package defaults into a namespaced in-memory mapping. Scriptor.Config will interpret and edit configuration content in memory; Carmen or the caller owns file access and persistence.
 
 The architectural boundary is: **Carmen moves information between the filesystem and memory; Scriptor interprets it in memory; Stylus mediates with the terminal; Livy records what happened.** Runtime coordinates lifecycle rather than owning those domain responsibilities.
 
@@ -89,7 +89,12 @@ The repository is designed for independent Python and C++ implementations of a s
 | Stylus Colors, Prompt, Spinner, TTY | Implemented | Planned |
 | Carmen | Planned or skeletal package namespaces | Planned |
 | Scriptor.JSON | Initial Python implementation: in-memory JSON parsing and serialization | Planned |
-| Scriptor.Config, Parsing, Fences; broader Runtime lifecycle | Planned or skeletal package namespaces | Planned |
+| Scriptor shared contract | Python format, detection-result, and operation-error types | Initial implementation |
+| Scriptor.Config.JSON | Python top-level JSON configuration reads and targeted content-string edits | Initial implementation |
+| Scriptor.Config.INI/ENV | Python sectioned INI and assignment-based ENV content reads and targeted edits | Initial implementation |
+| Scriptor.Parsing format detection | Python explicit-hint, filename, and conservative content detection for JSON, INI, and ENV | Initial implementation |
+| Scriptor.Config facade | Python in-memory get/set/add/remove dispatch with detection errors | Initial implementation |
+| Scriptor.Parsing patterns, Fences; broader Runtime lifecycle | Planned or skeletal package namespaces | Planned |
 
 The `cpp/` directory is currently empty. The implemented Python Runtime settings, Livy, Scriptor.JSON, and Stylus APIs are documented in [Runtime](Runtime.md), [Livy](Livy.md), [Scriptor](Scriptor.md), and [Stylus](Stylus.md). Those references describe current behavior; this architecture describes the broader component model.
 
