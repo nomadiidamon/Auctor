@@ -1,4 +1,4 @@
-# Runtime
+@page runtime_readme Runtime Package README
 
 Runtime currently aggregates package environment defaults into an Auctor-owned in-memory mapping. The broader runtime lifecycle for other Auctor services remains planned.
 
@@ -16,15 +16,15 @@ shutdown_auctor()
 
 Examples:
 
-- [runtime_initialize.py](../../../../examples/python/runtime/runtime_initialize.py)
-- [runtime_environment.py](../../../../examples/python/runtime/runtime_environment.py)
-- [Auctor environment defaults](../../../../examples/python/auctor)
+- [runtime_initialize.py](https://github.com/nomadiidamon/Auctor/blob/main/examples/python/runtime/runtime_initialize.py)
+- [runtime_environment.py](https://github.com/nomadiidamon/Auctor/blob/main/examples/python/runtime/runtime_environment.py)
+- [Auctor environment defaults](https://github.com/nomadiidamon/Auctor/tree/main/examples/python/auctor)
 
 ## Documentation
 
-- Full reference: [docs/Runtime.md](../../../../docs/Runtime.md)
-- Architecture: [docs/Architecture.md](../../../../docs/Architecture.md)
-- Tests: [python/tests/Runtime](../../../../python/tests/Runtime)
+- Full reference: [Runtime](https://nomadiidamon.github.io/Auctor/runtime.html)
+- Architecture: [Architecture](https://nomadiidamon.github.io/Auctor/architecture.html)
+- Tests: [python/tests/Runtime](https://github.com/nomadiidamon/Auctor/tree/main/python/tests/Runtime)
 
 ## Running Runtime tests
 

@@ -1,4 +1,4 @@
-"""Run every Auctor Python example (Auctor, Runtime, Livy, Scriptor, Stylus); the exit code is nonzero if any module fails."""
+"""Run every Auctor Python example (Auctor, Runtime, Livy, Carmen, Scriptor, Stylus); the exit code is nonzero if any module fails."""
 import subprocess
 import sys
 from pathlib import Path
@@ -8,6 +8,7 @@ RUNNERS = {
     "Auctor": "Auctor/run_examples.py",
     "Runtime": "Runtime/run_examples.py",
     "Livy": "Livy/run_examples.py",
+    "Carmen": "Carmen/run_examples.py",
     "Scriptor": "Scriptor/run_scriptor_examples.py",
     "Stylus": "Stylus/run_examples.py",
 }

@@ -1,4 +1,4 @@
-# Scriptor
+@page scriptor Scriptor
 
 Scriptor interprets and transforms content in memory. It does not read or write
  files. Carmen or another caller owns filesystem access and can decide whether

@@ -1027,6 +1027,8 @@ WARN_LOGFILE           =
 # Note: If this tag is empty the current directory is searched.
 
 INPUT                  = README.md \
+                         CONTRIBUTING.md \
+                         CODE_OF_CONDUCT.md \
                          docs/ \
                          python/src/ \
                          examples/

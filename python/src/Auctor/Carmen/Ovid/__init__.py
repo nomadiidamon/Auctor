@@ -1,5 +1,5 @@
 """Ovid: writing and editing on the filesystem.
 
-Future writes may use Scriptor to serialize or format values before writing.
-No filesystem operations are implemented here yet.
+Planned: atomic writes and read-modify-write edits that return `True` or
+`False`, recorded in the shared Herodotus operation history. Not implemented yet.
 """

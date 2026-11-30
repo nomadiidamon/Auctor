@@ -1,4 +1,4 @@
-# Auctor Architecture
+@page architecture Auctor Architecture
 
 Auctor: A standalone utility library for diagnostics, filesystem operations, data processing, and terminal interaction. Its components have distinct responsibilities so applications can use them independently and implementations can evolve without importing application-specific policy.
 
@@ -42,7 +42,7 @@ The architectural boundary is: **Carmen moves information between the filesystem
 
 - Cicero may delegate format interpretation to Scriptor, such as parsing JSON after reading file contents.
 - Ovid may delegate serialization or formatting to Scriptor before writing the result.
-- Carmen operations are intended to return simple public outcomes, report diagnostic detail through Livy, and record attempted operations in Herodotus history.
+- Carmen operations return simple public outcomes, report diagnostic detail through an injected Livy, and record attempted operations in Herodotus history. Herodotus does this today; Cicero and Ovid will use the same history and recording helper.
 - Stylus is a terminal utility group and does not depend on Livy.
 - Consumers choose their own category names and domain meanings; Auctor does not impose application configuration, authorization, or policy.
 
@@ -87,7 +87,8 @@ The repository is designed for independent Python and C++ implementations of a s
 | Livy | Implemented | Planned |
 | Runtime environment defaults | Implemented | Planned |
 | Stylus Colors, Prompt, Spinner, TTY | Implemented | Planned |
-| Carmen | Planned or skeletal package namespaces | Planned |
+| Carmen.Herodotus | Python discovery (`exists`, `list_dir`, `find`, `stat`), mutation (`make_dir`, `remove_*`, `copy`, `move`), and bounded operation history with outcomes; Livy reporting and Runtime defaults | Planned |
+| Carmen.Cicero, Carmen.Ovid | Planned or skeletal package namespaces | Planned |
 | Scriptor.JSON | Initial Python implementation: in-memory JSON parsing and serialization | Planned |
 | Scriptor shared contract | Python format, detection-result, and operation-error types | Initial implementation |
 | Scriptor.Config.JSON | Python top-level JSON configuration reads and targeted content-string edits | Initial implementation |
@@ -97,13 +98,15 @@ The repository is designed for independent Python and C++ implementations of a s
 | Scriptor.Fences, XML, YAML, Python, CPP, Lua | Python fenced-block discovery, format detection, and in-memory conversion; code is recognized, never translated | Initial implementation |
 | Scriptor.Parsing patterns; broader Runtime lifecycle | Planned or skeletal package namespaces | Planned |
 
-The `cpp/` directory is currently empty. The implemented Python Runtime settings, Livy, Scriptor.JSON, and Stylus APIs are documented in [Runtime](Runtime.md), [Livy](Livy.md), [Scriptor](Scriptor.md), and [Stylus](Stylus.md). Those references describe current behavior; this architecture describes the broader component model.
+The `cpp/` directory is currently empty. The implemented Python Runtime settings, Livy, Carmen.Herodotus, Scriptor.JSON, and Stylus APIs are documented in [Runtime](https://nomadiidamon.github.io/Auctor/runtime.html), [Livy](https://nomadiidamon.github.io/Auctor/livy.html), [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html) and [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html), [Scriptor](https://nomadiidamon.github.io/Auctor/scriptor.html), and [Stylus](https://nomadiidamon.github.io/Auctor/stylus.html). Those references describe current behavior; this architecture describes the broader component model.
 
 ## Further reading
 
-- [Concepts](Concepts.md) explains the cross-language API approach and language-independent design ideas.
-- [Semantics](Semantics.md) defines expected failures and the shared behavioral contract.
-- [Runtime](Runtime.md) documents package environment defaults and current Runtime settings.
-- [Scriptor](Scriptor.md) documents in-memory interpretation utilities.
-- [Livy](Livy.md) documents the implemented Python logging and diagnostics API.
-- [Stylus](Stylus.md) documents the implemented Python terminal utilities.
+- [Concepts](https://nomadiidamon.github.io/Auctor/concepts.html) explains the cross-language API approach and language-independent design ideas.
+- [Semantics](https://nomadiidamon.github.io/Auctor/semantics.html) defines expected failures and the shared behavioral contract.
+- [Runtime](https://nomadiidamon.github.io/Auctor/runtime.html) documents package environment defaults and current Runtime settings.
+- [Scriptor](https://nomadiidamon.github.io/Auctor/scriptor.html) documents in-memory interpretation utilities.
+- [Livy](https://nomadiidamon.github.io/Auctor/livy.html) documents the implemented Python logging and diagnostics API.
+- [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html) documents the filesystem component, its shared conventions, and its status.
+- [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html) documents the implemented Python discovery, mutation, and operation history API.
+- [Stylus](https://nomadiidamon.github.io/Auctor/stylus.html) documents the implemented Python terminal utilities.

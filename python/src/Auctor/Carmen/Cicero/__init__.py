@@ -1,5 +1,5 @@
 """Cicero: reading from the filesystem.
 
-Future reads may pass file contents to Scriptor for in-memory interpretation.
-No filesystem operations are implemented here yet.
+Planned: all-or-nothing reads that return content or `None`, recorded in the
+shared Herodotus operation history. Not implemented yet.
 """

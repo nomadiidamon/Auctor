@@ -1,4 +1,4 @@
-# Livy
+@page livy_readme Livy Package README
 
 Livy is Auctor's logging and diagnostics context. A `Livy` object owns a log file, named categories, and its own last-failure record.
 
@@ -27,9 +27,9 @@ with Livy("App", path="logs") as livy:
 
 ## Documentation
 
-- Full reference: [docs/Livy.md](../../../../docs/Livy.md)
-- Examples: [examples/python/livy](../../../../examples/python/livy)
-- Tests: [python/tests/Livy](../../../../python/tests/Livy)
+- Full reference: [Livy](https://nomadiidamon.github.io/Auctor/livy.html)
+- Examples: [examples/python/livy](https://github.com/nomadiidamon/Auctor/tree/main/examples/python/livy)
+- Tests: [python/tests/Livy](https://github.com/nomadiidamon/Auctor/tree/main/python/tests/Livy)
 
 ## Running the Livy tests
 

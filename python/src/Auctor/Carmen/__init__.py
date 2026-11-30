@@ -1,5 +1,7 @@
 """Carmen: filesystem interaction (Cicero, Ovid, Herodotus).
 
-Future file operations may delegate in-memory parsing and serialization to
-Scriptor. Carmen itself remains responsible for moving data to and from files.
+Herodotus (discovery, mutation, and operation history) is implemented.
+Cicero (reading) and Ovid (writing and editing) are planned. Carmen moves
+data to and from files; Scriptor interprets it in memory. Import components
+from their own packages, for example `Auctor.Carmen.Herodotus`.
 """

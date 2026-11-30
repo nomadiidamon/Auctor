@@ -1,4 +1,4 @@
-"""Uninstall the editable Auctor package, then clean artifacts; then delegate to Livy and Stylus."""
+"""Uninstall the editable Auctor package, then clean artifacts; then delegate to each component's clean tool."""
 import argparse
 import subprocess
 import sys
@@ -6,7 +6,7 @@ from pathlib import Path
 
 TOOLS_DIR = Path(__file__).resolve().parent
 PACKAGE_NAME = "auctor-utils"
-CLEAN_TOOLS = ["Auctor", "Runtime", "Livy", "Scriptor", "Stylus"]
+CLEAN_TOOLS = ["Auctor", "Runtime", "Livy", "Carmen", "Scriptor", "Stylus"]
 
 
 def main() -> int:
