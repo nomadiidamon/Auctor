@@ -154,6 +154,13 @@ def test_json_lines_round_trip_and_ignore_blank_lines():
     assert serialize_json_lines([]) == ""
 
 
+def test_json_lines_split_only_on_newlines():
+    content = '{"a": "x\u2028y"}\r\n{"b": 2}\n'
+
+    assert parse_json_lines(content) == [{"a": "x\u2028y"}, {"b": 2}]
+    assert parse_json_lines(content.encode()) == [{"a": "x\u2028y"}, {"b": 2}]
+
+
 def test_json_pointer_get_decodes_escaped_tokens_and_indexes_arrays():
     document = {"a/b": {"~key": ["zero", "one"]}}
 

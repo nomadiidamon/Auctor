@@ -33,7 +33,9 @@ def serialize_json(
 
 def parse_json_lines(content: str | bytes | bytearray, *, strict: bool = False) -> list[Any]:
 	"""Parse non-empty JSON Lines records into a list."""
-	return [parse_json(line, strict=strict) for line in content.splitlines() if line.strip()]
+	# Only \n ends a record; splitlines would also break on U+2028 and similar inside strings.
+	lines = content.split(b"\n" if isinstance(content, (bytes, bytearray)) else "\n")
+	return [parse_json(line, strict=strict) for line in lines if line.strip()]
 
 
 def serialize_json_lines(values: Iterable[Any], *, strict: bool = False) -> str:

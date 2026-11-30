@@ -15,9 +15,13 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
+yaml = [
+    "pyyaml>=6.0"
+]
 dev = [
     "pytest>=7.0",
-    "chardet>=5.2"
+    "chardet>=5.2",
+    "pyyaml>=6.0"
 ]
 
 [project.urls]

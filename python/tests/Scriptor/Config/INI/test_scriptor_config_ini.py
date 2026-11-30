@@ -50,4 +50,26 @@ def test_ini_config_workflow_returns_updated_content():
 	content = add_entry(content, "service", "enabled", "yes")
 	assert get_value(content, "service", "mode") == "new"
 	content = remove_entry(content, "service", "enabled")
+
+
+def test_ini_config_edits_cover_continuation_lines():
+	content = "[s]\na = 1\n  b = 2\nc = 3\n"
+
+	assert get_value(content, "s", "b") is None
+	assert set_value(content, "s", "a", "9") == "[s]\na = 9\nc = 3\n"
+	assert remove_entry(content, "s", "a") == "[s]\nc = 3\n"
+	with pytest.raises(KeyError):
+		set_value(content, "s", "b", "x")
+
+
+def test_ini_config_rejects_injection_through_names_and_values():
+	content = "[s]\na=1\n"
+	with pytest.raises(ValueError):
+		set_value(content, "s", "a", "1\n[x]\nb=2")
+	with pytest.raises(ValueError):
+		add_entry(content, "s", "b=2\n[x]\nc", "1")
+	with pytest.raises(ValueError):
+		add_entry(content, "s]\n[x", "b", "1")
+	with pytest.raises(ValueError):
+		add_entry(content, "s", " padded ", "1")
 	assert get_value(content, "service", "enabled") is None

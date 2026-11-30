@@ -54,12 +54,11 @@ def _scan_value(content: str, position: int) -> int:
 def _object_members(content: str) -> tuple[list[tuple[str, int, int]], int]:
 	if not isinstance(content, str):
 		raise TypeError("JSON configuration content must be a string")
-	value = parse_json(content)
+	value = parse_json(content, strict=True)
 	if not isinstance(value, dict):
 		raise TypeError("JSON configuration content must contain an object")
 
 	position = _skip_whitespace(content, 0) + 1
-	closing = len(content) - 1
 	members = []
 	while True:
 		position = _skip_whitespace(content, position)
@@ -87,19 +86,22 @@ def get_value(content: str, key: str, default: object = None) -> object:
 	_validate_key(key)
 	if not isinstance(content, str):
 		raise TypeError("JSON configuration content must be a string")
-	value = parse_json(content)
+	value = parse_json(content, strict=True)
 	if not isinstance(value, dict):
 		raise TypeError("JSON configuration content must contain an object")
 	return value.get(key, default)
 
 
 def set_value(content: str, key: str, value: object) -> str:
-	"""Replace an existing top-level value without rewriting other source text."""
+	"""Replace an existing top-level value without rewriting other source text.
+
+	With duplicate keys the last occurrence is replaced, matching what readers see.
+	"""
 	_validate_key(key)
 	members, _ = _object_members(content)
-	for member_key, value_start, value_end in members:
+	for member_key, value_start, value_end in reversed(members):
 		if member_key == key:
-			return content[:value_start] + serialize_json(value) + content[value_end:]
+			return content[:value_start] + serialize_json(value, strict=True) + content[value_end:]
 	raise KeyError(key)
 
 
@@ -109,34 +111,29 @@ def add_entry(content: str, key: str, value: object) -> str:
 	members, closing = _object_members(content)
 	if any(member_key == key for member_key, _, _ in members):
 		raise KeyError(key)
-	entry = f"{serialize_json(key)}: {serialize_json(value)}"
+	entry = f"{serialize_json(key)}: {serialize_json(value, strict=True)}"
 	whitespace_start = closing
 	while whitespace_start > 0 and content[whitespace_start - 1].isspace():
 		whitespace_start -= 1
 
+	# Layout comes from the object's own braces, not newlines outside them.
+	opening = _skip_whitespace(content, 0)
+	newline = "\r\n" if "\r\n" in content else "\n"
+
 	if not members:
-		if "\n" in content:
-			newline = "\r\n" if "\r\n" in content else "\n"
+		if "\n" in content[opening + 1:closing]:
 			return content[:whitespace_start] + newline + "  " + entry + content[whitespace_start:]
 		return content[:whitespace_start] + entry + content[whitespace_start:]
 
-	if "\n" in content:
-		newline = "\r\n" if "\r\n" in content else "\n"
-		first_key_start = _skip_whitespace(content, _skip_whitespace(content, 0) + 1)
-		line_start = content.rfind(newline, 0, first_key_start) + len(newline)
+	first_key_start = _skip_whitespace(content, opening + 1)
+	if "\n" in content[opening + 1:first_key_start]:
+		line_start = content.rfind("\n", 0, first_key_start) + 1
 		indent = content[line_start:first_key_start]
 		return content[:whitespace_start] + "," + newline + indent + entry + content[whitespace_start:]
 	return content[:whitespace_start] + ", " + entry + content[whitespace_start:]
 
 
-def remove_entry(content: str, key: str) -> str:
-	"""Remove a top-level entry while leaving other entries and text intact."""
-	_validate_key(key)
-	members, closing = _object_members(content)
-	index = next((index for index, member in enumerate(members) if member[0] == key), None)
-	if index is None:
-		raise KeyError(key)
-
+def _remove_member(content: str, members: list[tuple[str, int, int]], closing: int, index: int) -> str:
 	key_start = _skip_whitespace(content, _skip_whitespace(content, 0) + 1)
 	for _, _, value_end in members[:index]:
 		key_start = _skip_whitespace(content, value_end)
@@ -152,6 +149,20 @@ def remove_entry(content: str, key: str) -> str:
 		return content[:previous_value_end] + content[value_end:]
 	opening = _skip_whitespace(content, 0)
 	return content[:opening + 1] + content[closing:]
+
+
+def remove_entry(content: str, key: str) -> str:
+	"""Remove a top-level entry (every duplicate) while leaving other text intact."""
+	_validate_key(key)
+	members, _ = _object_members(content)
+	if all(member[0] != key for member in members):
+		raise KeyError(key)
+	while True:
+		members, closing = _object_members(content)
+		indexes = [index for index, member in enumerate(members) if member[0] == key]
+		if not indexes:
+			return content
+		content = _remove_member(content, members, closing, indexes[-1])
 
 
 __all__ = ["get_value", "set_value", "add_entry", "remove_entry"]

@@ -94,7 +94,8 @@ The repository is designed for independent Python and C++ implementations of a s
 | Scriptor.Config.INI/ENV | Python sectioned INI and assignment-based ENV content reads and targeted edits | Initial implementation |
 | Scriptor.Parsing format detection | Python explicit-hint, filename, and conservative content detection for JSON, INI, and ENV | Initial implementation |
 | Scriptor.Config facade | Python in-memory get/set/add/remove dispatch with detection errors | Initial implementation |
-| Scriptor.Parsing patterns, Fences; broader Runtime lifecycle | Planned or skeletal package namespaces | Planned |
+| Scriptor.Fences, XML, YAML, Python, CPP, Lua | Python fenced-block discovery, format detection, and in-memory conversion; code is recognized, never translated | Initial implementation |
+| Scriptor.Parsing patterns; broader Runtime lifecycle | Planned or skeletal package namespaces | Planned |
 
 The `cpp/` directory is currently empty. The implemented Python Runtime settings, Livy, Scriptor.JSON, and Stylus APIs are documented in [Runtime](Runtime.md), [Livy](Livy.md), [Scriptor](Scriptor.md), and [Stylus](Stylus.md). Those references describe current behavior; this architecture describes the broader component model.
 

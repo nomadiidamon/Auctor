@@ -79,5 +79,26 @@ def test_json_config_workflow_reads_updates_and_removes_values():
 	content = add_entry(content, "version", 2)
 	content = remove_entry(content, "enabled")
 
-	assert json.loads(content) == {"name": "release", "version": 2}
 	assert get_value(content, "version") == 2
+	assert json.loads(content) == {"name": "release", "version": 2}
+
+
+def test_json_config_add_ignores_newlines_outside_the_object():
+	assert add_entry('{"a": 1}\n', "b", 2) == '{"a": 1, "b": 2}\n'
+	assert add_entry("{}\n", "b", 2) == '{"b": 2}\n'
+	assert add_entry('{\r\n  "a": 1\r\n}\r\n', "b", 2) == '{\r\n  "a": 1,\r\n  "b": 2\r\n}\r\n'
+
+
+def test_json_config_duplicate_keys_follow_the_effective_value():
+	content = '{"a": 1, "b": 0, "a": 2}'
+
+	assert get_value(content, "a") == 2
+	assert set_value(content, "a", 3) == '{"a": 1, "b": 0, "a": 3}'
+	assert remove_entry(content, "a") == '{"b": 0}'
+
+
+def test_json_config_rejects_non_standard_numbers():
+	with pytest.raises(ValueError):
+		set_value('{"a": 1}', "a", float("nan"))
+	with pytest.raises(ValueError):
+		get_value('{"a": NaN}', "a")

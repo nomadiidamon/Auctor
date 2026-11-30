@@ -8,6 +8,7 @@ _SECTION = re.compile(r"^[ \t]*\[([^]]+)\][ \t]*(?:[#;].*)?(?:\r?\n)?$")
 _OPTION = re.compile(
 	r"^(?P<indent>[ \t]*)(?P<key>[^#;=:\s][^=:]*?)(?P<before>[ \t]*)(?P<delimiter>[=:])(?P<after>[ \t]*)(?P<value>.*?)(?P<newline>\r?\n)?$"
 )
+_LINE = re.compile(r"[^\n]*\n|[^\n]+")
 
 
 def _parse(content: str) -> configparser.ConfigParser:
@@ -19,10 +20,23 @@ def _parse(content: str) -> configparser.ConfigParser:
 
 
 def _validate_names(section: str, key: str) -> None:
-	if not isinstance(section, str) or not section:
-		raise ValueError("INI section names must be non-empty strings")
-	if not isinstance(key, str) or not key or key.lstrip().startswith(("#", ";")):
-		raise ValueError("INI keys must be non-empty strings")
+	if not isinstance(section, str) or not section or any(char in section for char in "]\r\n"):
+		raise ValueError("INI section names must be non-empty strings without ']' or line breaks")
+	if (
+		not isinstance(key, str)
+		 or not key
+		 or key != key.strip()
+		 or key.startswith(("#", ";", "["))
+		 or any(char in key for char in "=:\r\n")
+	):
+		raise ValueError("INI keys must be non-empty, trimmed strings without '=', ':' or line breaks")
+
+
+def _validate_value(value: str) -> None:
+	if not isinstance(value, str):
+		raise TypeError("INI values must be strings")
+	if "\n" in value or "\r" in value:
+		raise ValueError("INI values cannot contain line breaks")
 
 
 def get_value(content: str, section: str, key: str, default: str | None = None) -> str | None:
@@ -37,12 +51,12 @@ def _section_ranges(content: str) -> list[tuple[str, int, int]]:
 	position = 0
 	current_name = ""
 	current_start = 0
-	for line in content.splitlines(keepends=True):
+	for line in _LINE.findall(content):
 		section_match = _SECTION.fullmatch(line)
 		if section_match:
 			if current_name:
 				ranges.append((current_name, current_start, position))
-			current_name = section_match.group(1).strip()
+			current_name = section_match.group(1)
 			current_start = position + len(line)
 		position += len(line)
 	if current_name:
@@ -50,24 +64,46 @@ def _section_ranges(content: str) -> list[tuple[str, int, int]]:
 	return ranges
 
 
+def _continuation_end(lines: list[str], index: int, indent: int) -> int:
+	"""Return the index of the last line of the option's value, including indented continuations."""
+	last = index
+	for position in range(index + 1, len(lines)):
+		text = lines[position].strip()
+		if not text or text[0] in "#;":
+			continue
+		if len(lines[position]) - len(lines[position].lstrip(" \t")) <= indent:
+			break
+		last = position
+	return last
+
+
 def _find_option(content: str, section: str, key: str) -> tuple[int, int, re.Match[str]] | None:
+	"""Locate an option; the span covers its continuation lines, the match is its first line."""
 	for name, start, end in _section_ranges(content):
 		if name != section:
 			continue
+		lines = _LINE.findall(content[start:end])
+		index = 0
 		position = start
-		for line in content[start:end].splitlines(keepends=True):
-			match = _OPTION.fullmatch(line)
-			if match and match.group("key").strip().casefold() == key.casefold():
-				return position, position + len(line), match
-			position += len(line)
+		while index < len(lines):
+			match = _OPTION.fullmatch(lines[index])
+			if not match:
+				position += len(lines[index])
+				index += 1
+				continue
+			last = _continuation_end(lines, index, len(match.group("indent")))
+			span = sum(len(line) for line in lines[index:last + 1])
+			if match.group("key").strip().casefold() == key.casefold():
+				return position, position + span, match
+			position += span
+			index = last + 1
 	return None
 
 
 def set_value(content: str, section: str, key: str, value: str) -> str:
 	"""Replace an existing option value while retaining delimiter and comments."""
 	_validate_names(section, key)
-	if not isinstance(value, str):
-		raise TypeError("INI values must be strings")
+	_validate_value(value)
 	_parse(content)
 	found = _find_option(content, section, key)
 	if found is None:
@@ -89,8 +125,7 @@ def set_value(content: str, section: str, key: str, value: str) -> str:
 def add_entry(content: str, section: str, key: str, value: str) -> str:
 	"""Add an option to an existing section or append a new section."""
 	_validate_names(section, key)
-	if not isinstance(value, str):
-		raise TypeError("INI values must be strings")
+	_validate_value(value)
 	parser = _parse(content)
 	if parser.has_option(section, key):
 		raise KeyError((section, key))

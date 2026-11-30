@@ -1,5 +1,7 @@
 """Content-string configuration operations that never perform filesystem I/O."""
 
+from types import ModuleType
+
 from Auctor.Scriptor import ContentFormat, FormatDetectionError
 from Auctor.Scriptor.Parsing import detect_format
 
@@ -17,7 +19,7 @@ def _resolve_format(
 	return detection.format
 
 
-def _helper(format_value: ContentFormat) -> object:
+def _helper(format_value: ContentFormat) -> ModuleType:
 	return {
 		ContentFormat.JSON: JSON,
 		ContentFormat.INI: INI,
@@ -36,7 +38,6 @@ def get_value(
 ) -> object:
 	"""Read a config value from content, requiring a section for INI."""
 	format_value = _resolve_format(content, format_hint, filename)
-	helper = _helper(format_value)
 	if format_value is ContentFormat.INI:
 		if section is None:
 			raise ValueError("INI operations require a section")
