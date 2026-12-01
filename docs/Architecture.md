@@ -17,7 +17,8 @@ Auctor
 |   |-- JSON
 |   |-- Config
 |   |-- Parsing
-|   `-- Fences
+|   |-- Fences
+|   `-- Lines
 `-- Stylus
     |-- Colors
     |-- TTY
@@ -31,7 +32,7 @@ Auctor
 | Runtime | Aggregate package defaults and coordinate lifecycle | Environment mapping; other managed services as implemented |
 | Livy | Logging, categories, diagnostics, and last-failure tracking | `Livy`, `Category`, `Failure` |
 | Carmen | Move information between the filesystem and memory | Cicero (read), Ovid (write), Herodotus (discovery, mutation, and operation history) |
-| Scriptor | Interpret and transform information in memory | JSON, Config, Parsing, Fences |
+| Scriptor | Interpret and transform information in memory | JSON, Config, Parsing, Fences, Lines |
 | Stylus | Provide terminal-facing utilities | Colors, TTY, Prompt, Spinner |
 
 Package settings stay Auctor-owned. Runtime aggregates package defaults into a namespaced in-memory mapping. Scriptor.Config will interpret and edit configuration content in memory; Carmen or the caller owns file access and persistence.
@@ -96,6 +97,7 @@ The repository is designed for independent Python and C++ implementations of a s
 | Scriptor.Parsing format detection | Python explicit-hint, filename, and conservative content detection for JSON, INI, and ENV | Initial implementation |
 | Scriptor.Config facade | Python in-memory get/set/add/remove dispatch with detection errors | Initial implementation |
 | Scriptor.Fences, XML, YAML, Python, CPP, Lua | Python fenced-block discovery, format detection, and in-memory conversion; code is recognized, never translated | Initial implementation |
+| Scriptor.Lines | Python `LineReader` for in-memory line-by-line reading with exact line endings | Planned |
 | Scriptor.Parsing patterns; broader Runtime lifecycle | Planned or skeletal package namespaces | Planned |
 
 The `cpp/` directory is currently empty. The implemented Python Runtime settings, Livy, Carmen.Herodotus, Scriptor.JSON, and Stylus APIs are documented in [Runtime](https://nomadiidamon.github.io/Auctor/runtime.html), [Livy](https://nomadiidamon.github.io/Auctor/livy.html), [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html) and [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html), [Scriptor](https://nomadiidamon.github.io/Auctor/scriptor.html), and [Stylus](https://nomadiidamon.github.io/Auctor/stylus.html). Those references describe current behavior; this architecture describes the broader component model.

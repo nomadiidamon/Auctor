@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 TOOLS_DIR = Path(__file__).resolve().parent
-SECTIONS = ["contract", "parsing", "json", "config", "fences", "yaml", "xml", "python", "cpp", "lua"]
+SECTIONS = ["contract", "parsing", "json", "config", "fences", "lines", "yaml", "xml", "python", "cpp", "lua"]
 
 
 def main() -> int:

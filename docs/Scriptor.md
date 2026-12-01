@@ -129,6 +129,36 @@ write extra entries. Config JSON edits accept only standard JSON; with duplicate
 keys, `set_value` changes the last occurrence (the one readers see) and
 `remove_entry` removes every occurrence.
 
+## Lines
+
+`Auctor.Scriptor.Lines.LineReader` reads the lines of a string one at a time.
+It is built from text that is already in memory, so reading cannot fail: the
+end of the text is reported with `None`. A typical flow is a Carmen read that
+returns text, then a `LineReader` over it.
+
+```python
+from Auctor.Scriptor.Lines import LineReader
+
+reader = LineReader(text)
+while (line := reader.read_next_line()) is not None:
+	print(reader.line_number, line)
+```
+
+- `read_next_line()` returns the next line and advances; `peek_line()` returns it
+  without advancing. Both return `None` at the end, and an empty line is `"\n"`,
+  never `None`.
+- `line_number` is the number of lines read so far (0 before the first read), and
+  `is_exhausted` is true when no line remains.
+- `reset()` returns to the start.
+- Lines end only at `\n`, `\r\n`, or `\r`. Form feeds and Unicode separators such as
+  `U+2028`, which `str.splitlines()` would split on, stay inside their line.
+- Endings are kept by default (`keepends=True`), so joining every line rebuilds
+  the text exactly. `keepends=False` strips them. Text ending with a line break
+  has no trailing empty line.
+- The reader holds the text it was given, so memory use equals the text size.
+  Streaming very large files is not covered.
+- A non-string argument raises `TypeError`.
+
 ## Config facade
 
 `Auctor.Scriptor.Config` exposes `get_value`, `set_value`, `add_entry`, and

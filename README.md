@@ -13,7 +13,7 @@ Auctor was developed by extracting common logic from [Domus-AI](https://github.c
 - [Livy](https://nomadiidamon.github.io/Auctor/livy.html): Python logging and diagnostics reference.
 - [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html): filesystem component overview, shared conventions, and status.
 - [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html): Python filesystem discovery, mutation, and operation history reference.
-- [Scriptor](https://nomadiidamon.github.io/Auctor/scriptor.html): Python in-memory parsing, serialization, configuration, and fence reference.
+- [Scriptor](https://nomadiidamon.github.io/Auctor/scriptor.html): Python in-memory parsing, serialization, configuration, fence, and line reader reference.
 - [Stylus](https://nomadiidamon.github.io/Auctor/stylus.html): Python terminal utility reference.
 
 ## Project status
