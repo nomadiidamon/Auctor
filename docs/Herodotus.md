@@ -2,7 +2,7 @@
 
 Herodotus is the part of Carmen that discovers and changes the filesystem and keeps the history of Carmen operations. `Herodotus` is an object: each instance has an optional `root`, an `OperationHistory`, and an optional Livy category.
 
-Herodotus is implemented in Python. The C++ implementation is planned. See [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html) for the shared conventions and for [Cicero](https://nomadiidamon.github.io/Auctor/cicero.html) and the planned Ovid, which use the same history.
+Herodotus is implemented in Python. The C++ implementation is planned. See [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html) for the shared conventions and for [Cicero](https://nomadiidamon.github.io/Auctor/cicero.html) and [Ovid](https://nomadiidamon.github.io/Auctor/ovid.html), which use the same history.
 
 ## Package layout
 
@@ -33,7 +33,7 @@ herodotus = Herodotus(root="project", history=None, livy=None)
 - A wrong type for any argument raises `TypeError`. An empty string for `root` raises `ValueError`.
 - With a `Livy`, Herodotus uses the category `Carmen.Herodotus` (`create_category` is idempotent). With a `Category`, that category is used as given.
 - Herodotus never creates, initializes, or shuts down a Livy. The caller owns its lifecycle, and an uninitialized Livy behaves as described in [Livy](https://nomadiidamon.github.io/Auctor/livy.html).
-- Several instances, and Cicero and (later) Ovid, can share one timeline by passing the same `OperationHistory`.
+- Several instances, and Cicero and Ovid, can share one timeline by passing the same `OperationHistory`.
 
 ## Paths
 
@@ -101,7 +101,7 @@ Every history record carries an `OperationOutcome`. `succeeded` is true only for
 | `WRONG_TYPE` | A file was expected and a directory found, or the reverse (`IsADirectoryError`, `NotADirectoryError`) | `error` |
 | `OTHER_ERROR` | Any other `OSError`, for example a non-empty directory passed to `remove_dir`, a directory copied into itself, or a refused symlink | `error` |
 | `TOO_LARGE`, `ENCODING_ERROR` | Never from Herodotus. Cicero produces them (a `max_bytes` limit, a decode failure). | `error` |
-| `NO_MATCH` | Never yet. Reserved for Ovid's edits. | `warning` |
+| `NO_MATCH` | Never from Herodotus. Ovid produces it when `replace_text` finds nothing to replace. | `warning` |
 
 Livy only sets its last failure for `error`, so a missing target does not set it. See [Livy](https://nomadiidamon.github.io/Auctor/livy.html).
 
@@ -125,7 +125,7 @@ len(history)
 |---|---|
 | `sequence` | Starts at 1 and only increases, even across `clear()` |
 | `operation` | Method name, for example `"list_dir"` |
-| `component` | `"Herodotus"`, `"Cicero"` (later `"Ovid"`) |
+| `component` | `"Herodotus"`, `"Cicero"`, or `"Ovid"` |
 | `path` | The resolved path as a string. For `copy` and `move`, the source. |
 | `target` | The destination for `copy` and `move`, otherwise `None` |
 | `succeeded`, `outcome` | The simple result and the reason |
@@ -137,7 +137,7 @@ len(history)
 
 Convenience passthroughs on `Herodotus`: `get_history()`, `get_last_operation()` and `clear_history()`. Herodotus is the historian, so it is the only component with `clear_history()`; Cicero and Ovid cannot clear a history they may share.
 
-`EditReport` (`outcome`, `count`) is defined for Ovid's edit operations. Herodotus does not use it.
+`EditReport` (`outcome`, `count`) is filled in by Ovid's edit operations (`replace_text`, `insert_text`). Herodotus does not use it.
 
 ### Settings
 

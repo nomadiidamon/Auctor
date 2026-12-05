@@ -1,7 +1,14 @@
 """Carmen: filesystem interaction (Cicero, Ovid, Herodotus).
 
-Herodotus (discovery, mutation, and operation history) and Cicero (reading)
-are implemented. Ovid (writing and editing) is planned. Carmen moves
-data to and from files; Scriptor interprets it in memory. Import components
-from their own packages, for example `Auctor.Carmen.Herodotus`.
+Cicero reads, Ovid writes and edits, and Herodotus covers discovery, mutation,
+and the operation history they share. Carmen moves data to and from files;
+Scriptor interprets it in memory. The main classes are re-exported here;
+settings classes and result types live in the component packages, for
+example `Auctor.Carmen.Herodotus`.
 """
+
+from .Cicero import Cicero
+from .Herodotus import Herodotus, OperationHistory
+from .Ovid import Ovid
+
+__all__ = ["Cicero", "Ovid", "Herodotus", "OperationHistory"]

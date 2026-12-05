@@ -26,7 +26,7 @@ Simple return values keep callers from needing a general public Result/Error fra
 - **Herodotus** records which Carmen operation was attempted and its outcome.
 - **Carmen** exposes the operation's simple success or failure value.
 
-For example, an expected text-read failure returns a non-value, with the cause available through diagnostics and the failed attempt represented in Carmen history. In this repository the history and Livy integration is implemented for Herodotus operations and Cicero's reads. Ovid's writes are not implemented yet and will follow the same rules. See [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html) and [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html).
+For example, an expected text-read failure returns a non-value, with the cause available through diagnostics and the failed attempt represented in Carmen history. In this repository the history and Livy integration is implemented for Herodotus operations, Cicero's reads, and Ovid's writes and edits. See [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html) and [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html).
 
 A predicate such as `exists` answers a question, so `False` is a normal answer and not a failure. It is recorded in history as a successful operation and is not reported to Livy.
 

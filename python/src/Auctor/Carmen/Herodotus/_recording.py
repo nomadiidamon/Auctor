@@ -7,7 +7,7 @@ from typing import Any, Callable, NamedTuple, Optional, TypeVar
 from Auctor.Carmen._contract import FAILURE_EXCEPTIONS, PathLike
 from Auctor.Livy import Category, Livy
 
-from .history import OperationHistory, OperationOutcome
+from .history import EditReport, OperationHistory, OperationOutcome
 
 T = TypeVar("T")
 
@@ -80,8 +80,12 @@ class Recorder:
         *,
         target: Optional[PathLike] = None,
         log: bool = True,
+        report: Optional[EditReport] = None,
     ) -> Any:
-        """Return the action's value, or `failure` after an expected failure."""
+        """Return the action's value, or `failure` after an expected failure.
+
+        A supplied `report` receives the outcome and count before this returns.
+        """
         try:
             result = action()
         except OperationFailed as exc:
@@ -95,11 +99,15 @@ class Recorder:
             self.history.record(
                 operation, self.component, path, OperationOutcome.SUCCEEDED, target=target, count=count
             )
+            if report is not None:
+                report.outcome, report.count = OperationOutcome.SUCCEEDED, count
             return result
 
         self.history.record(
             operation, self.component, path, outcome, target=target, error=error
         )
+        if report is not None:
+            report.outcome, report.count = outcome, None
         if log and self._category is not None:
             report = (
                 self._category.warning if outcome in _WARNING_OUTCOMES else self._category.error

@@ -28,7 +28,7 @@ The full documentation is published at [nomadiidamon.github.io/Auctor](https://n
 | Livy | Logging, categories, diagnostics, and last-failure tracking | Implemented | [Livy](https://nomadiidamon.github.io/Auctor/livy.html) |
 | Carmen.Herodotus | Filesystem discovery, mutation, and operation history | Implemented | [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html), [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html) |
 | Carmen.Cicero | Reading files | Implemented | [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html), [Cicero](https://nomadiidamon.github.io/Auctor/cicero.html) |
-| Carmen.Ovid | Writing and editing files | Planned | [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html) |
+| Carmen.Ovid | Writing and editing files | Implemented | [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html), [Ovid](https://nomadiidamon.github.io/Auctor/ovid.html) |
 | Scriptor | In-memory JSON, configuration (JSON, INI, ENV), format detection, fenced-block conversion, and line reading | Implemented; parsing patterns planned | [Scriptor](https://nomadiidamon.github.io/Auctor/scriptor.html) |
 | Stylus | Colors, TTY detection, prompts, and spinners | Implemented | [Stylus](https://nomadiidamon.github.io/Auctor/stylus.html) |
 

@@ -18,7 +18,7 @@ Auctor was developed by extracting common logic from [Domus-AI](https://github.c
 
 ## Project status
 
-The Python package is the current implementation. Livy, Carmen.Herodotus, Carmen.Cicero, and Stylus Colors, Prompt, Spinner, and TTY are implemented. Carmen.Ovid (writing) is planned. Runtime provides package environment-default aggregation; broader Runtime lifecycle and some Scriptor features remain planned or skeletal. The `cpp/` directory is reserved for the planned C++ implementation and is currently empty. See [Architecture](https://nomadiidamon.github.io/Auctor/architecture.html) for component status.
+The Python package is the current implementation. Livy, Carmen.Herodotus, Carmen.Cicero, Carmen.Ovid, and Stylus Colors, Prompt, Spinner, and TTY are implemented. Runtime provides package environment-default aggregation; broader Runtime lifecycle and some Scriptor features remain planned or skeletal. The `cpp/` directory is reserved for the planned C++ implementation and is currently empty. See [Architecture](https://nomadiidamon.github.io/Auctor/architecture.html) for component status.
 
 ## Python
 

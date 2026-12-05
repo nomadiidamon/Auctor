@@ -9,8 +9,8 @@ Scope: the Python implementation of `Auctor.Carmen`, in this order: **Herodotus*
 | Phase 1: Herodotus (code, tests, examples, tooling, docs) | **Done** |
 | Scriptor `LineReader` | **Done** (`Auctor.Scriptor.Lines`) |
 | Phase 2: Cicero (code, tests, examples, docs) | **Done** |
-| Phase 3: Ovid | Next |
-| Final doc sweep | Herodotus and Cicero parts done; Ovid parts remain |
+| Phase 3: Ovid (code, tests, examples, docs) | **Done** |
+| Final doc sweep | **Done** |
 
 Sections 1 to 8 below are the original plan and are kept as written, except where marked. Section 0 records what was actually built.
 
@@ -36,6 +36,17 @@ Sections 1 to 8 below are the original plan and are kept as written, except wher
 - **Baseline**: the full suite passes (1017 tests).
 - `TOO_LARGE` and `ENCODING_ERROR` now have producers and tests. `NO_MATCH` and `EditReport` still wait for Ovid.
 
+### Phase 3 result
+
+- **Code** (`python/src/Auctor/Carmen/Ovid/`): `ovid.py`, `environment.py`, `__init__.py`. `OvidEnvironmentDefaults` (`ENCODING`, `ERRORS`, `ATOMIC`, `CREATE_PARENTS`) is registered in `Runtime._default_providers`. `Auctor.Carmen` now re-exports `Cicero`, `Ovid`, `Herodotus` and `OperationHistory`.
+- **API**: `write_text`, `write_bytes`, `write_lines`, `append_text`, `append_bytes`, `truncate`, `replace_text`, `insert_text`. Ovid takes `atomic` and `create_parents` in the constructor as well as `encoding` and `errors`.
+- **Atomic write**: temp file with a random name in the destination directory, `fsync`, then `os.replace`. Existing permission bits are copied; a new file follows the umask; a symlink destination is written through. `overwrite=False` hard-links the temp file into place, so a lost race is `ALREADY_EXISTS` and a filesystem without hard links fails rather than writing in place. The temp file is always removed.
+- **Edits**: `replace_text` and `insert_text` decode strictly whatever `errors` is, except `surrogateescape`, so a lossy policy cannot corrupt a file on write-back. `insert_text` with an offset past the end raises `ValueError` (not recorded). Empty `old` or insert `text` and `count=0` raise `ValueError`.
+- **`EditReport`**: `Recorder.run` gained a `report` argument, so the report is filled in even when the history keeps nothing.
+- **Tests** (`python/tests/Carmen/Ovid/`): 78 passing, in four files (ovid, livy, environment, examples). **Examples**: `ovid_01_write` to `ovid_04_history`. `NO_MATCH` and write-side `ENCODING_ERROR` now have producers and tests.
+- **Docs**: new `docs/Ovid.md`. Updated `docs/Carmen.md`, `docs/Architecture.md`, `docs/Semantics.md`, `docs/Runtime.md`, `docs/Herodotus.md`, the READMEs, and the Carmen package docstring. Fixed the C++ column of the Architecture status table for Cicero.
+- **Baseline**: the full suite passes (1095 tests). Linux with Python 3.14 only; Windows has not been run.
+
 ### Deviations from this plan
 
 - `_attempt` became `Recorder.run(operation, path, action, failure, *, target=None, log=True)` in `Herodotus/_recording.py`. Besides the recorder, that module has `OperationFailed(outcome, message)` for expected failures that are not an `OSError`, `Done(value, count)` for successes that carry a count, and `classify(exc)`.
@@ -45,7 +56,7 @@ Sections 1 to 8 below are the original plan and are kept as written, except wher
 - `find` checks the base is a directory first, because older glob implementations return nothing for a bad base.
 - `FileInfo` has `to_dict()`, and is exported with the other Herodotus names.
 - Added `docs/Herodotus.md` and a Carmen README, which the plan did not list.
-- Re-exporting `Cicero`, `Ovid`, `Herodotus` and `OperationHistory` from `Auctor.Carmen` stays in Phase 3, as planned. Import from the component packages until then.
+- Re-exporting `Cicero`, `Ovid`, `Herodotus` and `OperationHistory` from `Auctor.Carmen` was done in Phase 3, as planned.
 
 ### Known limitations carried forward
 
@@ -68,7 +79,7 @@ These are documented in `docs/Herodotus.md`. Decide in later phases whether any 
 
 ## 1. Current state
 
-- Original state, before Phase 1: all four `Carmen` `__init__.py` files were docstring-only skeletons. Herodotus is now implemented (section 0); Cicero and Ovid are still skeletons.
+- Original state, before Phase 1: all four `Carmen` `__init__.py` files were docstring-only skeletons. Herodotus, Cicero and Ovid are now all implemented (section 0).
 - Architecture intent (`docs/Architecture.md`, `docs/Semantics.md`, `docs/Concepts.md`):
   - Carmen moves information between the filesystem and memory. Scriptor interprets it. Livy explains failures. Carmen does not interpret content.
   - Cicero reads. Ovid writes and edits. Herodotus covers discovery, mutation, and operation history.
@@ -504,5 +515,5 @@ New work that came out of these decisions:
 1. ~~Phase 1: Herodotus~~ (done: `_contract.py`, history types, `_recording.py`, defaults, `Herodotus`, Runtime registration, tests, examples, tooling, docs).
 2. ~~Scriptor `LineReader`~~ (done: `Scriptor/Lines`, tests, examples, tooling, docs).
 3. ~~Phase 2: Cicero~~ (done, including `open_lines`).
-4. **Next:** Phase 3: Ovid, with its tests, examples, and docs.
-5. Final doc sweep: Ovid parts of the Architecture status, README, Semantics, Runtime scope, and `docs/Carmen.md`. The Herodotus and Cicero parts are done.
+4. ~~Phase 3: Ovid~~ (done).
+5. ~~Final doc sweep~~ (done).

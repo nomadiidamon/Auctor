@@ -8,15 +8,15 @@ Carmen moves information between the filesystem and memory. It does not interpre
 |---|---|---|
 | Herodotus | Discovery, mutation, and the history of Carmen operations | Implemented. See [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html). |
 | Cicero | Reading files | Implemented. See [Cicero](https://nomadiidamon.github.io/Auctor/cicero.html). |
-| Ovid | Writing and editing files | Planned; the package namespace is a skeleton |
+| Ovid | Writing and editing files | Implemented. See [Ovid](https://nomadiidamon.github.io/Auctor/ovid.html). |
 
-The C++ implementation is planned and will follow the same contract. Implementation order is Herodotus, then Cicero, then Ovid, because Cicero and Ovid use the history and recording helper that Herodotus defines.
+The C++ implementation is planned and will follow the same contract. Implementation order was Herodotus, then Cicero, then Ovid, because Cicero and Ovid use the history and recording helper that Herodotus defines.
 
-`Auctor.Carmen` does not re-export the components yet. Import them from their own packages, for example `from Auctor.Carmen.Herodotus import Herodotus`.
+`Auctor.Carmen` re-exports `Cicero`, `Ovid`, `Herodotus` and `OperationHistory`, so `from Auctor.Carmen import Ovid` works. Settings classes and result types such as `OperationOutcome` and `EditReport` are imported from the component packages, for example `from Auctor.Carmen.Herodotus import EditReport`.
 
 ## Shared conventions
 
-These apply to every Carmen component. Herodotus and Cicero follow them today; Ovid will.
+These apply to every Carmen component.
 
 - **Classes, not functions.** Carmen has no module-level convenience functions and no hidden global state. Every instance takes `root`, `history` and `livy` explicitly.
 - **`root` is context, not authorization.** `root / path` is plain `pathlib` composition. An absolute path replaces `root` and `..` is allowed. Carmen never restricts which files can be reached.
@@ -37,19 +37,21 @@ The simple return value says whether an operation worked. `OperationOutcome` in 
 
 ## Typical flow
 
-Ovid is not available yet. Until then, a caller writes with the standard library, and reads with Cicero. Herodotus handles the rest. Sharing one history gives one timeline:
+Cicero reads and Ovid writes. Herodotus handles the rest. Sharing one history gives one timeline:
 
 ```python
-from Auctor.Carmen.Cicero import Cicero
-from Auctor.Carmen.Herodotus import Herodotus, OperationHistory
+from Auctor.Carmen import Cicero, Herodotus, OperationHistory, Ovid
 from Auctor.Livy import Livy
 
 history = OperationHistory()
 with Livy("App", path="logs") as livy:
     herodotus = Herodotus(root="data", history=history, livy=livy)
     cicero = Cicero(root="data", history=history, livy=livy)
-    if herodotus.make_dir("backup") and herodotus.copy("config.json", "backup/config.json"):
-        text = cicero.read_text("backup/config.json")  # None after an expected failure
+    ovid = Ovid(root="data", history=history, livy=livy)
+    if herodotus.make_dir("backup"):
+        text = cicero.read_text("config.json")  # None after an expected failure
+        if text is not None:
+            ovid.write_text("backup/config.json", text, overwrite=False)
     for record in history.failures():
         print(record.component, record.operation, record.outcome.value)
 ```
@@ -58,7 +60,7 @@ with Livy("App", path="logs") as livy:
 
 These are current properties of the Python implementation. [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html) explains each one in its "Implementation details and limitations" section.
 
-- Operations are not atomic across multiple steps. `move` without `overwrite` has a check-then-act race, an in-place `copy` with `overwrite` can leave a partial file, and a recursive `copy` has no rollback.
+- Operations are not atomic across multiple steps. `move` without `overwrite` has a check-then-act race, an in-place `copy` with `overwrite` can leave a partial file, and a recursive `copy` has no rollback. Ovid's atomic write is the model if Herodotus needs improving. Ovid's appends and `truncate` are in place, and its edits are read, change, write with no lock; see [Ovid](https://nomadiidamon.github.io/Auctor/ovid.html).
 - Only the history is thread-safe. There is no file locking or cross-process coordination.
 - `root` gives no containment. This is intended and will not change.
 - History is in memory, bounded, and per instance unless shared. It is not persisted.
@@ -67,9 +69,8 @@ These are current properties of the Python implementation. [Herodotus](https://n
 
 ## Not yet implemented
 
-- Ovid writes and edits.
 - File locking, history persistence, directory watching, encoding detection, and streaming reads of very large files.
-- Convenience readers and writers that call Scriptor, such as reading JSON. (`Cicero.open_lines` is the one exception: it returns a Scriptor `LineReader`.)
+- Convenience readers and writers that call Scriptor, such as reading or writing JSON. (`Cicero.open_lines` is the one exception: it returns a Scriptor `LineReader`.)
 - Runtime lifecycle management of Carmen objects. Runtime only supplies defaults today.
 - The C++ implementation.
 
