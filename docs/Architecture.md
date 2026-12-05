@@ -43,7 +43,7 @@ The architectural boundary is: **Carmen moves information between the filesystem
 
 - Cicero may delegate format interpretation to Scriptor, such as parsing JSON after reading file contents.
 - Ovid may delegate serialization or formatting to Scriptor before writing the result.
-- Carmen operations return simple public outcomes, report diagnostic detail through an injected Livy, and record attempted operations in Herodotus history. Herodotus does this today; Cicero and Ovid will use the same history and recording helper.
+- Carmen operations return simple public outcomes, report diagnostic detail through an injected Livy, and record attempted operations in Herodotus history. Herodotus and Cicero do this today; Ovid will use the same history and recording helper.
 - Stylus is a terminal utility group and does not depend on Livy.
 - Consumers choose their own category names and domain meanings; Auctor does not impose application configuration, authorization, or policy.
 
@@ -89,7 +89,8 @@ The repository is designed for independent Python and C++ implementations of a s
 | Runtime environment defaults | Implemented | Planned |
 | Stylus Colors, Prompt, Spinner, TTY | Implemented | Planned |
 | Carmen.Herodotus | Python discovery (`exists`, `list_dir`, `find`, `stat`), mutation (`make_dir`, `remove_*`, `copy`, `move`), and bounded operation history with outcomes; Livy reporting and Runtime defaults | Planned |
-| Carmen.Cicero, Carmen.Ovid | Planned or skeletal package namespaces | Planned |
+| Carmen.Cicero | Python all-or-nothing reads (`read_text`, `read_bytes`, `read_chunk`, `open_lines`) with a `max_bytes` limit; history, Livy reporting and Runtime defaults | Implemented |
+| Carmen.Ovid | Planned or skeletal package namespace | Planned |
 | Scriptor.JSON | Initial Python implementation: in-memory JSON parsing and serialization | Planned |
 | Scriptor shared contract | Python format, detection-result, and operation-error types | Initial implementation |
 | Scriptor.Config.JSON | Python top-level JSON configuration reads and targeted content-string edits | Initial implementation |
@@ -100,7 +101,7 @@ The repository is designed for independent Python and C++ implementations of a s
 | Scriptor.Lines | Python `LineReader` for in-memory line-by-line reading with exact line endings | Planned |
 | Scriptor.Parsing patterns; broader Runtime lifecycle | Planned or skeletal package namespaces | Planned |
 
-The `cpp/` directory is currently empty. The implemented Python Runtime settings, Livy, Carmen.Herodotus, Scriptor.JSON, and Stylus APIs are documented in [Runtime](https://nomadiidamon.github.io/Auctor/runtime.html), [Livy](https://nomadiidamon.github.io/Auctor/livy.html), [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html) and [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html), [Scriptor](https://nomadiidamon.github.io/Auctor/scriptor.html), and [Stylus](https://nomadiidamon.github.io/Auctor/stylus.html). Those references describe current behavior; this architecture describes the broader component model.
+The `cpp/` directory is currently empty. The implemented Python Runtime settings, Livy, Carmen.Herodotus, Carmen.Cicero, Scriptor.JSON, and Stylus APIs are documented in [Runtime](https://nomadiidamon.github.io/Auctor/runtime.html), [Livy](https://nomadiidamon.github.io/Auctor/livy.html), [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html), [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html) and [Cicero](https://nomadiidamon.github.io/Auctor/cicero.html), [Scriptor](https://nomadiidamon.github.io/Auctor/scriptor.html), and [Stylus](https://nomadiidamon.github.io/Auctor/stylus.html). Those references describe current behavior; this architecture describes the broader component model.
 
 ## Further reading
 

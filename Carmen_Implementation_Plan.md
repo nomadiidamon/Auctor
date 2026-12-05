@@ -8,9 +8,9 @@ Scope: the Python implementation of `Auctor.Carmen`, in this order: **Herodotus*
 |---|---|
 | Phase 1: Herodotus (code, tests, examples, tooling, docs) | **Done** |
 | Scriptor `LineReader` | **Done** (`Auctor.Scriptor.Lines`) |
-| Phase 2: Cicero | Next |
-| Phase 3: Ovid | Not started |
-| Final doc sweep | Herodotus parts done; Cicero and Ovid parts remain |
+| Phase 2: Cicero (code, tests, examples, docs) | **Done** |
+| Phase 3: Ovid | Next |
+| Final doc sweep | Herodotus and Cicero parts done; Ovid parts remain |
 
 Sections 1 to 8 below are the original plan and are kept as written, except where marked. Section 0 records what was actually built.
 
@@ -22,6 +22,19 @@ Sections 1 to 8 below are the original plan and are kept as written, except wher
 - **Tooling**: `python/tools/Carmen/{run_tests,run_examples,clean}.py` and `python/scripts/Carmen/*.{sh,bat}`, registered in the aggregate `run_tests.py`, `run_all_examples.py` and `clean.py`. The aggregate shell and batch scripts under `python/scripts/` hold no per-module lists, so they needed no change.
 - **Docs**: new `docs/Carmen.md`, `docs/Herodotus.md`, and `python/src/Auctor/Carmen/README.md`. Updated `README.md`, `docs/Architecture.md`, `docs/Semantics.md`, `docs/Runtime.md`, the Carmen package docstrings, and the aggregate tool docstrings. Every documentation page now has a Doxygen `@page` (or `@mainpage`) marker, `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` were added to the Doxygen `INPUT`, and links between pages use the GitHub Pages URLs (only the root `README.md` uses file links).
 - **Baseline**: the full suite passes (923 tests).
+
+### Phase 2 result
+
+- **Code** (`python/src/Auctor/Carmen/Cicero/`): `cicero.py`, `environment.py`, `__init__.py`. `CiceroEnvironmentDefaults` (`ENCODING`, `ERRORS`) is registered in `Runtime._default_providers`.
+- **API**: `read_text`, `read_bytes`, `read_chunk`, and `open_lines`. `Cicero` also takes `encoding` and `errors` in the constructor, which override the Runtime snapshot.
+- **`open_lines`** (promoted from the deferred list): reads the whole file up front, then returns a Scriptor `LineReader` (`keepends=True` by default), or `None` after a failure. It is recorded as one `open_lines` operation. It is the first Carmen import of Scriptor.
+- **`max_bytes`**: one extra byte is read to detect an oversize file, so the check does not trust `stat`. An oversize file is `TOO_LARGE`, never truncated.
+- **Validation**: an unknown encoding or error handler raises `LookupError` up front, including a bad Runtime setting at construction. Invalid arguments are not recorded in history.
+- **History ownership**: only Herodotus has `clear_history()`. Cicero and Ovid expose `history`, `get_history()` and `get_last_operation()` only; the owner of the history object can call `history.clear()`.
+- **Tests** (`python/tests/Carmen/Cicero/`): 44 passing, in four files (cicero, livy, environment, examples). **Examples**: `cicero_01_read_text` to `cicero_04_open_lines`.
+- **Docs**: new `docs/Cicero.md`. Updated `docs/Carmen.md`, `docs/Architecture.md`, `docs/Semantics.md`, `docs/Runtime.md`, `docs/Scriptor.md`, `docs/Herodotus.md`, the READMEs, and the Carmen package docstring.
+- **Baseline**: the full suite passes (1017 tests).
+- `TOO_LARGE` and `ENCODING_ERROR` now have producers and tests. `NO_MATCH` and `EditReport` still wait for Ovid.
 
 ### Deviations from this plan
 
@@ -42,7 +55,7 @@ These are documented in `docs/Herodotus.md`. Decide in later phases whether any 
 - `copy` with `overwrite` writes in place and can leave a partial file. Recursive `copy` has no rollback. Ovid's atomic write is the model if this needs improving.
 - A non-empty `remove_dir` is classified `OTHER_ERROR`; there is no dedicated outcome.
 - Invalid arguments (including an embedded NUL in a path) are not recorded in history.
-- `NO_MATCH`, `TOO_LARGE` and `ENCODING_ERROR` have no producer yet. Cicero and Ovid must add a test that produces each one. `EditReport` is defined but unused until Ovid.
+- `NO_MATCH` has no producer yet, and Ovid must add a test that produces it. `EditReport` is defined but unused until Ovid. Cicero now produces `TOO_LARGE` and `ENCODING_ERROR`; Ovid's encode failure should add a test for `ENCODING_ERROR` on the write side.
 - Tests ran on Linux with Python 3.14 only. The package supports 3.10 and newer, and Windows has not been run.
 
 ### What Cicero and Ovid should reuse
@@ -490,6 +503,6 @@ New work that came out of these decisions:
 
 1. ~~Phase 1: Herodotus~~ (done: `_contract.py`, history types, `_recording.py`, defaults, `Herodotus`, Runtime registration, tests, examples, tooling, docs).
 2. ~~Scriptor `LineReader`~~ (done: `Scriptor/Lines`, tests, examples, tooling, docs).
-3. **Next:** Phase 2: Cicero, with its tests, examples, and docs.
-4. Phase 3: Ovid, with its tests, examples, and docs.
-5. Final doc sweep: Cicero and Ovid parts of the Architecture status, README, Semantics, Runtime scope, and `docs/Carmen.md`. The Herodotus parts are done.
+3. ~~Phase 2: Cicero~~ (done, including `open_lines`).
+4. **Next:** Phase 3: Ovid, with its tests, examples, and docs.
+5. Final doc sweep: Ovid parts of the Architecture status, README, Semantics, Runtime scope, and `docs/Carmen.md`. The Herodotus and Cicero parts are done.

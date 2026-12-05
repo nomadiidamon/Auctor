@@ -7,7 +7,7 @@ Carmen moves information between the filesystem and memory. It does not interpre
 | Component | Responsibility | Python status |
 |---|---|---|
 | Herodotus | Discovery, mutation, and the history of Carmen operations | Implemented. See [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html). |
-| Cicero | Reading files | Planned; the package namespace is a skeleton |
+| Cicero | Reading files | Implemented. See [Cicero](https://nomadiidamon.github.io/Auctor/cicero.html). |
 | Ovid | Writing and editing files | Planned; the package namespace is a skeleton |
 
 The C++ implementation is planned and will follow the same contract. Implementation order is Herodotus, then Cicero, then Ovid, because Cicero and Ovid use the history and recording helper that Herodotus defines.
@@ -16,12 +16,13 @@ The C++ implementation is planned and will follow the same contract. Implementat
 
 ## Shared conventions
 
-These apply to every Carmen component. Herodotus follows them today; Cicero and Ovid will.
+These apply to every Carmen component. Herodotus and Cicero follow them today; Ovid will.
 
 - **Classes, not functions.** Carmen has no module-level convenience functions and no hidden global state. Every instance takes `root`, `history` and `livy` explicitly.
 - **`root` is context, not authorization.** `root / path` is plain `pathlib` composition. An absolute path replaces `root` and `..` is allowed. Carmen never restricts which files can be reached.
 - **Expected failures are values.** A read returns `None`, discovery returns an empty list, a mutation returns `False`, and a predicate answers `False` as a normal answer. Invalid arguments raise `TypeError` or `ValueError`. Unexpected exceptions propagate. See [Semantics](https://nomadiidamon.github.io/Auctor/semantics.html).
 - **Every attempt is recorded.** A shared `OperationHistory` records the operation, resolved path, outcome, and error text of each attempt, successful or not. File content is never recorded.
+- **Herodotus owns the history.** Only Herodotus can clear an `OperationHistory` (`clear_history()`), because the history may be shared. Cicero and Ovid expose `history`, `get_history()` and `get_last_operation()` but no way to clear it; the owner of the history object can call `history.clear()`.
 - **Diagnostics are injected.** Carmen reports failures to a `Livy` or `Category` supplied by the caller, using the category `Carmen.<Component>`. It never creates or initializes a Livy, so without one nothing is logged and no warning is raised.
 - **No parsing.** Carmen moves text and bytes. Composition with Scriptor is the caller's job.
 - **Settings are snapshots.** Defaults live under `Carmen.<Component>` in Runtime and are read when an object is created. Constructor arguments override them.
@@ -36,18 +37,21 @@ The simple return value says whether an operation worked. `OperationOutcome` in 
 
 ## Typical flow
 
-Cicero and Ovid are not available yet. Until then, a caller reads and writes with the standard library and uses Herodotus for the rest:
+Ovid is not available yet. Until then, a caller writes with the standard library, and reads with Cicero. Herodotus handles the rest. Sharing one history gives one timeline:
 
 ```python
-from Auctor.Carmen.Herodotus import Herodotus
+from Auctor.Carmen.Cicero import Cicero
+from Auctor.Carmen.Herodotus import Herodotus, OperationHistory
 from Auctor.Livy import Livy
 
+history = OperationHistory()
 with Livy("App", path="logs") as livy:
-    herodotus = Herodotus(root="data", livy=livy)
+    herodotus = Herodotus(root="data", history=history, livy=livy)
+    cicero = Cicero(root="data", history=history, livy=livy)
     if herodotus.make_dir("backup") and herodotus.copy("config.json", "backup/config.json"):
-        herodotus.remove_file("config.json.old")
-    for record in herodotus.history.failures():
-        print(record.operation, record.outcome.value)
+        text = cicero.read_text("backup/config.json")  # None after an expected failure
+    for record in history.failures():
+        print(record.component, record.operation, record.outcome.value)
 ```
 
 ## Known limitations
@@ -63,9 +67,9 @@ These are current properties of the Python implementation. [Herodotus](https://n
 
 ## Not yet implemented
 
-- Cicero reads and Ovid writes and edits.
+- Ovid writes and edits.
 - File locking, history persistence, directory watching, encoding detection, and streaming reads of very large files.
-- Convenience readers and writers that call Scriptor, such as reading JSON.
+- Convenience readers and writers that call Scriptor, such as reading JSON. (`Cicero.open_lines` is the one exception: it returns a Scriptor `LineReader`.)
 - Runtime lifecycle management of Carmen objects. Runtime only supplies defaults today.
 - The C++ implementation.
 

@@ -8,10 +8,11 @@ from Auctor.environment import EnvironmentDefaults, EnvironmentValue
 
 
 def _default_providers() -> tuple[Callable[[], EnvironmentDefaults], ...]:
+    from Auctor.Carmen.Cicero import CiceroEnvironmentDefaults
     from Auctor.Carmen.Herodotus import HerodotusEnvironmentDefaults
     from Auctor.Stylus.TTY import TTYEnvironmentDefaults
 
-    return (HerodotusEnvironmentDefaults, TTYEnvironmentDefaults)
+    return (CiceroEnvironmentDefaults, HerodotusEnvironmentDefaults, TTYEnvironmentDefaults)
 
 
 def _validate_overrides(values: Mapping[str, EnvironmentValue]) -> dict[str, EnvironmentValue]:

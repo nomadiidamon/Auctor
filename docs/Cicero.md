@@ -1,0 +1,85 @@
+@page cicero Cicero
+
+Cicero is the part of Carmen that reads files. A read is all-or-nothing: it returns the whole content, or `None` after an expected failure. `Cicero` is an object with an optional `root`, a shared `OperationHistory`, an optional Livy category, and default text settings.
+
+Cicero is implemented in Python. The C++ implementation is planned. See [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html) for the conventions shared by all components.
+
+## Constructing
+
+```python
+from Auctor.Carmen.Cicero import Cicero
+
+cicero = Cicero(root="data", history=None, livy=None, encoding=None, errors=None)
+```
+
+| Argument | Meaning |
+|---|---|
+| `root` | Path context, as in [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html#paths). Not a sandbox. |
+| `history` | An `OperationHistory` to record into. `None` creates a private one. |
+| `livy` | A `Livy` (category `Carmen.Cicero`) or a `Category`. `None` disables diagnostics. |
+| `encoding`, `errors` | Default text decoding. `None` uses the Runtime settings below. |
+
+An unknown encoding or error-handler name raises `LookupError`, a wrong type raises `TypeError`. Cicero never creates or shuts down a Livy.
+
+## Operations
+
+| Method | Returns | Failure value |
+|---|---|---|
+| `read_text(path, encoding=None, errors=None, max_bytes=None)` | `str` | `None` |
+| `read_bytes(path, max_bytes=None)` | `bytes` | `None` |
+| `read_chunk(path, offset, size)` | `bytes` | `None` |
+| `open_lines(path, encoding=None, errors=None, max_bytes=None, keepends=True)` | `Auctor.Scriptor.Lines.LineReader` | `None` |
+
+- An empty file is `""` or `b""` (or an already exhausted `LineReader`), never `None`. Test with `is None`, not truthiness.
+- Text is decoded from the raw bytes, so line endings are never translated. A UTF-8 BOM is kept unless the caller passes `encoding="utf-8-sig"`. Cicero does not guess encodings.
+- `max_bytes` makes a larger file an expected failure (`TOO_LARGE`). A file is never truncated, so a partial read cannot be mistaken for a complete one. The check reads one byte past the limit and does not trust `stat`.
+- `read_chunk` returns up to `size` bytes from `offset`. An offset at or past the end gives `b""`, not a failure.
+- `open_lines` reads the whole file, then wraps the text in a `LineReader`, so reading lines cannot fail halfway. It is recorded as one `open_lines` operation. Lines split only on `\n`, `\r\n` and `\r`. It is the only place Carmen imports Scriptor.
+- Invalid arguments (wrong types, negative `offset`, `size` or `max_bytes`, a non-`bool` `keepends`) raise `TypeError` or `ValueError` and are not recorded.
+
+## Failures
+
+| Cause | Outcome | Livy level |
+|---|---|---|
+| Missing file or parent | `NOT_FOUND` | `warning` |
+| Permission error | `DENIED` | `error` |
+| A directory, or a path through a file | `WRONG_TYPE` (or `DENIED` on Windows) | `error` |
+| Bytes that do not decode under the chosen `errors` policy | `ENCODING_ERROR` | `error` |
+| File larger than `max_bytes` | `TOO_LARGE` | `error` |
+| Any other `OSError` | `OTHER_ERROR` | `error` |
+
+`errors="replace"` or `"ignore"` turns a decode failure into a result.
+
+## History
+
+Every read is recorded with the operation name, resolved path, outcome and error text. Content is never recorded. `Cicero` exposes `history`, `get_history()` and `get_last_operation()`. It has no `clear_history()`, because the history can be shared by Herodotus, Ovid and other instances. Herodotus is the historian: clear through `Herodotus.clear_history()` or `history.clear()` on the object you own.
+
+## Settings
+
+| Key | Default | Meaning |
+|---|---|---|
+| `Carmen.Cicero.ENCODING` | `"utf-8"` | Default text encoding |
+| `Carmen.Cicero.ERRORS` | `"strict"` | Default decode error policy |
+
+An instance reads these once when it is created. Constructor arguments override them, and per-call arguments override both.
+
+## Composition with Scriptor
+
+Cicero returns text and Scriptor interprets it:
+
+```python
+from Auctor.Carmen.Cicero import Cicero
+from Auctor.Scriptor.Config.JSON import get_value
+
+text = Cicero(root="data").read_text("settings.json")
+if text is not None:
+    name = get_value(text, "name")
+```
+
+## Limitations
+
+- Whole-file reads only. Memory use equals file size, and `max_bytes` bounds it. Streaming very large files is not implemented.
+- No file locking. A file that changes during a read can give a mixed result.
+- Tested on Linux with Python 3.14 only.
+
+Examples: [examples/python/carmen/cicero](https://github.com/nomadiidamon/Auctor/tree/main/examples/python/carmen/cicero).

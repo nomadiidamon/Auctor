@@ -1,5 +1,9 @@
-"""Cicero: reading from the filesystem.
+"""Cicero: all-or-nothing file reads that return content or `None`.
 
-Planned: all-or-nothing reads that return content or `None`, recorded in the
-shared Herodotus operation history. Not implemented yet.
+Every attempt is recorded in the shared Herodotus operation history.
 """
+
+from .cicero import Cicero
+from .environment import CiceroEnvironmentDefaults
+
+__all__ = ["Cicero", "CiceroEnvironmentDefaults"]

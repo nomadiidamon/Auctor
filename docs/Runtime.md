@@ -55,7 +55,7 @@ Runtime does not currently manage file-based overrides or persistence.
 
 ## Current scope
 
-Runtime currently manages package environment defaults only. The default providers are `Stylus.TTY` and `Carmen.Herodotus` (`MAX_HISTORY`). Runtime does not yet initialize Livy, Herodotus, or other lifecycle-managed services; a Herodotus object is created and owned by the caller. See [Architecture](https://nomadiidamon.github.io/Auctor/architecture.html) for broader Auctor status.
+Runtime currently manages package environment defaults only. The default providers are `Stylus.TTY`, `Carmen.Herodotus` (`MAX_HISTORY`) and `Carmen.Cicero` (`ENCODING`, `ERRORS`). Runtime does not yet initialize Livy, Herodotus, Cicero, or other lifecycle-managed services; those objects are created and owned by the caller. See [Architecture](https://nomadiidamon.github.io/Auctor/architecture.html) for broader Auctor status.
 
 ## Examples
 

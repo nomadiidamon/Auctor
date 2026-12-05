@@ -134,7 +134,7 @@ keys, `set_value` changes the last occurrence (the one readers see) and
 `Auctor.Scriptor.Lines.LineReader` reads the lines of a string one at a time.
 It is built from text that is already in memory, so reading cannot fail: the
 end of the text is reported with `None`. A typical flow is a Carmen read that
-returns text, then a `LineReader` over it.
+returns text, then a `LineReader` over it; `Cicero.open_lines` does both steps.
 
 ```python
 from Auctor.Scriptor.Lines import LineReader
