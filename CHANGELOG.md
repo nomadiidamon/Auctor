@@ -1,0 +1,40 @@
+# Changelog
+
+All notable changes to this project are documented here.
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [SemVer](https://semver.org/).
+
+## [Unreleased]
+
+## [0.4.5] - 2026-12-10
+
+### Added
+- Scriptor: JSON parsing, serialization and key/value edits; JSON Lines; JSON pointer and patch helpers; YAML; XML; `Config` get/set/add/remove for JSON, INI and ENV; format detection; fenced-block conversion; `LineReader`.
+- Carmen: `Herodotus` (discovery, mutation, history), `Cicero` (reads) and `Ovid` (atomic writes and edits), with examples, tests and docs.
+- Per-module example and test runner scripts (`.py`, `.sh`, `.bat`).
+- Python finalization plan.
+
+### Changed
+- Shared example runner moved to `python/tools/`.
+
+### Fixed
+- Test failures on Windows.
+
+## [0.2.1]
+
+### Fixed
+- Build workflow: manual dispatch and new-tag triggers for PyPI publishing.
+
+## [0.2.0]
+
+### Added
+- Stylus: colors, prompt, spinner and TTY detection.
+- Runtime and environment/package defaults.
+- Pre-commit hooks and PyPI release workflow.
+
+### Changed
+- PyPI package name is now `auctor-utils`.
+
+[Unreleased]: https://github.com/nomadiidamon/Auctor/compare/v0.4.5...HEAD
+[0.4.5]: https://github.com/nomadiidamon/Auctor/compare/v0.2.1...v0.4.5
+[0.2.1]: https://github.com/nomadiidamon/Auctor/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/nomadiidamon/Auctor/releases/tag/v0.2.0

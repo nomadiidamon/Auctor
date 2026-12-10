@@ -2,6 +2,8 @@
 
 Goal: turn the current Python library into something an outside project can install, import as one object, and use without reading the source. The plan covers four areas: an `Auctor` runtime object, the deferred Carmen features, bugs and edge cases, and plain-English documentation.
 
+Versioning: the current release is 0.4.5, which covers the library as described in section 1. The work in this plan (the `Auctor` object, locking, helpers, Phase C fixes, docs and release readiness) is what takes the package to 0.5.0, the finalized Python release. Releases between are 0.4.x patches for fixes and 0.5.0 is cut at the end of Phase E. Any later minor or patch updates are reserved for finalization before C++ development begins.
+
 ## 1. What exists today
 
 Verified on Linux with Python 3.14: 1095 tests pass and all examples run.
@@ -203,7 +205,7 @@ Add them as Doxygen pages and link them from the README.
 | Lint and format | Add one formatter and linter configuration and run it in CI. |
 | Optional dependency | Test with and without PyYAML. Confirm the `yaml` extra message is clear and that the base import never needs it. |
 | Package check | Build the sdist and wheel, install into a clean environment, import `Auctor`, and run the quickstart example. |
-| Versioning | Bump `__version__` and add a changelog that lists the `Auctor` object, locking, helpers, and any behavior change from Phase C. |
+| Versioning | Bump `__version__` and the Doxyfile `PROJECT_NUMBER` from 0.4.5 to 0.5.0. Move the `[Unreleased]` entries in `CHANGELOG.md` under 0.5.0, covering the `Auctor` object, locking, helpers, and any behavior change from Phase C. Keep each phase's changelog entry up to date as it lands. |
 | Hooks | Confirm the pre-commit hooks in `scripts/hooks/` still match the final layout. |
 
 ## 7. Suggested order
@@ -219,6 +221,7 @@ Add each new `OperationOutcome` member (`LOCKED`, `INVALID_CONTENT`, `NOT_EMPTY`
 
 ## 8. Definition of done
 
+- Version is 0.5.0 in `Auctor.__version__` and the Doxyfile, `CHANGELOG.md` has a 0.5.0 section, and the tag `v0.5.0` is created.
 - `from Auctor import Auctor` works and covers the quickstart without extra wiring.
 - Locking, the Cicero and Ovid Scriptor helpers, and the Phase C fixes are implemented and tested.
 - Full test suite and every example pass on Linux, Windows and macOS for the supported Python versions, in CI.
