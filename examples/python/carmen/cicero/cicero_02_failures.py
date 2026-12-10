@@ -21,10 +21,11 @@ with tempfile.TemporaryDirectory() as tmp:
         print("too large:", cicero.read_text("big.txt", max_bytes=10))
 
         # A bad decode policy turns the failure into a result.
-        print("replace:", repr(cicero.read_text("binary.dat", errors="replace")))
+        print("replace:", ascii(cicero.read_text("binary.dat", errors="replace")))
 
         for record in cicero.get_history():
             print(f"{record.operation}: {record.outcome.value}")
 
         # A missing file is only a warning, so the last failure is the decode error.
         print("last failure:", livy.get_last_failure("Carmen.Cicero").message.split(":")[0])
+

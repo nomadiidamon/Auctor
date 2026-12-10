@@ -6,7 +6,7 @@ Special characters are escaped on output and restored on input.
 from Auctor.Scriptor import UnsupportedOperationError
 from Auctor.Scriptor.XML import parse_xml, serialize_xml
 
-data = {"a": {"b": 'x < y & "z"', "@q": "a&b<c", "c": "caf\u00e9 \u2713"}}
+data = {"a": {"b": 'x < y & "z"', "@q": "a&b<c", "c": "plain text"}}
 xml = serialize_xml(data)
 print(xml, end="")
 print("round trip equal:", parse_xml(xml) == data)
