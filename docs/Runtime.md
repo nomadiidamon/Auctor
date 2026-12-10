@@ -1,4 +1,4 @@
-# Runtime
+@page runtime Runtime
 
 Runtime coordinates Auctor-wide settings and, as more services are implemented, their lifecycle. The current Python implementation aggregates namespaced package defaults into an Auctor-owned in-memory mapping. It does not write to process-global `os.environ`.
 
@@ -45,7 +45,7 @@ shutdown_auctor()
 
 The module-level wrappers and `Runtime` object methods use the same explicit snake_case names.
 
-Updating Runtime settings affects snapshots requested afterward. Existing snapshots remain unchanged. A TTY instance takes its own namespace snapshot on construction.
+Updating Runtime settings affects snapshots requested afterward. Existing snapshots remain unchanged. A TTY instance takes its own namespace snapshot on construction. An `OperationHistory` likewise reads `Carmen.Herodotus.MAX_HISTORY` when it is created.
 
 ## Overrides and persistence
 
@@ -55,7 +55,7 @@ Runtime does not currently manage file-based overrides or persistence.
 
 ## Current scope
 
-Runtime currently manages package environment defaults only. It does not yet initialize Livy, Herodotus, or other lifecycle-managed services. See [Architecture](Architecture.md) for broader Auctor status.
+Runtime currently manages package environment defaults only. The default providers are `Stylus.TTY`, `Carmen.Herodotus` (`MAX_HISTORY`), `Carmen.Cicero` (`ENCODING`, `ERRORS`) and `Carmen.Ovid` (`ENCODING`, `ERRORS`, `ATOMIC`, `CREATE_PARENTS`). Runtime does not yet initialize Livy, Herodotus, Cicero, Ovid, or other lifecycle-managed services; those objects are created and owned by the caller. See [Architecture](https://nomadiidamon.github.io/Auctor/architecture.html) for broader Auctor status.
 
 ## Examples
 

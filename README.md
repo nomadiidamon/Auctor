@@ -1,4 +1,4 @@
-# Auctor
+@mainpage Auctor
 
 Auctor: A standalone utility library for diagnostics, filesystem operations, data processing, and terminal interaction. It separates these responsibilities into components that can be used independently and is designed around a shared semantic contract for Python and C++ implementations
 
@@ -6,24 +6,26 @@ Auctor was developed by extracting common logic from [Domus-AI](https://github.c
 
 ## Documentation
 
-- [Architecture](docs/Architecture.md): components, submodules, boundaries, repository layout, and implementation status.
-- [Concepts](docs/Concepts.md): language-independent design and cross-language API approach.
-- [Semantics](docs/Semantics.md): expected failure values, programming errors, and diagnostic responsibilities.
-- [Runtime](docs/Runtime.md): package environment defaults and Runtime settings.
-- [Livy](docs/Livy.md): Python logging and diagnostics reference.
-- [Stylus](docs/Stylus.md): Python terminal utility reference.
+- [Architecture](https://nomadiidamon.github.io/Auctor/architecture.html): components, submodules, boundaries, repository layout, and implementation status.
+- [Concepts](https://nomadiidamon.github.io/Auctor/concepts.html): language-independent design and cross-language API approach.
+- [Semantics](https://nomadiidamon.github.io/Auctor/semantics.html): expected failure values, programming errors, and diagnostic responsibilities.
+- [Runtime](https://nomadiidamon.github.io/Auctor/runtime.html): package environment defaults and Runtime settings.
+- [Livy](https://nomadiidamon.github.io/Auctor/livy.html): Python logging and diagnostics reference.
+- [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html): filesystem component overview, shared conventions, and status.
+- [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html): Python filesystem discovery, mutation, and operation history reference.
+- [Scriptor](https://nomadiidamon.github.io/Auctor/scriptor.html): Python in-memory parsing, serialization, configuration, fence, and line reader reference.
+- [Stylus](https://nomadiidamon.github.io/Auctor/stylus.html): Python terminal utility reference.
 
 ## Project status
 
-The Python package is the current implementation. Livy and Stylus Colors, Prompt, Spinner, and TTY are implemented. Runtime provides package environment-default aggregation; broader Runtime lifecycle, Carmen, and Scriptor features remain planned or skeletal. The `cpp/` directory is reserved for the planned C++ implementation and is currently empty. See [Architecture](docs/Architecture.md) for component status.
+The Python package is the current implementation. Livy, Carmen.Herodotus, Carmen.Cicero, Carmen.Ovid, and Stylus Colors, Prompt, Spinner, and TTY are implemented. Runtime provides package environment-default aggregation; broader Runtime lifecycle and some Scriptor features remain planned or skeletal. The `cpp/` directory is reserved for the planned C++ implementation and is currently empty. See [Architecture](https://nomadiidamon.github.io/Auctor/architecture.html) for component status.
 
 ## Python
 
 The current Python package requires Python 3.10 or newer. It is not yet published on PyPI.
 
-For the development environment and test setup, see [Contributing: Development Setup](CONTRIBUTING.md#development-setup).
+For the development environment and test setup, see the Development Setup section of the [Contributing Guidelines](https://nomadiidamon.github.io/Auctor/contributing.html).
 
-Examples are under `examples/python/`; component-specific references include their example and test locations.
-Examples are under `examples/python/`; component-specific references include their example and test locations. Auctor defaults examples are in [examples/python/auctor](examples/python/auctor), and Runtime lifecycle/settings examples are in [examples/python/runtime](examples/python/runtime).
+Examples are under `examples/python/`; component-specific references include their example and test locations. Auctor defaults examples are in [examples/python/auctor](https://github.com/nomadiidamon/Auctor/tree/main/examples/python/auctor), and Runtime lifecycle/settings examples are in [examples/python/runtime](https://github.com/nomadiidamon/Auctor/tree/main/examples/python/runtime).
 
-See [CONTRIBUTING](CONTRIBUTING.md) for development guidance.
+See [CONTRIBUTING](https://nomadiidamon.github.io/Auctor/contributing.html) for development guidance.

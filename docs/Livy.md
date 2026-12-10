@@ -1,4 +1,4 @@
-# Livy
+@page livy Livy
 
 Livy is a logging and diagnostics context. It is an object, not a logger factory: each instance has its own log output, categories and last-failure state.
 

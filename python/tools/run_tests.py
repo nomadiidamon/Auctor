@@ -1,4 +1,4 @@
-"""Run the Auctor test suite (Livy, then Stylus). Extra arguments go to pytest."""
+"""Run the Auctor test suite (Auctor, Runtime, Livy, Carmen, Scriptor, Stylus). Extra arguments go to pytest."""
 import os
 import subprocess
 import sys
@@ -6,7 +6,7 @@ from pathlib import Path
 
 TOOLS_DIR = Path(__file__).resolve().parent
 OUTPUT_FILE = TOOLS_DIR.parent / "tests" / "test_output.txt"
-SUITES = ["Auctor", "Runtime", "Livy", "Stylus"]
+SUITES = ["Auctor", "Runtime", "Livy", "Carmen", "Scriptor", "Stylus"]
 
 
 def main() -> int:

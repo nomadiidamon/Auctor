@@ -1,4 +1,4 @@
-# Contributing Guidelines
+@page contributing Contributing Guidelines
 
 ## Introduction
 
@@ -6,23 +6,23 @@ Thank you for your interest in contributing! This document outlines the guidelin
 
 ### Code of Conduct
 
-All contributors are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
+All contributors are expected to follow our [Code of Conduct](https://nomadiidamon.github.io/Auctor/code_of_conduct.html).
 
 ## Repository Model
 
 This repository separates **implementation** from **shared semantics and concepts**:
 
-- **Shared concepts and semantics** live in [`docs/Concepts.md`](docs/Concepts.md) and [`docs/Semantics.md`](docs/Semantics.md). They define what the project is and the behavior every implementation must uphold.
+- **Shared concepts and semantics** live in [`docs/Concepts.md`](https://nomadiidamon.github.io/Auctor/concepts.html) and [`docs/Semantics.md`](https://nomadiidamon.github.io/Auctor/semantics.html). They define what the project is and the behavior every implementation must uphold.
 - **Implementations** live in independent trees, each with its own idiomatic tooling:
-  - [`cpp/`](cpp/) - not yet implemented.
-  - [`python/`](python/) - packaged with [`python/pyproject.toml`](python/pyproject.toml); source is under `python/src/` and tests under `python/tests/`.
-- **Examples** mirror the language split under [`examples/`](examples/).
+  - [`cpp/`](https://github.com/nomadiidamon/Auctor/tree/main/cpp) - not yet implemented.
+  - [`python/`](https://github.com/nomadiidamon/Auctor/tree/main/python) - packaged with [`python/pyproject.toml`](https://github.com/nomadiidamon/Auctor/blob/main/python/pyproject.toml); source is under `python/src/` and tests under `python/tests/`.
+- **Examples** mirror the language split under [`examples/`](https://github.com/nomadiidamon/Auctor/tree/main/examples).
 
-See [`docs/Architecture.md`](docs/Architecture.md) for the full layout.
+See [`docs/Architecture.md`](https://nomadiidamon.github.io/Auctor/architecture.html) for the full layout.
 
 ### Ground Rules
 
-- A change to behavior starts in [`docs/Semantics.md`](docs/Semantics.md) (or [`docs/Concepts.md`](docs/Concepts.md)), then is applied to every implementation. If you only touch one language, say so in your PR and open a follow-up issue for the other.
+- A change to behavior starts in [`docs/Semantics.md`](https://nomadiidamon.github.io/Auctor/semantics.html) (or [`docs/Concepts.md`](https://nomadiidamon.github.io/Auctor/concepts.html)), then is applied to every implementation. If you only touch one language, say so in your PR and open a follow-up issue for the other.
 - Do not introduce cross-language build dependencies. Each language keeps its native tooling.
 - Keep docs and examples in the matching language subtree.
 
@@ -116,5 +116,5 @@ Equivalent public concepts should be recognizably the same across implementation
 - Comment only where the code cannot explain itself, such as complex logic or non-obvious constraints.
 - Keep code modular and reusable; avoid duplication.
 - Write unit tests for new features and bug fixes in each affected implementation.
-- Ensure behavior matches [`docs/Semantics.md`](docs/Semantics.md).
+- Ensure behavior matches [`docs/Semantics.md`](https://nomadiidamon.github.io/Auctor/semantics.html).
 - Update docs and examples when public behavior changes.

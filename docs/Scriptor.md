@@ -1,4 +1,4 @@
-# Scriptor
+@page scriptor Scriptor
 
 Scriptor interprets and transforms content in memory. It does not read or write
  files. Carmen or another caller owns filesystem access and can decide whether
@@ -106,13 +106,58 @@ The JSON Lines helpers read or write a series of separate JSON values, one per
 line. Blank input lines are ignored, and non-empty output ends with a newline.
 This format is useful for logs and batches of independent records.
 
-## Planned areas
+## Other implemented areas
 
-`Config.JSON` provides in-memory top-level JSON content edits. INI and ENV
-configuration helpers are also implemented. `Fences` operations remain
-planned. `Parsing` currently exposes format detection as well as its namespace
-for future pattern recognition. The shared contract is available from
-`Auctor.Scriptor`.
+`Config.JSON` provides in-memory top-level JSON content edits, and INI and ENV
+configuration helpers are also implemented. `Parsing` exposes format detection.
+The shared contract is available from `Auctor.Scriptor`.
+
+`Auctor.Scriptor.Fences` finds backtick and tilde fenced blocks in text
+(`find_fences`), detects a block's format from its language tag and then its
+content (`detect_fence_format`, which returns `None` rather than guessing), and
+converts content between JSON, JSON Lines, INI, ENV, YAML, and XML
+(`convert_content`, `convert_fence`, `convert_fences`). Format names are case
+insensitive. INI and ENV values are strings, so conversions are lossy unless
+`typed=True` is used. Conversions raise `UnsupportedOperationError` when data
+cannot be represented, including name collisions, unsafe INI names, and text XML
+cannot hold. Code fences (Python, C++, Lua) and plain text are carried verbatim
+and are never translated; `convert_fences` leaves them unchanged. YAML requires
+PyYAML (`auctor-utils[yaml]`).
+
+INI and ENV edits reject values containing line breaks, because they would
+write extra entries. Config JSON edits accept only standard JSON; with duplicate
+keys, `set_value` changes the last occurrence (the one readers see) and
+`remove_entry` removes every occurrence.
+
+## Lines
+
+`Auctor.Scriptor.Lines.LineReader` reads the lines of a string one at a time.
+It is built from text that is already in memory, so reading cannot fail: the
+end of the text is reported with `None`. A typical flow is a Carmen read that
+returns text, then a `LineReader` over it; `Cicero.open_lines` does both steps.
+
+```python
+from Auctor.Scriptor.Lines import LineReader
+
+reader = LineReader(text)
+while (line := reader.read_next_line()) is not None:
+	print(reader.line_number, line)
+```
+
+- `read_next_line()` returns the next line and advances; `peek_line()` returns it
+  without advancing. Both return `None` at the end, and an empty line is `"\n"`,
+  never `None`.
+- `line_number` is the number of lines read so far (0 before the first read), and
+  `is_exhausted` is true when no line remains.
+- `reset()` returns to the start.
+- Lines end only at `\n`, `\r\n`, or `\r`. Form feeds and Unicode separators such as
+  `U+2028`, which `str.splitlines()` would split on, stay inside their line.
+- Endings are kept by default (`keepends=True`), so joining every line rebuilds
+  the text exactly. `keepends=False` strips them. Text ending with a line break
+  has no trailing empty line.
+- The reader holds the text it was given, so memory use equals the text size.
+  Streaming very large files is not covered.
+- A non-string argument raises `TypeError`.
 
 ## Config facade
 

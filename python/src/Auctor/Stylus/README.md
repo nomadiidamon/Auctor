@@ -1,4 +1,4 @@
-# Stylus
+@page stylus_readme Stylus Package README
 
 Stylus is Auctor's terminal utility group. Each subsection is its own subpackage with its own tests and examples.
 
@@ -28,10 +28,10 @@ print(terminal.is_tty(), terminal.supports_color(), terminal.get_size())
 
 ## Documentation
 
-- Full reference: [docs/Stylus.md](../../../../docs/Stylus.md)
-- Runtime settings: [docs/Runtime.md](../../../../docs/Runtime.md)
-- Examples: [examples/python/stylus](../../../../examples/python/stylus)
-- Tests: [python/tests/Stylus](../../../../python/tests/Stylus)
+- Full reference: [Stylus](https://nomadiidamon.github.io/Auctor/stylus.html)
+- Runtime settings: [Runtime](https://nomadiidamon.github.io/Auctor/runtime.html)
+- Examples: [examples/python/stylus](https://github.com/nomadiidamon/Auctor/tree/main/examples/python/stylus)
+- Tests: [python/tests/Stylus](https://github.com/nomadiidamon/Auctor/tree/main/python/tests/Stylus)
 
 ## Running the Stylus tests
 

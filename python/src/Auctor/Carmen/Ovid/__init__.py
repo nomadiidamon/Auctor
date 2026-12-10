@@ -1,5 +1,9 @@
-"""Ovid: writing and editing on the filesystem.
+"""Ovid: atomic writes and read-modify-write edits that return `True` or `False`.
 
-Future writes may use Scriptor to serialize or format values before writing.
-No filesystem operations are implemented here yet.
+Every attempt is recorded in the shared Herodotus operation history.
 """
+
+from .environment import OvidEnvironmentDefaults
+from .ovid import Ovid
+
+__all__ = ["Ovid", "OvidEnvironmentDefaults"]

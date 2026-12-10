@@ -48,7 +48,7 @@ PROJECT_NAME           = Auctor
 # could be handy for archiving the generated documentation or if some version
 # control system is used.
 
-PROJECT_NUMBER         = 0.2.1
+PROJECT_NUMBER         = 0.4.5
 
 # Using the PROJECT_BRIEF tag one can provide an optional one line description
 # for a project that appears at the top of each page and should give viewers a
@@ -1027,6 +1027,8 @@ WARN_LOGFILE           =
 # Note: If this tag is empty the current directory is searched.
 
 INPUT                  = README.md \
+                         CONTRIBUTING.md \
+                         CODE_OF_CONDUCT.md \
                          docs/ \
                          python/src/ \
                          examples/

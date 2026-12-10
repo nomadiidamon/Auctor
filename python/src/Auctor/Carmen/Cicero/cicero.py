@@ -1,0 +1,149 @@
+from __future__ import annotations
+
+import codecs
+from pathlib import Path
+from typing import Optional
+
+from Auctor.Carmen._contract import PathLike, resolve_path, validate_root
+from Auctor.Carmen.Herodotus import OperationHistory, OperationRecord
+from Auctor.Carmen.Herodotus._recording import OperationFailed, Recorder
+from Auctor.Carmen.Herodotus.history import OperationOutcome
+from Auctor.Livy import Category, Livy
+from Auctor.Runtime import get_auctor_environment
+from Auctor.Scriptor.Lines import LineReader
+
+
+def _check_count(value: object, name: str) -> None:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(f"{name} must be an int")
+    if value < 0:
+        raise ValueError(f"{name} must not be negative")
+
+
+def _check_limit(max_bytes: Optional[int]) -> None:
+    if max_bytes is not None:
+        _check_count(max_bytes, "max_bytes")
+
+
+def _check_codec(encoding: object, errors: object) -> None:
+    if not isinstance(encoding, str):
+        raise TypeError("encoding must be a str")
+    if not isinstance(errors, str):
+        raise TypeError("errors must be a str")
+    codecs.lookup(encoding)  # unknown names raise LookupError: a programming error
+    codecs.lookup_error(errors)
+
+
+class Cicero:
+    """Read files all-or-nothing, with a history of every attempt.
+
+    A read returns its content, or `None` after an expected failure; an empty
+    file is `""` or `b""`, never `None`. Text is decoded without newline
+    translation. `root` is path context, not authorization. Invalid arguments
+    raise `TypeError` or `ValueError`, and an unknown encoding raises `LookupError`.
+    """
+
+    def __init__(
+        self,
+        root: Optional[PathLike] = None,
+        history: Optional[OperationHistory] = None,
+        livy: Optional[Livy | Category] = None,
+        encoding: Optional[str] = None,
+        errors: Optional[str] = None,
+    ) -> None:
+        settings = get_auctor_environment("Carmen.Cicero")
+        self._root = validate_root(root)
+        self._encoding = settings.get("ENCODING", "utf-8") if encoding is None else encoding
+        self._errors = settings.get("ERRORS", "strict") if errors is None else errors
+        _check_codec(self._encoding, self._errors)
+        self._recorder = Recorder("Cicero", history, livy)
+
+    @property
+    def history(self) -> OperationHistory:
+        return self._recorder.history
+
+    def get_history(self) -> tuple[OperationRecord, ...]:
+        return self.history.entries()
+
+    def get_last_operation(self) -> Optional[OperationRecord]:
+        return self.history.last()
+
+    def read_text(
+        self,
+        path: PathLike,
+        encoding: Optional[str] = None,
+        errors: Optional[str] = None,
+        max_bytes: Optional[int] = None,
+    ) -> Optional[str]:
+        """Return the decoded file, or `None`; a file over `max_bytes` is never truncated."""
+        resolved = resolve_path(self._root, path)
+        _check_limit(max_bytes)
+        enc = self._encoding if encoding is None else encoding
+        err = self._errors if errors is None else errors
+        _check_codec(enc, err)
+
+        def action() -> str:
+            return _read_all(resolved, max_bytes).decode(enc, err)
+
+        return self._recorder.run("read_text", resolved, action, None)
+
+    def open_lines(
+        self,
+        path: PathLike,
+        encoding: Optional[str] = None,
+        errors: Optional[str] = None,
+        max_bytes: Optional[int] = None,
+        keepends: bool = True,
+    ) -> Optional[LineReader]:
+        """Read the whole file, then return a `LineReader` over its text, or `None` after a failure.
+
+        Recorded as one `open_lines` operation. The file is read up front, so
+        reading lines never fails; an empty file gives a reader that is already exhausted.
+        """
+        resolved = resolve_path(self._root, path)
+        _check_limit(max_bytes)
+        if not isinstance(keepends, bool):
+            raise TypeError("keepends must be a bool")
+        enc = self._encoding if encoding is None else encoding
+        err = self._errors if errors is None else errors
+        _check_codec(enc, err)
+
+        def action() -> LineReader:
+            return LineReader(_read_all(resolved, max_bytes).decode(enc, err), keepends=keepends)
+
+        return self._recorder.run("open_lines", resolved, action, None)
+
+    def read_bytes(self, path: PathLike, max_bytes: Optional[int] = None) -> Optional[bytes]:
+        """Return the file's bytes, or `None`; a file over `max_bytes` is never truncated."""
+        resolved = resolve_path(self._root, path)
+        _check_limit(max_bytes)
+
+        return self._recorder.run(
+            "read_bytes", resolved, lambda: _read_all(resolved, max_bytes), None
+        )
+
+    def read_chunk(self, path: PathLike, offset: int, size: int) -> Optional[bytes]:
+        """Return up to `size` bytes from `offset`; past the end of the file gives `b""`."""
+        resolved = resolve_path(self._root, path)
+        _check_count(offset, "offset")
+        _check_count(size, "size")
+
+        def action() -> bytes:
+            with open(resolved, "rb") as stream:
+                stream.seek(offset)
+                return stream.read(size)
+
+        return self._recorder.run("read_chunk", resolved, action, None)
+
+
+def _read_all(path: Path, max_bytes: Optional[int]) -> bytes:
+    with open(path, "rb") as stream:
+        if max_bytes is None:
+            return stream.read()
+        # One extra byte detects an oversize file without trusting stat.
+        data = stream.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise OperationFailed(
+            OperationOutcome.TOO_LARGE, f"file is larger than max_bytes ({max_bytes})"
+        )
+    return data

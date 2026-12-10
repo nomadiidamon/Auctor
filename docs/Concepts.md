@@ -1,4 +1,4 @@
-# Auctor Concepts
+@page concepts Auctor Concepts
 
 Auctor: A standalone utility library for diagnostics, filesystem operations, data processing, and terminal interaction. It provides reusable operations without taking ownership of an application's domain model, configuration meaning, or policy. It was developed by extracting common logic from [Domus-AI](https://github.com/nomadiidamon/Domus-AI), but does not require Domus-AI.
 
@@ -14,7 +14,7 @@ Equivalent public concepts should remain recognizable across languages while fol
 | Create category | `create_category()` | `CreateCategory()` |
 | Retrieve last failure | `get_last_failure()` | `GetLastFailure()` |
 
-Return types use each language's normal vocabulary while preserving the same semantic outcome. A failed optional read can be `None` in Python and an empty `std::optional` in C++; a failed mutation is `False` / `false`. The shared contract is documented in [Semantics](Semantics.md).
+Return types use each language's normal vocabulary while preserving the same semantic outcome. A failed optional read can be `None` in Python and an empty `std::optional` in C++; a failed mutation is `False` / `false`. The shared contract is documented in [Semantics](https://nomadiidamon.github.io/Auctor/semantics.html).
 
 ## Language-independent boundaries
 
@@ -34,7 +34,7 @@ This separation keeps the package useful outside its source project and allows e
 
 ## Further reading
 
-- [Architecture](Architecture.md) describes the component tree, module boundaries, repository layout, and implementation status.
-- [Semantics](Semantics.md) describes the shared failure contract.
-- [Runtime](Runtime.md) documents package-default aggregation and Runtime-owned settings.
-- [Livy](Livy.md) and [Stylus](Stylus.md) describe their current Python APIs.
+- [Architecture](https://nomadiidamon.github.io/Auctor/architecture.html) describes the component tree, module boundaries, repository layout, and implementation status.
+- [Semantics](https://nomadiidamon.github.io/Auctor/semantics.html) describes the shared failure contract.
+- [Runtime](https://nomadiidamon.github.io/Auctor/runtime.html) documents package-default aggregation and Runtime-owned settings.
+- [Livy](https://nomadiidamon.github.io/Auctor/livy.html) and [Stylus](https://nomadiidamon.github.io/Auctor/stylus.html) describe their current Python APIs.

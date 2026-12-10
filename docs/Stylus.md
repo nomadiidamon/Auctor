@@ -1,4 +1,4 @@
-# Stylus
+@page stylus Stylus
 
 Stylus is Auctor's terminal-facing utility group: colors, TTY state, prompting and the spinner. It does not depend on Livy.
 

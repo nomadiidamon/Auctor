@@ -1,5 +1,15 @@
-"""Herodotus: filesystem discovery, mutation, and Carmen operation history.
+"""Herodotus: filesystem discovery, mutation, and the history of Carmen operations."""
 
-Future operation history belongs to Carmen; it should describe I/O attempts
-without duplicating Scriptor's in-memory transformations.
-"""
+from .environment import HerodotusEnvironmentDefaults
+from .herodotus import FileInfo, Herodotus
+from .history import EditReport, OperationHistory, OperationOutcome, OperationRecord
+
+__all__ = [
+    "Herodotus",
+    "FileInfo",
+    "OperationHistory",
+    "OperationRecord",
+    "OperationOutcome",
+    "EditReport",
+    "HerodotusEnvironmentDefaults",
+]
