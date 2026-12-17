@@ -16,7 +16,7 @@ This repository separates **implementation** from **shared semantics and concept
 - **Implementations** live in independent trees, each with its own idiomatic tooling:
   - [`cpp/`](https://github.com/nomadiidamon/Auctor/tree/main/cpp) - not yet implemented.
   - [`python/`](https://github.com/nomadiidamon/Auctor/tree/main/python) - packaged with [`python/pyproject.toml`](https://github.com/nomadiidamon/Auctor/blob/main/python/pyproject.toml); source is under `python/src/` and tests under `python/tests/`.
-- **Examples** mirror the language split under [`examples/`](https://github.com/nomadiidamon/Auctor/tree/main/examples).
+- **Examples** mirror the language split under [`examples/`](https://github.com/nomadiidamon/Auctor/tree/main/examples). Register each runnable example in `docs/Examples.dox` so Doxygen publishes it without indexing it as implementation source. Example filenames must be unique within `examples/`.
 
 See [`docs/Architecture.md`](https://nomadiidamon.github.io/Auctor/architecture.html) for the full layout.
 
