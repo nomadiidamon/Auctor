@@ -28,6 +28,9 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
+      - name: Verify project, package, and Doxygen versions
+        run: python tools/check_versions.py
+
       - name: Install package and test dependencies
         run: |
           set -euo pipefail
@@ -48,21 +51,6 @@ jobs:
           fi
           echo "::notice title=Package version::$PACKAGE_VERSION"
           echo "version=$PACKAGE_VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Verify package version matches Doxyfile
-        env:
-          PACKAGE_VERSION: ${{ steps.package_version.outputs.version }}
-        run: |
-          set -euo pipefail
-          DOC_VERSION="$(sed -n 's/^PROJECT_NUMBER[[:space:]]*=[[:space:]]*//p' ../Doxyfile | tr -d '"[:space:]')"
-          echo "Package version: $PACKAGE_VERSION"
-          echo "Doxyfile version: $DOC_VERSION"
-          if [ -z "$DOC_VERSION" ] || [ "$PACKAGE_VERSION" != "$DOC_VERSION" ]; then
-            echo "::error title=Version mismatch::Package and Doxyfile versions must match."
-            exit 1
-          fi
-          echo "Package and Doxyfile versions match."
-        working-directory: python
 
       # A release tag must match the version embedded in the package.
       - name: Verify version matches Git tag

@@ -16,6 +16,15 @@ from Auctor import __version__
 
 Python 3.10 or newer is required.
 
+## Building from source
+
+The repository's `project.ini` supplies the Python distribution metadata.
+Update its version first, then synchronize `Auctor.__version__` and
+`Doxyfile`'s `PROJECT_NUMBER`. Run `python tools/check_versions.py` from the
+repository root to verify them. The pre-commit hook and release workflow run
+the same check. Source distributions include a copy of `project.ini` so they
+can be built independently of the repository.
+
 ## Documentation
 
 The full documentation is published at [nomadiidamon.github.io/Auctor](https://nomadiidamon.github.io/Auctor/).

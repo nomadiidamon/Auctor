@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Changed
+- Python build metadata now comes from `project.ini`, which is included in source distributions.
+- The pre-commit hook and release workflow check package and Doxygen versions against `project.ini` and report mismatches.
+
 ### Fixed
 - `Herodotus.find` rejects absolute patterns with `ValueError`; its documentation clarifies that `..` patterns can return matches outside `root`.
 - `Ovid.insert_text` rejects offsets inside CRLF pairs, preserving the line ending.
