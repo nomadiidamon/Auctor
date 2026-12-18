@@ -109,6 +109,8 @@ class Herodotus:
             raise TypeError("pattern must be a str")
         if not pattern:
             raise ValueError("pattern must not be empty")
+        if Path(pattern).is_absolute():
+            raise ValueError("pattern must be relative")
 
         def action() -> list[Path]:
             # Older glob implementations return nothing, not an error, for a bad base.

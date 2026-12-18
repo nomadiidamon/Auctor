@@ -42,6 +42,7 @@ herodotus = Herodotus(root="project", history=None, livy=None)
 - `Path(root) / path` is used when `root` is set.
 - An absolute `path` replaces `root`.
 - `..` is allowed and can leave `root`.
+- `find` patterns are not confined to the search directory: a pattern beginning with `..` can return matches outside both that directory and `root`.
 - `~` and environment variables are not expanded.
 - `str` and `os.PathLike` are accepted. Anything else (including `bytes`) raises `TypeError`. An empty string raises `ValueError`.
 
@@ -181,7 +182,7 @@ With `max_records=0`, `record()` still returns the record and the sequence still
 ### Discovery
 
 - `find` returns files and directories. It first checks that the base is an existing directory, because older glob implementations return nothing instead of an error for a bad base.
-- `find` patterns must be relative. An absolute pattern raises `NotImplementedError` from `pathlib`, which is not caught.
+- `find` patterns must be relative. An absolute pattern raises `ValueError`.
 - Results are sorted as `Path` objects, so ordering is case-sensitive on POSIX.
 - Returned paths carry the `root` prefix. If `root` is relative, they are relative too.
 - Predicates catch the same errors as other operations. On some Python versions `Path.exists` and its relatives can raise `PermissionError`; Herodotus returns `False` and records `DENIED` without reporting to Livy.

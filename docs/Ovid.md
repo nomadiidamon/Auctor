@@ -35,12 +35,12 @@ An unknown encoding or error-handler name raises `LookupError`, a wrong type rai
 | `append_bytes(path, data)` | Creates the file if it is missing |
 | `truncate(path, size=0)` | Shrinks or extends (with zero bytes) an existing file |
 | `replace_text(path, old, new, count=-1, report=None)` | Read, edit in memory, write. `count=-1` replaces every match. |
-| `insert_text(path, text, offset, report=None)` | `offset` is in characters |
+| `insert_text(path, text, offset, report=None)` | `offset` is in characters; splitting a CRLF pair raises `ValueError` |
 
 - Text is encoded as given, so line endings are never translated. A file read with [Cicero](https://nomadiidamon.github.io/Auctor/cicero.html), edited in memory, and written back by Ovid changes only where the edit was made.
 - `overwrite=False` makes an existing destination an expected failure (`ALREADY_EXISTS`). It does not check and then write: the destination is created exclusively, so a competing writer cannot be overwritten.
 - A directory as the destination is `WRONG_TYPE`. A missing parent directory is `NOT_FOUND` unless `create_parents` is on.
-- Invalid arguments raise `TypeError` or `ValueError` and are not recorded: wrong types, an empty `old` or edit `text`, a `count` of `0` or below `-1`, a negative `offset` or `size`, a `newline` other than the three above. An `offset` past the end of the file's content raises `ValueError` too, after the file was read; the file is left untouched.
+- Invalid arguments raise `TypeError` or `ValueError` and are not recorded: wrong types, an empty `old` or edit `text`, a `count` of `0` or below `-1`, a negative `offset` or `size`, a `newline` other than the three above. An `insert_text` offset past the end or between the `\r` and `\n` of a CRLF pair raises `ValueError` after the file was read; the file is left untouched.
 
 ## Atomic writes
 

@@ -138,9 +138,9 @@ Each item needs a test that fails first, then a fix or an explicit documented de
 
 | # | Where | Finding | Proposed fix |
 |---|---|---|---|
-| C1 | `Herodotus.find` | An absolute pattern such as `/tmp/*` raises `NotImplementedError`. It is neither an expected failure nor a documented programming error. | Reject a non-relative pattern up front with `ValueError`, and document it. |
-| C2 | `Herodotus.find` | A pattern starting with `..` returns paths outside the base directory. Consistent with "root is context, not a sandbox", but surprising. | Document it next to the root warning. No code change. |
-| C3 | `Ovid.insert_text` | An offset between `\r` and `\n` of a CRLF pair splits the line ending and produces `\r` + text + `\n`. | Decide: reject an offset inside a CRLF pair with `ValueError`, or document it. Prefer rejecting, since Ovid promises not to damage line endings. |
+| C1 | `Herodotus.find` | An absolute pattern such as `/tmp/*` raised `NotImplementedError`. | **Done:** Reject a non-relative pattern up front with `ValueError`; added a regression assertion and documented the behavior. |
+| C2 | `Herodotus.find` | A pattern starting with `..` returns paths outside the base directory. Consistent with "root is context, not a sandbox", but surprising. | **Done:** Documented that `..` patterns can return matches outside both the search directory and `root`; no code change. |
+| C3 | `Ovid.insert_text` | An offset between `\r` and `\n` of a CRLF pair split the line ending and produced `\r` + text + `\n`. | **Done:** Reject offsets inside a CRLF pair with `ValueError`; added a regression test that verifies the file remains unchanged. |
 | C4 | `Cicero` reads | Reading a FIFO or device file can block forever. | Check the file type before reading and fail with `WRONG_TYPE` for anything but a regular file (or a symlink to one). Add a test with `os.mkfifo` and a timeout. |
 | C5 | Any operation | A name that is too long for the filesystem is reported as `OTHER_ERROR`. | Optional: add a `NAME_TOO_LONG` outcome, or keep and document. Low priority. |
 | C6 | `Ovid.write_text` | A trailing slash in the path (`"dir/"`) writes a file named `dir`. | Reject a trailing separator with `ValueError`, or document. |

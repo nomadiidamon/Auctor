@@ -138,6 +138,8 @@ def test_find_validates_pattern(hero):
         hero.find(".", 1)
     with pytest.raises(ValueError):
         hero.find(".", "")
+    with pytest.raises(ValueError):
+        hero.find(".", str(Path("absolute-pattern").resolve()))
 
 
 # stat

@@ -471,6 +471,18 @@ def test_insert_text_offset_is_in_characters(tmp_path, ovid):
     assert (tmp_path / "f").read_text(encoding="utf-8") == "é☃-x"
 
 
+def test_insert_text_rejects_offset_inside_crlf(tmp_path, ovid):
+    target = tmp_path / "f"
+    with target.open("w", newline="") as stream:
+        stream.write("a\r\nb")
+
+    with pytest.raises(ValueError, match="split a CRLF"):
+        ovid.insert_text("f", "X", 2)
+
+    with target.open(newline="") as stream:
+        assert stream.read() == "a\r\nb"
+
+
 def test_insert_text_into_an_empty_file(tmp_path, ovid):
     (tmp_path / "f").write_text("")
 

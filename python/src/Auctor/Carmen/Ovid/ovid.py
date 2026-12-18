@@ -297,7 +297,7 @@ class Ovid:
     ) -> bool:
         """Insert `text` at a character `offset` in an existing file.
 
-        An offset past the end of the content raises `ValueError`.
+        An offset past the end or inside a CRLF pair raises `ValueError`.
         """
         resolved = resolve_path(self._root, path)
         _check_text(text, "text")
@@ -313,6 +313,8 @@ class Ovid:
             content = self._load(resolved, enc, err)
             if offset > len(content):
                 raise ValueError(f"offset {offset} is past the end of the content ({len(content)})")
+            if 0 < offset < len(content) and content[offset - 1 : offset + 1] == "\r\n":
+                raise ValueError("offset must not split a CRLF line ending")
             edited = content[:offset] + text + content[offset:]
             self._store(resolved, edited.encode(enc, err), True)
             return Done(True, 1)
