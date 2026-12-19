@@ -22,6 +22,7 @@ class OperationOutcome(Enum):
     DENIED = "denied"
     WRONG_TYPE = "wrong_type"
     TOO_LARGE = "too_large"
+    NAME_TOO_LONG = "name_too_long"
     ENCODING_ERROR = "encoding_error"
     OTHER_ERROR = "other_error"
 

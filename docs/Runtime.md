@@ -47,6 +47,8 @@ The module-level wrappers and `Runtime` object methods use the same explicit sna
 
 Updating Runtime settings affects snapshots requested afterward. Existing snapshots remain unchanged. A TTY instance takes its own namespace snapshot on construction. An `OperationHistory` likewise reads `Carmen.Herodotus.MAX_HISTORY` when it is created.
 
+This captured behavior is intentional: changing or shutting down the module-level Runtime does not rewrite settings already held by a TTY, `OperationHistory`, Cicero, Ovid or Herodotus instance. An `Auctor` object with an own Runtime snapshot also keeps those component settings after Runtime shutdown.
+
 ## Overrides and persistence
 
 Current precedence is package defaults, then in-memory overrides. Scriptor.Config is planned to inspect and update configuration content in memory, but it will not load files, persist results, or establish precedence. A caller may use Carmen or another I/O layer to supply content, pass it through Scriptor, and decide whether to replace the external source with the returned content.

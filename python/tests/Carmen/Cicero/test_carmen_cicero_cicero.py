@@ -119,6 +119,17 @@ def test_directory_is_not_a_file(tmp_path, cicero):
     assert last(cicero).outcome in (OperationOutcome.WRONG_TYPE, OperationOutcome.DENIED)
 
 
+@posix_only
+def test_fifo_is_rejected_without_blocking(tmp_path, cicero):
+    fifo = tmp_path / "pipe"
+    os.mkfifo(fifo)
+
+    assert cicero.read_text("pipe", max_bytes=1) is None
+    assert last(cicero).outcome is OperationOutcome.WRONG_TYPE
+    assert cicero.read_bytes("pipe") is None
+    assert last(cicero).outcome is OperationOutcome.WRONG_TYPE
+
+
 def test_not_a_directory_parent(tmp_path, cicero):
     (tmp_path / "f").write_text("x")
 

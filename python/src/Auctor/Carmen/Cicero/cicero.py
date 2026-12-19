@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import codecs
+import os
+import stat
 from pathlib import Path
 from typing import Optional
 
@@ -129,7 +131,7 @@ class Cicero:
         _check_count(size, "size")
 
         def action() -> bytes:
-            with open(resolved, "rb") as stream:
+            with _open_regular(resolved) as stream:
                 stream.seek(offset)
                 return stream.read(size)
 
@@ -137,7 +139,7 @@ class Cicero:
 
 
 def _read_all(path: Path, max_bytes: Optional[int]) -> bytes:
-    with open(path, "rb") as stream:
+    with _open_regular(path) as stream:
         if max_bytes is None:
             return stream.read()
         # One extra byte detects an oversize file without trusting stat.
@@ -147,3 +149,22 @@ def _read_all(path: Path, max_bytes: Optional[int]) -> bytes:
             OperationOutcome.TOO_LARGE, f"file is larger than max_bytes ({max_bytes})"
         )
     return data
+
+
+def _open_regular(path: Path):
+    """Open a regular file without blocking on a FIFO or device."""
+    file_stat = os.stat(path)
+    if not stat.S_ISREG(file_stat.st_mode):
+        raise OperationFailed(OperationOutcome.WRONG_TYPE, "path is not a regular file")
+
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+    flags |= getattr(os, "O_NONBLOCK", 0)
+    descriptor = os.open(path, flags)
+    try:
+        opened_stat = os.fstat(descriptor)
+        if not stat.S_ISREG(opened_stat.st_mode):
+            raise OperationFailed(OperationOutcome.WRONG_TYPE, "path is not a regular file")
+        return os.fdopen(descriptor, "rb")
+    except BaseException:
+        os.close(descriptor)
+        raise

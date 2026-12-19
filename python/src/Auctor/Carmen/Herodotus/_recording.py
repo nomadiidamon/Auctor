@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import errno
 from typing import Any, Callable, NamedTuple, Optional, TypeVar
 
-from Auctor.Carmen._contract import FAILURE_EXCEPTIONS, PathLike
+from Auctor.Carmen._contract import FAILURE_EXCEPTIONS, PathLike, path_component_is_too_long
 from Auctor.Livy import Category, Livy
 
 from .history import EditReport, OperationHistory, OperationOutcome
@@ -30,6 +31,12 @@ class Done(NamedTuple):
 
 
 def classify(exc: BaseException) -> OperationOutcome:
+    if isinstance(exc, OSError):
+        if exc.errno == errno.ENAMETOOLONG:
+            return OperationOutcome.NAME_TOO_LONG
+        winerror = getattr(exc, "winerror", None)
+        if winerror == 206:  # ERROR_FILENAME_EXCED_RANGE
+            return OperationOutcome.NAME_TOO_LONG
     if isinstance(exc, FileNotFoundError):
         return OperationOutcome.NOT_FOUND
     if isinstance(exc, FileExistsError):
@@ -86,6 +93,16 @@ class Recorder:
 
         A supplied `report` receives the outcome and count before this returns.
         """
+        if path_component_is_too_long(path):
+            outcome = OperationOutcome.NAME_TOO_LONG
+            error = "filesystem name or path component is too long"
+            self.history.record(operation, self.component, path, outcome, target=target, error=error)
+            if log and self._category is not None:
+                self._category.error(f"{operation} failed ({outcome.value}): {error}")
+            if report is not None:
+                report.outcome = outcome
+                report.count = None
+            return failure
         try:
             result = action()
         except OperationFailed as exc:

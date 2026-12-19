@@ -40,13 +40,14 @@ An unknown encoding or error-handler name raises `LookupError`, a wrong type rai
 - Text is encoded as given, so line endings are never translated. A file read with [Cicero](https://nomadiidamon.github.io/Auctor/cicero.html), edited in memory, and written back by Ovid changes only where the edit was made.
 - `overwrite=False` makes an existing destination an expected failure (`ALREADY_EXISTS`). It does not check and then write: the destination is created exclusively, so a competing writer cannot be overwritten.
 - A directory as the destination is `WRONG_TYPE`. A missing parent directory is `NOT_FOUND` unless `create_parents` is on.
-- Invalid arguments raise `TypeError` or `ValueError` and are not recorded: wrong types, an empty `old` or edit `text`, a `count` of `0` or below `-1`, a negative `offset` or `size`, a `newline` other than the three above. An `insert_text` offset past the end or between the `\r` and `\n` of a CRLF pair raises `ValueError` after the file was read; the file is left untouched.
+- Invalid arguments raise `TypeError` or `ValueError` and are not recorded: wrong types, an empty `old` or edit `text`, a `count` of `0` or below `-1`, a negative `offset` or `size`, a `newline` other than the three above. A destination ending in `/` or `\` raises `ValueError`. An `insert_text` offset past the end or between the `\r` and `\n` of a CRLF pair raises `ValueError` after the file was read; the file is left untouched.
 
 ## Atomic writes
 
 With `atomic=True` (the default) a write goes through a temporary file in the destination directory. The data is flushed and `fsync`ed, and then `os.replace` swaps it in. The temporary file is removed on any failure, so an existing file is never left half-written and no stray files remain.
 
 - Permission bits of an existing file are kept on replace. Ownership and extended attributes are not.
+- Existing hard links are also not preserved: replacement gives the path a new inode. Use `atomic=False` only when in-place modification, rather than atomic replacement, is required.
 - A new file gets the default mode, so the umask applies as for any new file.
 - A destination that is a symlink is written through: the link stays and its target is replaced.
 - With `overwrite=False` the temporary file is hard-linked into place, which fails if the destination exists. A filesystem without hard links therefore reports a failure rather than falling back to a non-atomic write.
@@ -83,6 +84,7 @@ if not ovid.replace_text("notes.txt", "old", "new", report=report):
 | `overwrite=False` and the destination exists | `ALREADY_EXISTS` | `error` |
 | Permission error | `DENIED` | `error` |
 | A directory as the destination, or a path through a file | `WRONG_TYPE` (or `DENIED` on Windows) | `error` |
+| A filesystem name or path is too long | `NAME_TOO_LONG` | `error` |
 | Text that does not encode (or an edit target that does not decode) | `ENCODING_ERROR` | `error` |
 | Any other `OSError`, such as a full disk | `OTHER_ERROR` | `error` |
 

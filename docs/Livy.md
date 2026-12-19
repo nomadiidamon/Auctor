@@ -29,6 +29,7 @@ livy.shutdown()        # flush and close; safe to repeat
 - `shutdown()` is safe to call repeatedly.
 - `with Livy(...) as livy:` initializes on entry and shuts down on exit.
 - Every initialized instance is tracked internally. `shutdown_all()` closes them all and is registered to run at interpreter exit.
+- An instance that is never shut down is still closed and flushed by `atexit`. This is a process-exit fallback, not a replacement for scoped or explicit lifecycle management.
 
 ### Implicit initialization
 

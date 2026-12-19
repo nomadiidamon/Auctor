@@ -55,6 +55,12 @@ def _check_report(report: object) -> None:
         raise TypeError("report must be an EditReport or None")
 
 
+def _check_destination(path: PathLike) -> None:
+    raw = os.fspath(path)
+    if isinstance(raw, str) and raw.endswith(("/", "\\")):
+        raise ValueError("destination path must not end with a trailing separator")
+
+
 def _write_file(path: Path, data: bytes, *, overwrite: bool, atomic: bool, create_parents: bool) -> None:
     if create_parents:
         os.makedirs(path.parent, exist_ok=True)
@@ -157,6 +163,7 @@ class Ovid:
         overwrite: bool = True,
     ) -> bool:
         """Write `text`; with `overwrite=False` an existing destination is a failure."""
+        _check_destination(path)
         resolved = resolve_path(self._root, path)
         _check_text(text, "text")
         _check_bool(overwrite, "overwrite")
@@ -169,6 +176,7 @@ class Ovid:
         return self._recorder.run("write_text", resolved, action, False)
 
     def write_bytes(self, path: PathLike, data: BytesLike, overwrite: bool = True) -> bool:
+        _check_destination(path)
         resolved = resolve_path(self._root, path)
         payload = _check_data(data)
         _check_bool(overwrite, "overwrite")
@@ -189,6 +197,7 @@ class Ovid:
         overwrite: bool = True,
     ) -> bool:
         """Join `lines` with `newline`, adding a final newline only when `lines` is not empty."""
+        _check_destination(path)
         resolved = resolve_path(self._root, path)
         if isinstance(lines, str):
             raise TypeError("lines must be an iterable of str, not a str")
@@ -216,6 +225,7 @@ class Ovid:
         errors: Optional[str] = None,
     ) -> bool:
         """Append `text`, creating the file if it is missing. Not atomic."""
+        _check_destination(path)
         resolved = resolve_path(self._root, path)
         _check_text(text, "text")
         enc, err = self._codec(encoding, errors)
@@ -228,6 +238,7 @@ class Ovid:
 
     def append_bytes(self, path: PathLike, data: BytesLike) -> bool:
         """Append `data`, creating the file if it is missing. Not atomic."""
+        _check_destination(path)
         resolved = resolve_path(self._root, path)
         payload = _check_data(data)
 
@@ -239,6 +250,7 @@ class Ovid:
 
     def truncate(self, path: PathLike, size: int = 0) -> bool:
         """Shrink an existing file to `size` bytes, or extend it with zero bytes. Not atomic."""
+        _check_destination(path)
         resolved = resolve_path(self._root, path)
         _check_int(size, "size")
         if size < 0:
@@ -267,6 +279,7 @@ class Ovid:
         `old` is not found (outcome `NO_MATCH`). The history record and `report`
         carry the number of replacements made.
         """
+        _check_destination(path)
         resolved = resolve_path(self._root, path)
         _check_text(old, "old")
         _check_text(new, "new")
@@ -299,6 +312,7 @@ class Ovid:
 
         An offset past the end or inside a CRLF pair raises `ValueError`.
         """
+        _check_destination(path)
         resolved = resolve_path(self._root, path)
         _check_text(text, "text")
         if not text:

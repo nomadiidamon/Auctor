@@ -1,4 +1,5 @@
 import pytest
+import errno
 
 from Auctor.Carmen.Herodotus import OperationHistory, OperationOutcome
 from Auctor.Carmen.Herodotus._recording import Done, OperationFailed, Recorder, classify
@@ -15,6 +16,7 @@ from Auctor.Livy import Livy
         (NotADirectoryError(), OperationOutcome.WRONG_TYPE),
         (UnicodeDecodeError("utf-8", b"\xff", 0, 1, "bad"), OperationOutcome.ENCODING_ERROR),
         (UnicodeEncodeError("ascii", "é", 0, 1, "bad"), OperationOutcome.ENCODING_ERROR),
+        (OSError(errno.ENAMETOOLONG, "name too long"), OperationOutcome.NAME_TOO_LONG),
         (OSError("other"), OperationOutcome.OTHER_ERROR),
     ],
 )

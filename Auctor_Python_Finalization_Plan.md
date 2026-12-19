@@ -136,18 +136,20 @@ Rules:
 
 Each item needs a test that fails first, then a fix or an explicit documented decision.
 
+**Status:** C1-C9 are complete. C10 has Windows and Linux test results; macOS and the full version matrix remain for Phase E.
+
 | # | Where | Finding | Proposed fix |
 |---|---|---|---|
 | C1 | `Herodotus.find` | An absolute pattern such as `/tmp/*` raised `NotImplementedError`. | **Done:** Reject a non-relative pattern up front with `ValueError`; added a regression assertion and documented the behavior. |
 | C2 | `Herodotus.find` | A pattern starting with `..` returns paths outside the base directory. Consistent with "root is context, not a sandbox", but surprising. | **Done:** Documented that `..` patterns can return matches outside both the search directory and `root`; no code change. |
 | C3 | `Ovid.insert_text` | An offset between `\r` and `\n` of a CRLF pair split the line ending and produced `\r` + text + `\n`. | **Done:** Reject offsets inside a CRLF pair with `ValueError`; added a regression test that verifies the file remains unchanged. |
-| C4 | `Cicero` reads | Reading a FIFO or device file can block forever. | Check the file type before reading and fail with `WRONG_TYPE` for anything but a regular file (or a symlink to one). Add a test with `os.mkfifo` and a timeout. |
-| C5 | Any operation | A name that is too long for the filesystem is reported as `OTHER_ERROR`. | Optional: add a `NAME_TOO_LONG` outcome, or keep and document. Low priority. |
-| C6 | `Ovid.write_text` | A trailing slash in the path (`"dir/"`) writes a file named `dir`. | Reject a trailing separator with `ValueError`, or document. |
-| C7 | Runtime | `shutdown_auctor()` clears overrides, but components keep the settings they captured at construction. This is documented for `TTY` and history but easy to miss. | Keep the behavior. State it once in the Runtime page and in the `Auctor` object docs. |
-| C8 | Livy | `shutdown_all` is registered with `atexit`. Confirm that an `Auctor` object that is never stopped does not leave an unflushed log or a held file on Windows. | Test and document. |
-| C9 | Ovid atomic write | Existing file ownership, extended attributes and hard links are not preserved when the file is replaced. Permission bits are. | Document as a limitation, with the non-atomic setting as the workaround. |
-| C10 | Platforms | Tests have only run on Linux with Python 3.14. | See Phase E. |
+| C4 | `Cicero` reads | Reading a FIFO or device file can block forever. | **Done:** Added an `os.stat` plus `os.open`/`fstat` regular-file check; `WRONG_TYPE` is returned for FIFOs, devices and other non-regular files, with a POSIX FIFO regression test and documentation. |
+| C5 | Any operation | A name that is too long for the filesystem is reported as `OTHER_ERROR`. | **Done:** Added `OperationOutcome.NAME_TOO_LONG` for `ENAMETOOLONG` and Windows filename-range errors, with classification and operation regression tests. |
+| C6 | `Ovid.write_text` | A trailing slash in the path (`"dir/"`) writes a file named `dir`. | **Done:** Rejected `/` or `\` trailing separators with `ValueError` across all Ovid write, append and edit entry points; added regression tests and documented the rule. |
+| C7 | Runtime | `shutdown_auctor()` clears overrides, but components keep the settings they captured at construction. This is documented for `TTY` and history but easy to miss. | **Done:** Kept captured snapshots and documented this behavior in the Runtime page. The `Auctor` object documentation will restate it when the object API is finalized. |
+| C8 | Livy | `shutdown_all` is registered with `atexit`. Confirm that an `Auctor` object that is never stopped does not leave an unflushed log or a held file on Windows. | **Done:** Added tests for explicit `shutdown_all()` flushing and for a subprocess exit with an unstopped Livy, and documented `atexit` cleanup as a fallback rather than lifecycle management. |
+| C9 | Ovid atomic write | Existing file ownership, extended attributes and hard links are not preserved when the file is replaced. Permission bits are. | **Done:** Documented ownership, extended attribute and hard-link limitations, plus `atomic=False` as the in-place modification workaround. |
+| C10 | Platforms | Tests need verification across platforms and Python versions. | **In progress:** The full suite passed on Windows with Python 3.14.7 (1,101 passed, 11 skipped) and Ubuntu under WSL with Python 3.14.4 (1,112 passed; source directory on `PYTHONPATH`). macOS and the full Phase E version matrix remain untested. |
 
 Also run a short sweep before release, one test per item:
 
@@ -200,7 +202,7 @@ Add them as Doxygen pages and link them from the README.
 | Item | Action |
 |---|---|
 | Test automation | Add a workflow that runs the full suite and examples on every push and pull request, not only on tags. |
-| Platforms and versions | Matrix: Ubuntu, Windows and macOS, with Python 3.10, 3.12 and 3.14 at minimum. Fix what fails and remove the "Linux only" caveats once green. |
+| Platforms and versions | Matrix: Ubuntu, Windows and macOS, with Python 3.10, 3.12 and 3.14 at minimum. Local Python 3.14 runs passed on Windows and Ubuntu under WSL (see C10); macOS and the full CI matrix remain unverified. Fix what fails and update platform caveats once green. |
 | Type information | Add `py.typed` to the package and include it in package data. Add a type-checker run to CI and fix the findings in Carmen, Runtime and Livy first. |
 | Lint and format | Add one formatter and linter configuration and run it in CI. |
 | Optional dependency | Test with and without PyYAML. Confirm the `yaml` extra message is clear and that the base import never needs it. |

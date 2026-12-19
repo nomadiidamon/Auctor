@@ -58,6 +58,23 @@ def test_empty_content_creates_an_empty_file(tmp_path, ovid):
     assert Cicero(tmp_path).read_bytes("e.bin") == b""
 
 
+def test_name_too_long_is_a_clear_outcome(tmp_path, ovid):
+    assert ovid.write_text("x" * 300, "data") is False
+    assert last(ovid).outcome is OperationOutcome.NAME_TOO_LONG
+
+
+@pytest.mark.parametrize("method,args", [
+    ("write_text", ("hello",)),
+    ("write_bytes", (b"hello",)),
+    ("write_lines", (["hello"],)),
+])
+def test_write_methods_reject_trailing_separator(tmp_path, ovid, method, args):
+    with pytest.raises(ValueError, match="trailing separator"):
+        getattr(ovid, method)("dir/", *args)
+
+    assert leftovers(tmp_path) == []
+
+
 def test_line_endings_are_not_translated(tmp_path, ovid):
     ovid.write_text("f", "a\r\nb\rc\n")
 

@@ -31,3 +31,16 @@ def resolve_path(root: Path | None, path: PathLike) -> Path:
     """Return `root / path`; root is context, not a sandbox (absolute paths and `..` win)."""
     _check(path, "path")
     return root / path if root is not None else Path(path)
+
+
+def path_component_is_too_long(path: PathLike) -> bool:
+    """Return whether a path component exceeds common filesystem name limits."""
+    raw = os.fspath(path)
+    parts = Path(raw).parts
+    for part in parts:
+        if os.name == "nt":
+            if len(part) > 255:
+                return True
+        elif len(os.fsencode(part)) > 255:
+            return True
+    return False

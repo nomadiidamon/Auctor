@@ -100,6 +100,7 @@ Every history record carries an `OperationOutcome`. `succeeded` is true only for
 | `ALREADY_EXISTS` | A destination exists and was not allowed to be replaced (`FileExistsError`) | `error` |
 | `DENIED` | `PermissionError` | `error` |
 | `WRONG_TYPE` | A file was expected and a directory found, or the reverse (`IsADirectoryError`, `NotADirectoryError`) | `error` |
+| `NAME_TOO_LONG` | A filesystem name or path component exceeds the platform limit (`ENAMETOOLONG`, or Windows filename-exceeds-range errors) | `error` |
 | `OTHER_ERROR` | Any other `OSError`, for example a non-empty directory passed to `remove_dir`, a directory copied into itself, or a refused symlink | `error` |
 | `TOO_LARGE`, `ENCODING_ERROR` | Never from Herodotus. Cicero produces them (a `max_bytes` limit, a decode failure). | `error` |
 | `NO_MATCH` | Never from Herodotus. Ovid produces it when `replace_text` finds nothing to replace. | `warning` |

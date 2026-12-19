@@ -12,6 +12,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 ### Fixed
 - `Herodotus.find` rejects absolute patterns with `ValueError`; its documentation clarifies that `..` patterns can return matches outside `root`.
 - `Ovid.insert_text` rejects offsets inside CRLF pairs, preserving the line ending.
+- `Cicero` rejects FIFO, device, and other non-regular files as `WRONG_TYPE` instead of attempting to read them.
+- `Ovid` rejects destination paths ending in `/` or `\` with `ValueError`.
+- Livy process-exit shutdown now documents and verifies that registered active loggers are flushed and closed.
+- Carmen maps filesystem name-too-long errors to the clear `NAME_TOO_LONG` operation outcome.
 
 ## [0.4.5] - 2026-12-10
 

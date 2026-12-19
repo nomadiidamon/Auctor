@@ -46,6 +46,8 @@ An unknown encoding or error-handler name raises `LookupError`, a wrong type rai
 | A directory, or a path through a file | `WRONG_TYPE` (or `DENIED` on Windows) | `error` |
 | Bytes that do not decode under the chosen `errors` policy | `ENCODING_ERROR` | `error` |
 | File larger than `max_bytes` | `TOO_LARGE` | `error` |
+| FIFO, device, or other non-regular file | `WRONG_TYPE` | `error` |
+| A filesystem name or path is too long | `NAME_TOO_LONG` | `error` |
 | Any other `OSError` | `OTHER_ERROR` | `error` |
 
 `errors="replace"` or `"ignore"` turns a decode failure into a result.
@@ -79,6 +81,7 @@ if text is not None:
 ## Limitations
 
 - Whole-file reads only. Memory use equals file size, and `max_bytes` bounds it. Streaming very large files is not implemented.
+- FIFO, socket and device files are rejected before reading; symlinks to regular files are allowed. Only regular files are read.
 - No file locking. A file that changes during a read can give a mixed result.
 - Tested on Linux with Python 3.14 only.
 

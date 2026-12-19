@@ -1,4 +1,6 @@
 import logging
+import subprocess
+import sys
 import warnings
 
 import pytest
@@ -111,6 +113,29 @@ def test_registry_tracks_active_instances(tmp_path):
     livy_module.shutdown_all()
     assert not livy.is_initialized()
     assert livy not in livy_module._registry
+
+
+def test_shutdown_all_flushes_an_active_livy(tmp_path):
+    livy = Livy("Exit", path=tmp_path)
+    livy.initialize()
+    livy.info("before exit")
+
+    livy_module.shutdown_all()
+
+    assert not livy.is_initialized()
+    assert livy.log_file is not None
+    assert "before exit" in livy.log_file.read_text(encoding="utf-8")
+
+
+def test_process_exit_shutdown_all_flushes_unstopped_livy(tmp_path):
+    script = (
+        "from Auctor.Livy import Livy; "
+        f"livy = Livy('Exit', path={str(tmp_path / 'exit.log')!r}); "
+        "livy.initialize(); livy.info('atexit flush')"
+    )
+    subprocess.run([sys.executable, "-c", script], check=True, cwd=tmp_path)
+
+    assert "atexit flush" in (tmp_path / "exit.log").read_text(encoding="utf-8")
 
 
 def test_implicit_initialization_warns_once(tmp_path, monkeypatch):
