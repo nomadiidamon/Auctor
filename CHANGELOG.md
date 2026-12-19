@@ -5,9 +5,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+- Top-level `Auctor` runtime object with lazy Cicero, Ovid and Herodotus components, shared Livy/history infrastructure, repeatable lifecycle methods, context-manager support, environment isolation, `last_failure`, `log_file`, and `scriptor`/`stylus` modules.
+- Top-level exports for Livy and Carmen diagnostic types: `Category`, `Failure`, `shutdown_all`, `OperationHistory`, `OperationRecord`, `OperationOutcome`, and `EditReport`.
+- Auctor quickstart and shared-history examples.
+
 ### Changed
 - Python build metadata now comes from `project.ini`, which is included in source distributions.
 - The pre-commit hook and release workflow check package and Doxygen versions against `project.ini` and report mismatches.
+- Carmen, `OperationHistory`, and TTY constructors accept optional environment snapshots, allowing per-object settings to remain independent of module-level Runtime state.
 
 ### Fixed
 - `Herodotus.find` rejects absolute patterns with `ValueError`; its documentation clarifies that `..` patterns can return matches outside `root`.

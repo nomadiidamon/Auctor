@@ -26,9 +26,20 @@ _implicit_warned = False
 class Livy:
     """A logging/accounting context with instance-specific last-failure state."""
 
-    def __init__(self, name: str = "Auctor", path: Optional[PathLike] = None) -> None:
+    def __init__(
+        self,
+        name: str = "Auctor",
+        path: Optional[PathLike] = None,
+        *,
+        enable_logging: bool = True,
+    ) -> None:
+        if not isinstance(name, str) or not name:
+            raise ValueError("Livy name must be a non-empty string")
+        if not isinstance(enable_logging, bool):
+            raise TypeError("enable_logging must be a bool")
         self.name = name
         self._path = path
+        self._enable_logging = enable_logging
         self._lock = threading.RLock()
         self._logger: Optional[logging.Logger] = None
         self._handler: Optional[logging.Handler] = None
@@ -42,6 +53,8 @@ class Livy:
     def initialize(self, path: Optional[PathLike] = None) -> bool:
         """Open the log output; safe to call repeatedly."""
         with self._lock:
+            if not self._enable_logging:
+                return True
             if self._logger is not None:
                 return True
             target = path if path is not None else self._path
@@ -77,6 +90,26 @@ class Livy:
 
     def is_initialized(self) -> bool:
         return self._logger is not None
+
+    @property
+    def logging_enabled(self) -> bool:
+        return self._enable_logging
+
+    def set_logging_enabled(self, enabled: bool) -> None:
+        """Enable or disable Livy output; disabling closes an active handler."""
+        if not isinstance(enabled, bool):
+            raise TypeError("enabled must be a bool")
+        with self._lock:
+            if enabled:
+                self._enable_logging = True
+                return
+            self._enable_logging = False
+            handler, self._handler, self._logger = self._handler, None, None
+            if handler is not None:
+                handler.flush()
+                handler.close()
+            with _registry_lock:
+                _registry.discard(self)
 
     @property
     def log_file(self) -> Optional[Path]:
@@ -127,6 +160,8 @@ class Livy:
     def _ensure_initialized(self) -> Optional[logging.Logger]:
         global _implicit_warned
         if self._logger is None:
+            if not self._enable_logging:
+                return None
             with _registry_lock:
                 first = not _implicit_warned
                 _implicit_warned = True

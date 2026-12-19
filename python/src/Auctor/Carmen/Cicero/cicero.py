@@ -4,7 +4,7 @@ import codecs
 import os
 import stat
 from pathlib import Path
-from typing import Optional
+from typing import Mapping, Optional
 
 from Auctor.Carmen._contract import PathLike, resolve_path, validate_root
 from Auctor.Carmen.Herodotus import OperationHistory, OperationRecord
@@ -52,8 +52,9 @@ class Cicero:
         livy: Optional[Livy | Category] = None,
         encoding: Optional[str] = None,
         errors: Optional[str] = None,
+        environment: Optional[Mapping[str, object]] = None,
     ) -> None:
-        settings = get_auctor_environment("Carmen.Cicero")
+        settings = dict(environment) if environment is not None else get_auctor_environment("Carmen.Cicero")
         self._root = validate_root(root)
         self._encoding = settings.get("ENCODING", "utf-8") if encoding is None else encoding
         self._errors = settings.get("ERRORS", "strict") if errors is None else errors

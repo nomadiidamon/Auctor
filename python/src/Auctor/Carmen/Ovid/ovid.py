@@ -7,7 +7,7 @@ import os
 import secrets
 import shutil
 from pathlib import Path
-from typing import Iterable, Optional, Union
+from typing import Iterable, Mapping, Optional, Union
 
 from Auctor.Carmen._contract import PathLike, resolve_path, validate_root
 from Auctor.Carmen.Herodotus import EditReport, OperationHistory, OperationRecord
@@ -128,8 +128,9 @@ class Ovid:
         errors: Optional[str] = None,
         atomic: Optional[bool] = None,
         create_parents: Optional[bool] = None,
+        environment: Optional[Mapping[str, object]] = None,
     ) -> None:
-        settings = get_auctor_environment("Carmen.Ovid")
+        settings = dict(environment) if environment is not None else get_auctor_environment("Carmen.Ovid")
         self._root = validate_root(root)
         self._encoding = settings.get("ENCODING", "utf-8") if encoding is None else encoding
         self._errors = settings.get("ERRORS", "strict") if errors is None else errors

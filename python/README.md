@@ -16,6 +16,18 @@ from Auctor import __version__
 
 Python 3.10 or newer is required.
 
+## Quickstart
+
+```python
+from Auctor import Auctor
+
+with Auctor(root="project", log_path="auctor.log") as auctor:
+    text = auctor.cicero.read_text("config.json")
+    auctor.ovid.write_text("out.txt", "hello")
+    auctor.livy.info("done")
+    print(auctor.history.last())
+```
+
 ## Building from source
 
 The repository's `project.ini` supplies the Python distribution metadata.

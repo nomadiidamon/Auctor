@@ -57,7 +57,24 @@ Runtime does not currently manage file-based overrides or persistence.
 
 ## Current scope
 
-Runtime currently manages package environment defaults only. The default providers are `Stylus.TTY`, `Carmen.Herodotus` (`MAX_HISTORY`), `Carmen.Cicero` (`ENCODING`, `ERRORS`) and `Carmen.Ovid` (`ENCODING`, `ERRORS`, `ATOMIC`, `CREATE_PARENTS`). Runtime does not yet initialize Livy, Herodotus, Cicero, Ovid, or other lifecycle-managed services; those objects are created and owned by the caller. See [Architecture](https://nomadiidamon.github.io/Auctor/architecture.html) for broader Auctor status.
+Runtime manages package environment defaults and provides the module-level
+settings API. The default providers are `Stylus.TTY`, `Carmen.Herodotus`
+(`MAX_HISTORY`), `Carmen.Cicero` (`ENCODING`, `ERRORS`) and `Carmen.Ovid`
+(`ENCODING`, `ERRORS`, `ATOMIC`, `CREATE_PARENTS`).
+
+The `Auctor` object provides ready-wired lifecycle ownership. It creates one
+Runtime, one Livy and one shared `OperationHistory`, then lazily creates
+Cicero, Ovid and Herodotus with that shared infrastructure.
+
+```python
+from Auctor import Auctor
+
+with Auctor(root="project", log_path="auctor.log") as auctor:
+    text = auctor.cicero.read_text("config.json")
+    auctor.ovid.write_text("out.txt", "hello")
+    auctor.livy.info("done")
+    print(auctor.history.last())
+```
 
 ## Examples
 
@@ -65,6 +82,8 @@ Runtime currently manages package environment defaults only. The default provide
 |---|---|
 | @ref runtime_initialize.py "runtime_initialize.py" | Explicit Auctor initialization and shutdown |
 | @ref runtime_environment.py "runtime_environment.py" | Reading and overriding Auctor-owned settings |
+| @ref auctor_01_quickstart.py "auctor_01_quickstart.py" | The ready-wired `Auctor` object |
+| @ref auctor_02_shared_history.py "auctor_02_shared_history.py" | A shared history across Carmen components |
 
 Sources are in `examples/python/runtime/`.
 

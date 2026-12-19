@@ -18,11 +18,23 @@ Auctor was developed by extracting common logic from [Domus-AI](https://github.c
 
 ## Project status
 
-The Python package is the current implementation. Livy, Carmen.Herodotus, Carmen.Cicero, Carmen.Ovid, and Stylus Colors, Prompt, Spinner, and TTY are implemented. Runtime provides package environment-default aggregation; broader Runtime lifecycle and some Scriptor features remain planned or skeletal. The `cpp/` directory is reserved for the planned C++ implementation and is currently empty. See [Architecture](https://nomadiidamon.github.io/Auctor/architecture.html) for component status.
+The Python package is the current implementation. Livy, Carmen.Herodotus, Carmen.Cicero, Carmen.Ovid, Stylus Colors, Prompt, Spinner, TTY, and the top-level `Auctor` object are implemented. Runtime provides package environment-default aggregation and the `Auctor` object provides ready-wired lifecycle ownership; some Scriptor features remain planned or skeletal. The `cpp/` directory is reserved for the planned C++ implementation and is currently empty. See [Architecture](https://nomadiidamon.github.io/Auctor/architecture.html) for component status.
 
 ## Python
 
 The current Python package requires Python 3.10 or newer. It is not yet published on PyPI.
+
+Use the ready-wired `Auctor` object for normal applications:
+
+```python
+from Auctor import Auctor
+
+with Auctor(root="project", log_path="auctor.log") as auctor:
+    text = auctor.cicero.read_text("config.json")
+    auctor.ovid.write_text("out.txt", "hello")
+    auctor.livy.info("done")
+    print(auctor.history.last())
+```
 
 For the development environment and test setup, see the Development Setup section of the [Contributing Guidelines](https://nomadiidamon.github.io/Auctor/contributing.html).
 

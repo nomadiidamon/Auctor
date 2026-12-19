@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Mapping, Optional
 
 from Auctor.Carmen._contract import PathLike
 from Auctor.Runtime import get_auctor_environment
@@ -68,9 +68,14 @@ class EditReport:
 class OperationHistory:
     """A bounded, thread-safe timeline of operation records."""
 
-    def __init__(self, max_records: Optional[int] = None) -> None:
+    def __init__(
+        self,
+        max_records: Optional[int] = None,
+        environment: Optional[Mapping[str, object]] = None,
+    ) -> None:
         if max_records is None:
-            max_records = get_auctor_environment("Carmen.Herodotus").get("MAX_HISTORY", 1000)
+            settings = dict(environment) if environment is not None else get_auctor_environment("Carmen.Herodotus")
+            max_records = settings.get("MAX_HISTORY", 1000)
         if isinstance(max_records, bool) or not isinstance(max_records, int):
             raise TypeError("max_records must be an int")
         if max_records < 0:

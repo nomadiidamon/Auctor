@@ -86,7 +86,7 @@ The repository is designed for independent Python and C++ implementations of a s
 | Area | Python | C++ |
 |---|---|---|
 | Livy | Implemented | Planned |
-| Runtime environment defaults | Implemented | Planned |
+| Runtime environment defaults | Implemented | Implemented as `Auctor` lifecycle by the top-level Python object |
 | Stylus Colors, Prompt, Spinner, TTY | Implemented | Planned |
 | Carmen.Herodotus | Python discovery (`exists`, `list_dir`, `find`, `stat`), mutation (`make_dir`, `remove_*`, `copy`, `move`), and bounded operation history with outcomes; Livy reporting and Runtime defaults | Planned |
 | Carmen.Cicero | Python all-or-nothing reads (`read_text`, `read_bytes`, `read_chunk`, `open_lines`) with a `max_bytes` limit; history, Livy reporting and Runtime defaults | Planned |

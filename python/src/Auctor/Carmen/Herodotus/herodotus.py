@@ -7,7 +7,7 @@ import stat as stat_module
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Mapping, Optional
 
 from Auctor.Carmen._contract import PathLike, resolve_path, validate_root
 from Auctor.Livy import Category, Livy
@@ -62,6 +62,7 @@ class Herodotus:
         root: Optional[PathLike] = None,
         history: Optional[OperationHistory] = None,
         livy: Optional[Livy | Category] = None,
+        environment: Optional[Mapping[str, object]] = None,
     ) -> None:
         self._root = validate_root(root)
         self._recorder = Recorder("Herodotus", history, livy)

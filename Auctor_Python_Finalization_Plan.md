@@ -6,11 +6,11 @@ Versioning: the current release is 0.4.5, which covers the library as described 
 
 ## 1. What exists today
 
-Verified on Linux with Python 3.14: 1095 tests pass and all examples run.
+Verified on Windows with Python 3.11: 1113 tests pass and all examples run.
 
 | Area | What is there |
 |---|---|
-| Top-level `Auctor` | Exports `__version__`, `EnvironmentDefaults`, `initialize_auctor`, `shutdown_auctor` and `is_auctor_initialized`. There is no `Auctor` object. |
+| Top-level `Auctor` | Exports `Auctor`, `__version__`, `EnvironmentDefaults`, Livy diagnostics, and Carmen history types. The ready-wired `Auctor` object owns one Runtime, Livy and OperationHistory. |
 | Runtime | A `Runtime` class plus one module-level instance. It gathers package defaults (Stylus.TTY and the three Carmen components) and keeps in-memory overrides. It does not create or own Livy, Carmen or Stylus objects. |
 | Livy | Instance-based logging with categories and last-failure tracking. A caller creates and initializes it. |
 | Carmen | `Herodotus` (discovery, mutation, history), `Cicero` (reads), `Ovid` (atomic writes and edits). Each takes `root`, `history` and `livy` separately. |
@@ -18,9 +18,14 @@ Verified on Linux with Python 3.14: 1095 tests pass and all examples run.
 | Stylus | Colors, TTY detection, prompts, spinners. |
 | Packaging | `auctor-utils`, Python 3.10 or newer, no required dependencies, optional `yaml` extra. The publish workflow runs on tags and manual dispatch only, on Ubuntu with Python 3.10. There is no `py.typed` marker and no lint or type-check configuration. |
 
-How the pieces are used together today: the caller builds a `Livy`, builds a shared `OperationHistory`, passes both into each Carmen class, then calls Scriptor on the strings that Carmen returns. This works, but every caller has to repeat the wiring.
+How the pieces are used together today: callers may use the ready-wired
+`Auctor` object or continue composing `Livy`, `OperationHistory`, and Carmen
+classes explicitly. Scriptor remains an independent in-memory utility.
 
 ## 2. Phase A: the `Auctor` object
+
+**Status: complete.** A1-A4 are implemented and covered by
+`python/tests/Auctor/test_auctor_object.py` and the Auctor examples.
 
 Purpose: one importable object that owns the shared infrastructure and hands out ready-wired components.
 
@@ -36,6 +41,12 @@ with Auctor(root="project", log_path="auctor.log") as auctor:
 
 ### A1. Design
 
+**Complete:** `Auctor` is exported from the package root and owns a private
+Runtime, Livy and `OperationHistory`. It lazily exposes Cicero, Ovid and
+Herodotus, plus `livy`, `history`, `runtime`, `environment`, `scriptor`,
+`stylus`, `last_failure` and `log_file`. Repeatable `start()`/`stop()` and
+context-manager cleanup are implemented.
+
 - New module `python/src/Auctor/auctor.py`, exported as `Auctor.Auctor`. The existing functions (`initialize_auctor` and the rest) stay and keep working.
 - Constructor arguments (all optional): `root`, `log_path`, `name`, `environment_overrides`, `livy` (use an existing one instead of creating one), `history` (same idea), `enable_logging` (default `True`).
 - Owns: one `Runtime` instance, one `Livy`, one `OperationHistory`.
@@ -47,6 +58,10 @@ with Auctor(root="project", log_path="auctor.log") as auctor:
 
 ### A2. Make components independent of the module-level Runtime
 
+**Complete:** Cicero, Ovid, Herodotus, `OperationHistory` and TTY accept
+optional environment snapshots. `Auctor` passes its own Runtime snapshots to
+the components.
+
 Carmen and `TTY` constructors currently call the global `get_auctor_environment`. A per-object `Runtime` would be ignored unless they can take their settings from it.
 
 - Add an optional `environment` argument (a mapping snapshot, as returned by `Runtime.get_auctor_environment(namespace)`) to `Cicero`, `Ovid`, `Herodotus`/`OperationHistory` and `TTY`. When it is `None`, behavior is unchanged.
@@ -55,11 +70,20 @@ Carmen and `TTY` constructors currently call the global `get_auctor_environment`
 
 ### A3. Livy behavior inside `Auctor`
 
+**Complete:** `start()` initializes Livy, initialization failures return
+`False` and remain available through `get_last_failure()`; `enable_logging=False`
+creates no file and emits no Livy output. Auctor examples run under `-W error`.
+
 - Livy creates its log file on initialize. `Auctor.start()` initializes it, and failure to open the log is reported through `livy.get_last_failure()` and a clear `start()` result, not an exception.
 - Confirm that no component emits the implicit-initialization `RuntimeWarning` when used through `Auctor`. Examples run under `-W error`.
 - `enable_logging=False` runs without a log file and without Livy output.
 
 ### A4. Tests, examples, docs
+
+**Complete:** lifecycle, injected infrastructure, object isolation, shared
+history, exception cleanup, constructor failures and log-failure tests are
+covered. Quickstart and shared-history examples are added, and Runtime,
+Carmen, Architecture and both README files document the object.
 
 - `python/tests/Auctor/test_auctor_object.py`: lifecycle, repeat start/stop, injected Livy and history, isolation between objects, shared timeline across all three components, `with` block cleanup on an exception.
 - `examples/python/auctor/auctor_01_quickstart.py` and `auctor_02_shared_history.py`.
@@ -149,7 +173,7 @@ Each item needs a test that fails first, then a fix or an explicit documented de
 | C7 | Runtime | `shutdown_auctor()` clears overrides, but components keep the settings they captured at construction. This is documented for `TTY` and history but easy to miss. | **Done:** Kept captured snapshots and documented this behavior in the Runtime page. The `Auctor` object documentation will restate it when the object API is finalized. |
 | C8 | Livy | `shutdown_all` is registered with `atexit`. Confirm that an `Auctor` object that is never stopped does not leave an unflushed log or a held file on Windows. | **Done:** Added tests for explicit `shutdown_all()` flushing and for a subprocess exit with an unstopped Livy, and documented `atexit` cleanup as a fallback rather than lifecycle management. |
 | C9 | Ovid atomic write | Existing file ownership, extended attributes and hard links are not preserved when the file is replaced. Permission bits are. | **Done:** Documented ownership, extended attribute and hard-link limitations, plus `atomic=False` as the in-place modification workaround. |
-| C10 | Platforms | Tests need verification across platforms and Python versions. | **In progress:** The full suite passed on Windows with Python 3.14.7 (1,101 passed, 11 skipped) and Ubuntu under WSL with Python 3.14.4 (1,112 passed; source directory on `PYTHONPATH`). macOS and the full Phase E version matrix remain untested. |
+| C10 | Platforms | Tests need verification across platforms and Python versions. | **In progress:** The full suite passed on Windows with Python 3.14.7 (1,101 passed, 11 skipped), Ubuntu under WSL with Python 3.14.4 (1,112 passed), and the Phase A implementation on Windows with Python 3.11 (1,113 passed, 11 skipped). macOS and the full Phase E version matrix remain untested. |
 
 Also run a short sweep before release, one test per item:
 
@@ -213,7 +237,7 @@ Add them as Doxygen pages and link them from the README.
 ## 7. Suggested order
 
 1. **Phase C first pass.** Cheap, and it settles behavior that later work builds on (C1, C3, C4, C6 decisions).
-2. **Phase A.** The `Auctor` object and per-object settings (A2) change constructors, so do it before the helpers and locking add more arguments.
+2. **Phase A (complete).** The `Auctor` object and per-object settings (A2) are implemented before the helpers and locking add more arguments.
 3. **Phase B1.** File locking, then B3 (`copy` and `NOT_EMPTY`), since both add outcomes.
 4. **Phase B2.** Scriptor helpers on top of the final outcome list.
 5. **Phase D.** Write docs once the API is settled, but draft D1 alongside Phase A so the quickstart is tested early.

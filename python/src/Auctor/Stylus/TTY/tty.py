@@ -1,6 +1,6 @@
 import os
 import sys
-from typing import TextIO
+from typing import Mapping, TextIO
 
 from Auctor.Runtime import get_auctor_environment
 
@@ -50,9 +50,17 @@ def _enable_windows_vt(stream: TextIO) -> bool:
 class TTY:
     """Inspect terminal attachment, color support, and terminal dimensions."""
 
-    def __init__(self, stream: TextIO | None = None) -> None:
+    def __init__(
+        self,
+        stream: TextIO | None = None,
+        environment: Mapping[str, object] | None = None,
+    ) -> None:
         self._stream = stream
-        self._settings = dict(get_auctor_environment("Stylus.TTY"))
+        self._settings = (
+            dict(environment)
+            if environment is not None
+            else dict(get_auctor_environment("Stylus.TTY"))
+        )
 
     def is_tty(self) -> bool:
         stream = self._out()

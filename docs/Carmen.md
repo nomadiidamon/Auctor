@@ -72,7 +72,9 @@ These are current properties of the Python implementation. [Herodotus](https://n
 
 - File locking, history persistence, directory watching, encoding detection, and streaming reads of very large files.
 - Convenience readers and writers that call Scriptor, such as reading or writing JSON. (`Cicero.open_lines` is the one exception: it returns a Scriptor `LineReader`.)
-- Runtime lifecycle management of Carmen objects. Runtime only supplies defaults today.
+- Runtime lifecycle management of Carmen objects is delivered by the
+  top-level `Auctor` object. It creates and owns Livy, the shared history,
+  and the lazy Carmen components; Runtime itself remains defaults-only.
 - The C++ implementation.
 
 ## Tooling
