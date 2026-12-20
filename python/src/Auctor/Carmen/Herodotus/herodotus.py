@@ -4,6 +4,8 @@ import errno
 import os
 import shutil
 import stat as stat_module
+import secrets
+import contextlib
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,9 +13,11 @@ from typing import Any, Mapping, Optional
 
 from Auctor.Carmen._contract import PathLike, resolve_path, validate_root
 from Auctor.Livy import Category, Livy
+from Auctor.Runtime import get_auctor_environment
 
-from ._recording import Recorder
-from .history import OperationHistory, OperationRecord
+from ._recording import OperationFailed, Recorder
+from .history import OperationHistory, OperationOutcome, OperationRecord
+from .lock import FileLock
 
 
 @dataclass(frozen=True)
@@ -62,9 +66,14 @@ class Herodotus:
         root: Optional[PathLike] = None,
         history: Optional[OperationHistory] = None,
         livy: Optional[Livy | Category] = None,
+        lock: Optional[bool] = None,
         environment: Optional[Mapping[str, object]] = None,
     ) -> None:
         self._root = validate_root(root)
+        settings = dict(environment) if environment is not None else get_auctor_environment("Carmen.Herodotus")
+        self._lock = settings.get("LOCK", False) if lock is None else lock
+        if not isinstance(self._lock, bool):
+            raise TypeError("lock must be a bool")
         self._recorder = Recorder("Herodotus", history, livy)
 
     @property
@@ -192,7 +201,16 @@ class Herodotus:
             elif os.path.isdir(dst):
                 raise IsADirectoryError(errno.EISDIR, "is a directory", str(dst))
             elif overwrite:
-                shutil.copy2(src, dst)
+                if os.path.lexists(dst) and not os.path.isfile(dst):
+                    raise IsADirectoryError(errno.EISDIR, "is a directory", str(dst))
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                temp = dst.with_name(f".{dst.name}.{secrets.token_hex(6)}.tmp")
+                try:
+                    shutil.copy2(src, temp)
+                    os.replace(temp, dst)
+                finally:
+                    with contextlib.suppress(FileNotFoundError):
+                        os.unlink(temp)
             else:
                 # Exclusive creation avoids a check-then-write race.
                 with open(src, "rb") as reader, open(dst, "xb") as writer:
@@ -213,24 +231,59 @@ class Herodotus:
         dst = resolve_path(self._root, destination)
 
         def action() -> bool:
-            os.lstat(src)
-            if os.path.lexists(dst):
-                if not overwrite:
-                    raise FileExistsError(errno.EEXIST, "destination exists", str(dst))
-                if os.path.isdir(dst) and not os.path.islink(dst):
-                    raise IsADirectoryError(errno.EISDIR, "is a directory", str(dst))
-            _reject_nesting(src, dst)
-            try:
-                os.replace(src, dst)
-            except OSError as exc:
-                if exc.errno != errno.EXDEV:
-                    raise
+            with self._operation_lock(dst if not overwrite else None):
+                os.lstat(src)
                 if os.path.lexists(dst):
-                    os.unlink(dst)
-                shutil.move(src, dst)
+                    if not overwrite:
+                        raise FileExistsError(errno.EEXIST, "destination exists", str(dst))
+                    if os.path.isdir(dst) and not os.path.islink(dst):
+                        raise IsADirectoryError(errno.EISDIR, "is a directory", str(dst))
+                _reject_nesting(src, dst)
+                try:
+                    os.replace(src, dst)
+                except OSError as exc:
+                    if exc.errno != errno.EXDEV:
+                        raise
+                    if os.path.isdir(src):
+                        shutil.move(src, dst)
+                    else:
+                        dst.parent.mkdir(parents=True, exist_ok=True)
+                        temp = dst.with_name(f".{dst.name}.{secrets.token_hex(6)}.tmp")
+                        try:
+                            shutil.copy2(src, temp)
+                            os.replace(temp, dst)
+                            src.unlink()
+                        finally:
+                            with contextlib.suppress(FileNotFoundError):
+                                os.unlink(temp)
             return True
 
         return self._recorder.run("move", src, action, False, target=dst)
+
+    def is_within(self, root: PathLike, path: PathLike) -> bool:
+        """Return whether a resolved path is beneath `root`; this is not sandboxing."""
+        base = validate_root(root)
+        candidate = resolve_path(base, path)
+        if base is None:
+            raise ValueError("root must not be None")
+        try:
+            candidate.resolve(strict=False).relative_to(base.resolve(strict=False))
+            return True
+        except (ValueError, RuntimeError):
+            return False
+
+    @contextlib.contextmanager
+    def _operation_lock(self, path: Path | None):
+        if not self._lock or path is None:
+            yield
+            return
+        lock = FileLock(Path(f"{path}.lock"))
+        if not lock.acquire():
+            raise OperationFailed(OperationOutcome.LOCKED, "could not acquire file lock")
+        try:
+            yield
+        finally:
+            lock.release()
 
     def _predicate(self, operation: str, path: PathLike, check: Any) -> bool:
         resolved = resolve_path(self._root, path)

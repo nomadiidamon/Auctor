@@ -101,7 +101,10 @@ Every history record carries an `OperationOutcome`. `succeeded` is true only for
 | `DENIED` | `PermissionError` | `error` |
 | `WRONG_TYPE` | A file was expected and a directory found, or the reverse (`IsADirectoryError`, `NotADirectoryError`) | `error` |
 | `NAME_TOO_LONG` | A filesystem name or path component exceeds the platform limit (`ENAMETOOLONG`, or Windows filename-exceeds-range errors) | `error` |
-| `OTHER_ERROR` | Any other `OSError`, for example a non-empty directory passed to `remove_dir`, a directory copied into itself, or a refused symlink | `error` |
+| `NOT_EMPTY` | A directory passed to `remove_dir` contains entries and `recursive=False` | `error` |
+| `LOCKED` | An advisory sidecar lock could not be acquired within the timeout | `warning` |
+| `INVALID_CONTENT` | A Scriptor parse or serialization wrapper could not interpret or represent content | `error` |
+| `OTHER_ERROR` | Any other `OSError`, for example a directory copied into itself or a refused symlink | `error` |
 | `TOO_LARGE`, `ENCODING_ERROR` | Never from Herodotus. Cicero produces them (a `max_bytes` limit, a decode failure). | `error` |
 | `NO_MATCH` | Never from Herodotus. Ovid produces it when `replace_text` finds nothing to replace. | `warning` |
 

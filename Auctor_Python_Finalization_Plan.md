@@ -94,6 +94,10 @@ Exit criteria: a new project can `pip install auctor-utils`, `from Auctor import
 
 ## 3. Phase B: deferred Carmen work
 
+**Status: complete.** B1-B3 are implemented: advisory sidecar locking, Scriptor-wrapped
+Cicero/Ovid helpers, atomic file copies, dedicated `NOT_EMPTY`, and the
+`is_within` path predicate.
+
 ### B1. File locking
 
 Problem: Ovid's edits and appends are read-modify-write with no lock, so two writers can lose an update. Herodotus `move` without `overwrite` is check-then-act.
@@ -185,6 +189,15 @@ Also run a short sweep before release, one test per item:
 - Concurrency: shared `OperationHistory` from several threads, and two `Auctor` objects at once.
 
 ## 5. Phase D: plain-English documentation
+
+**Status: in progress.** D1 entry points and D2 task guides are complete.
+D3 is complete: `docs/Semantics.md` now has a central failure-values table,
+and `docs/Glossary.md` defines the shared project terms. D4 verification is
+in progress. Guide sources now carry Doxygen `@example` markers and
+`docs/Guides.md` includes an example-source index. The Python README has a
+`@page python_readme` marker and is included in `Doxyfile` input. Doxygen is not
+installed on the current Windows device, so the executable guide/example checks
+are the available verification until it is installed in the release environment.
 
 The reference pages are accurate but written for someone who already knows the design. The aim is that a new user can succeed from the README alone.
 

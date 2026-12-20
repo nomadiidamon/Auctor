@@ -60,18 +60,18 @@ with Livy("App", path="logs") as livy:
 
 These are current properties of the Python implementation. [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html) explains each one in its "Implementation details and limitations" section.
 
-- Operations are not atomic across multiple steps. `move` without `overwrite` has a check-then-act race, an in-place `copy` with `overwrite` can leave a partial file, and a recursive `copy` has no rollback. Ovid's atomic write is the model if Herodotus needs improving. Ovid's appends and `truncate` are in place, and its edits are read, change, write with no lock; see [Ovid](https://nomadiidamon.github.io/Auctor/ovid.html).
-- Only the history is thread-safe. There is no file locking or cross-process coordination.
+- Operations are not atomic across multiple steps. A recursive `copy` has no rollback. Ovid appends and `truncate` are in-place, and edits are guarded only when locking is enabled; see [Ovid](https://nomadiidamon.github.io/Auctor/ovid.html).
+- Locking is advisory. It coordinates participating Carmen callers but does not stop processes that ignore the sidecar lock.
 - `root` gives no containment. This is intended and will not change.
 - History is in memory, bounded, and per instance unless shared. It is not persisted.
 - Invalid-argument errors are not recorded in history.
 - A filesystem name that is too long is `NAME_TOO_LONG`.
 - Tests have been run on Linux with Python 3.14 only. They are written to pass on Windows and on Python 3.10 and newer, but that has not been verified.
 
-## Not yet implemented
+## Outside the Python finalization scope
 
-- File locking, history persistence, directory watching, encoding detection, and streaming reads of very large files.
-- Convenience readers and writers that call Scriptor, such as reading or writing JSON. (`Cicero.open_lines` is the one exception: it returns a Scriptor `LineReader`.)
+- History persistence, directory watching, encoding detection, and streaming reads of very large files are not implemented.
+- `open_lines`, JSON, JSON Lines, YAML, XML and config helpers are implemented; the C++ implementation remains outside this Python finalization.
 - Runtime lifecycle management of Carmen objects is delivered by the
   top-level `Auctor` object. It creates and owns Livy, the shared history,
   and the lazy Carmen components; Runtime itself remains defaults-only.

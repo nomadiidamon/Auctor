@@ -7,14 +7,16 @@ import os
 import secrets
 import shutil
 from pathlib import Path
-from typing import Iterable, Mapping, Optional, Union
+from typing import Any, Iterable, Mapping, Optional, Union
 
 from Auctor.Carmen._contract import PathLike, resolve_path, validate_root
 from Auctor.Carmen.Herodotus import EditReport, OperationHistory, OperationRecord
+from Auctor.Carmen.Herodotus.lock import FileLock
 from Auctor.Carmen.Herodotus._recording import Done, OperationFailed, Recorder
 from Auctor.Carmen.Herodotus.history import OperationOutcome
 from Auctor.Livy import Category, Livy
 from Auctor.Runtime import get_auctor_environment
+from Auctor.Scriptor import ScriptorError
 
 _NEWLINES = ("\n", "\r\n", "\r")
 _BINARY = getattr(os, "O_BINARY", 0)
@@ -128,6 +130,8 @@ class Ovid:
         errors: Optional[str] = None,
         atomic: Optional[bool] = None,
         create_parents: Optional[bool] = None,
+        lock: Optional[bool] = None,
+        lock_timeout: Optional[float] = None,
         environment: Optional[Mapping[str, object]] = None,
     ) -> None:
         settings = dict(environment) if environment is not None else get_auctor_environment("Carmen.Ovid")
@@ -138,9 +142,22 @@ class Ovid:
         self._create_parents = (
             settings.get("CREATE_PARENTS", False) if create_parents is None else create_parents
         )
+        self._lock = settings.get("LOCK", False) if lock is None else lock
+        self._lock_timeout = (
+            settings.get("LOCK_TIMEOUT", 5.0) if lock_timeout is None else lock_timeout
+        )
         _check_codec(self._encoding, self._errors)
         _check_bool(self._atomic, "atomic")
         _check_bool(self._create_parents, "create_parents")
+        _check_bool(self._lock, "lock")
+        if self._lock_timeout is not None:
+            if isinstance(self._lock_timeout, bool) or not isinstance(
+                self._lock_timeout, (int, float)
+            ):
+                raise TypeError("lock_timeout must be a number or None")
+            if self._lock_timeout < 0:
+                raise ValueError("lock_timeout must not be negative")
+            self._lock_timeout = float(self._lock_timeout)
         self._recorder = Recorder("Ovid", history, livy)
 
     @property
@@ -232,7 +249,8 @@ class Ovid:
         enc, err = self._codec(encoding, errors)
 
         def action() -> bool:
-            self._append(resolved, text.encode(enc, err))
+            with self._operation_lock(resolved):
+                self._append(resolved, text.encode(enc, err))
             return True
 
         return self._recorder.run("append_text", resolved, action, False)
@@ -244,7 +262,8 @@ class Ovid:
         payload = _check_data(data)
 
         def action() -> bool:
-            self._append(resolved, payload)
+            with self._operation_lock(resolved):
+                self._append(resolved, payload)
             return True
 
         return self._recorder.run("append_bytes", resolved, action, False)
@@ -258,11 +277,172 @@ class Ovid:
             raise ValueError("size must not be negative")
 
         def action() -> bool:
-            with open(resolved, "r+b") as stream:
-                stream.truncate(size)
+            with self._operation_lock(resolved):
+                with open(resolved, "r+b") as stream:
+                    stream.truncate(size)
             return True
 
         return self._recorder.run("truncate", resolved, action, False)
+
+    def write_json(
+        self,
+        path: PathLike,
+        value: Any,
+        indent: Optional[int] = 2,
+        sort_keys: bool = False,
+        strict: bool = False,
+        *,
+        encoding: Optional[str] = None,
+        errors: Optional[str] = None,
+        overwrite: bool = True,
+    ) -> bool:
+        """Serialize `value` as JSON and write it atomically."""
+        _check_destination(path)
+        resolved = resolve_path(self._root, path)
+        if indent is not None and (isinstance(indent, bool) or not isinstance(indent, int)):
+            raise TypeError("indent must be an int or None")
+        _check_bool(sort_keys, "sort_keys")
+        _check_bool(strict, "strict")
+        _check_bool(overwrite, "overwrite")
+        enc, err = self._codec(encoding, errors)
+
+        def action() -> bool:
+            try:
+                from Auctor.Scriptor.JSON import serialize_json
+                text = serialize_json(value, indent=indent, sort_keys=sort_keys, strict=strict)
+            except (TypeError, ValueError) as exc:
+                raise OperationFailed(
+                    OperationOutcome.INVALID_CONTENT,
+                    f"{type(exc).__name__}: {exc}",
+                ) from exc
+            self._store(resolved, text.encode(enc, err), overwrite)
+            return True
+
+        return self._recorder.run("write_json", resolved, action, False)
+
+    def write_json_lines(
+        self,
+        path: PathLike,
+        values: Iterable[Any],
+        strict: bool = False,
+        *,
+        encoding: Optional[str] = None,
+        errors: Optional[str] = None,
+        overwrite: bool = True,
+    ) -> bool:
+        """Serialize values as JSON Lines and write them atomically."""
+        _check_destination(path)
+        resolved = resolve_path(self._root, path)
+        if isinstance(values, (str, bytes, bytearray)):
+            raise TypeError("values must be an iterable")
+        items = list(values)
+        _check_bool(strict, "strict")
+        _check_bool(overwrite, "overwrite")
+        enc, err = self._codec(encoding, errors)
+
+        def action() -> bool:
+            try:
+                from Auctor.Scriptor.JSON import serialize_json_lines
+                text = serialize_json_lines(items, strict=strict)
+            except (TypeError, ValueError) as exc:
+                raise OperationFailed(
+                    OperationOutcome.INVALID_CONTENT,
+                    f"{type(exc).__name__}: {exc}",
+                ) from exc
+            self._store(resolved, text.encode(enc, err), overwrite)
+            return True
+
+        return self._recorder.run("write_json_lines", resolved, action, False)
+
+    def write_yaml(
+        self,
+        path: PathLike,
+        value: Any,
+        *,
+        encoding: Optional[str] = None,
+        errors: Optional[str] = None,
+        overwrite: bool = True,
+    ) -> bool:
+        """Serialize YAML and write it atomically."""
+        _check_destination(path)
+        resolved = resolve_path(self._root, path)
+        _check_bool(overwrite, "overwrite")
+        enc, err = self._codec(encoding, errors)
+
+        def action() -> bool:
+            try:
+                from Auctor.Scriptor.YAML import serialize_yaml
+                text = serialize_yaml(value)
+            except (ImportError, ScriptorError, TypeError, ValueError) as exc:
+                raise OperationFailed(
+                    OperationOutcome.INVALID_CONTENT,
+                    f"{type(exc).__name__}: {exc}",
+                ) from exc
+            self._store(resolved, text.encode(enc, err), overwrite)
+            return True
+
+        return self._recorder.run("write_yaml", resolved, action, False)
+
+    def write_xml(
+        self,
+        path: PathLike,
+        value: Any,
+        *,
+        encoding: Optional[str] = None,
+        errors: Optional[str] = None,
+        overwrite: bool = True,
+    ) -> bool:
+        """Serialize XML and write it atomically."""
+        _check_destination(path)
+        resolved = resolve_path(self._root, path)
+        _check_bool(overwrite, "overwrite")
+        enc, err = self._codec(encoding, errors)
+
+        def action() -> bool:
+            try:
+                from Auctor.Scriptor.XML import serialize_xml
+                text = serialize_xml(value)
+            except (ScriptorError, TypeError, ValueError) as exc:
+                raise OperationFailed(
+                    OperationOutcome.INVALID_CONTENT,
+                    f"{type(exc).__name__}: {exc}",
+                ) from exc
+            self._store(resolved, text.encode(enc, err), overwrite)
+            return True
+
+        return self._recorder.run("write_xml", resolved, action, False)
+
+    def set_config_value(
+        self,
+        path: PathLike,
+        key: str,
+        value: Any,
+        section: Optional[str] = None,
+        format_hint: Optional[str] = None,
+    ) -> bool:
+        """Set an existing config entry without rewriting unrelated text."""
+        return self._edit_config(path, "set_config_value", "set", key, value, section, format_hint)
+
+    def add_config_entry(
+        self,
+        path: PathLike,
+        key: str,
+        value: Any,
+        section: Optional[str] = None,
+        format_hint: Optional[str] = None,
+    ) -> bool:
+        """Add a config entry without rewriting unrelated text."""
+        return self._edit_config(path, "add_config_entry", "add", key, value, section, format_hint)
+
+    def remove_config_entry(
+        self,
+        path: PathLike,
+        key: str,
+        section: Optional[str] = None,
+        format_hint: Optional[str] = None,
+    ) -> bool:
+        """Remove a config entry without rewriting unrelated text."""
+        return self._edit_config(path, "remove_config_entry", "remove", key, None, section, format_hint)
 
     # Editing
 
@@ -293,12 +473,13 @@ class Ovid:
         enc, err = self._codec(None, None)
 
         def action() -> Done:
-            text = self._load(resolved, enc, err)
-            found = text.count(old)
-            if found == 0:
-                raise OperationFailed(OperationOutcome.NO_MATCH, "text to replace was not found")
-            self._store(resolved, text.replace(old, new, count).encode(enc, err), True)
-            return Done(True, found if count == -1 else min(count, found))
+            with self._operation_lock(resolved):
+                text = self._load(resolved, enc, err)
+                found = text.count(old)
+                if found == 0:
+                    raise OperationFailed(OperationOutcome.NO_MATCH, "text to replace was not found")
+                self._store(resolved, text.replace(old, new, count).encode(enc, err), True)
+                return Done(True, found if count == -1 else min(count, found))
 
         return self._recorder.run("replace_text", resolved, action, False, report=report)
 
@@ -325,18 +506,87 @@ class Ovid:
         enc, err = self._codec(None, None)
 
         def action() -> Done:
-            content = self._load(resolved, enc, err)
-            if offset > len(content):
-                raise ValueError(f"offset {offset} is past the end of the content ({len(content)})")
-            if 0 < offset < len(content) and content[offset - 1 : offset + 1] == "\r\n":
-                raise ValueError("offset must not split a CRLF line ending")
-            edited = content[:offset] + text + content[offset:]
-            self._store(resolved, edited.encode(enc, err), True)
-            return Done(True, 1)
+            with self._operation_lock(resolved):
+                content = self._load(resolved, enc, err)
+                if offset > len(content):
+                    raise ValueError(f"offset {offset} is past the end of the content ({len(content)})")
+                if 0 < offset < len(content) and content[offset - 1 : offset + 1] == "\r\n":
+                    raise ValueError("offset must not split a CRLF line ending")
+                edited = content[:offset] + text + content[offset:]
+                self._store(resolved, edited.encode(enc, err), True)
+                return Done(True, 1)
 
         return self._recorder.run("insert_text", resolved, action, False, report=report)
 
     # Internals
+
+    def _edit_config(
+        self,
+        path: PathLike,
+        operation: str,
+        action_name: str,
+        key: str,
+        value: Any,
+        section: Optional[str],
+        format_hint: Optional[str],
+    ) -> bool:
+        _check_destination(path)
+        resolved = resolve_path(self._root, path)
+        if not isinstance(key, str):
+            raise TypeError("key must be a str")
+        if section is not None and not isinstance(section, str):
+            raise TypeError("section must be a str or None")
+        if format_hint is not None and not isinstance(format_hint, str):
+            from Auctor.Scriptor import ContentFormat
+            if not isinstance(format_hint, ContentFormat):
+                raise TypeError("format_hint must be a str or ContentFormat")
+        enc, err = self._codec(None, None)
+
+        def action() -> bool:
+            with self._operation_lock(resolved):
+                text = self._load(resolved, enc, err)
+                try:
+                    from Auctor.Scriptor import ScriptorError
+                    from Auctor.Scriptor.Config import add_entry, remove_entry, set_value
+                    if action_name == "set":
+                        edited = set_value(
+                            text, key, value, section=section, format_hint=format_hint,
+                            filename=str(resolved),
+                        )
+                    elif action_name == "add":
+                        edited = add_entry(
+                            text, key, value, section=section, format_hint=format_hint,
+                            filename=str(resolved),
+                        )
+                    else:
+                        edited = remove_entry(
+                            text, key, section=section, format_hint=format_hint,
+                            filename=str(resolved),
+                        )
+                except KeyError as exc:
+                    raise OperationFailed(OperationOutcome.NO_MATCH, f"config key was not found: {key}") from exc
+                except (ScriptorError, ValueError, TypeError) as exc:
+                    raise OperationFailed(
+                        OperationOutcome.INVALID_CONTENT,
+                        f"{type(exc).__name__}: {exc}",
+                    ) from exc
+                self._store(resolved, edited.encode(enc, err), True)
+            return True
+
+        return self._recorder.run(operation, resolved, action, False)
+
+    @contextlib.contextmanager
+    def _operation_lock(self, path: Path):
+        if not self._lock:
+            yield
+            return
+        lock = FileLock(Path(f"{path}.lock"), timeout=self._lock_timeout)
+        if not lock.acquire():
+            raise OperationFailed(OperationOutcome.LOCKED, "could not acquire file lock")
+        try:
+            yield
+        finally:
+            lock.release()
 
     def _codec(self, encoding: Optional[str], errors: Optional[str]) -> tuple[str, str]:
         enc = self._encoding if encoding is None else encoding

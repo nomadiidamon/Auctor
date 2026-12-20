@@ -3,8 +3,9 @@ from __future__ import annotations
 import codecs
 import os
 import stat
+import json
 from pathlib import Path
-from typing import Mapping, Optional
+from typing import Any, Mapping, Optional
 
 from Auctor.Carmen._contract import PathLike, resolve_path, validate_root
 from Auctor.Carmen.Herodotus import OperationHistory, OperationRecord
@@ -137,6 +138,169 @@ class Cicero:
                 return stream.read(size)
 
         return self._recorder.run("read_chunk", resolved, action, None)
+
+    def read_json(
+        self,
+        path: PathLike,
+        strict: bool = False,
+        *,
+        encoding: Optional[str] = None,
+        errors: Optional[str] = None,
+        max_bytes: Optional[int] = None,
+        default: Any = None,
+    ) -> Any:
+        """Parse a JSON file, returning `default` after a read or parse failure."""
+        resolved = resolve_path(self._root, path)
+        if not isinstance(strict, bool):
+            raise TypeError("strict must be a bool")
+        _check_limit(max_bytes)
+        enc = self._encoding if encoding is None else encoding
+        err = self._errors if errors is None else errors
+        _check_codec(enc, err)
+
+        def action() -> Any:
+            text = _read_all(resolved, max_bytes).decode(enc, err)
+            try:
+                from Auctor.Scriptor.JSON import parse_json
+                return parse_json(text, strict=strict)
+            except (json.JSONDecodeError, ValueError) as exc:
+                raise OperationFailed(
+                    OperationOutcome.INVALID_CONTENT,
+                    f"{type(exc).__name__}: {exc}",
+                ) from exc
+
+        value = self._recorder.run("read_json", resolved, action, default)
+        return value
+
+    def read_json_lines(
+        self,
+        path: PathLike,
+        strict: bool = False,
+        *,
+        encoding: Optional[str] = None,
+        errors: Optional[str] = None,
+        max_bytes: Optional[int] = None,
+        default: Optional[list[Any]] = None,
+    ) -> Optional[list[Any]]:
+        """Parse a JSON Lines file, returning `default` after a read or parse failure."""
+        resolved = resolve_path(self._root, path)
+        if not isinstance(strict, bool):
+            raise TypeError("strict must be a bool")
+        _check_limit(max_bytes)
+        enc = self._encoding if encoding is None else encoding
+        err = self._errors if errors is None else errors
+        _check_codec(enc, err)
+
+        def action() -> list[Any]:
+            text = _read_all(resolved, max_bytes).decode(enc, err)
+            try:
+                from Auctor.Scriptor.JSON import parse_json_lines
+                return parse_json_lines(text, strict=strict)
+            except (json.JSONDecodeError, ValueError) as exc:
+                raise OperationFailed(
+                    OperationOutcome.INVALID_CONTENT,
+                    f"{type(exc).__name__}: {exc}",
+                ) from exc
+
+        return self._recorder.run("read_json_lines", resolved, action, default)
+
+    def read_yaml(
+        self,
+        path: PathLike,
+        *,
+        encoding: Optional[str] = None,
+        errors: Optional[str] = None,
+        max_bytes: Optional[int] = None,
+        default: Any = None,
+    ) -> Any:
+        """Parse YAML, returning `default` when reading or parsing fails."""
+        resolved = resolve_path(self._root, path)
+        _check_limit(max_bytes)
+        enc = self._encoding if encoding is None else encoding
+        err = self._errors if errors is None else errors
+        _check_codec(enc, err)
+
+        def action() -> Any:
+            text = _read_all(resolved, max_bytes).decode(enc, err)
+            try:
+                from Auctor.Scriptor.YAML import parse_yaml
+                return parse_yaml(text)
+            except (ImportError, ValueError) as exc:
+                raise OperationFailed(
+                    OperationOutcome.INVALID_CONTENT,
+                    f"{type(exc).__name__}: {exc}",
+                ) from exc
+
+        return self._recorder.run("read_yaml", resolved, action, default)
+
+    def read_xml(
+        self,
+        path: PathLike,
+        *,
+        encoding: Optional[str] = None,
+        errors: Optional[str] = None,
+        max_bytes: Optional[int] = None,
+        default: Any = None,
+    ) -> Any:
+        """Parse XML, returning `default` when reading or parsing fails."""
+        resolved = resolve_path(self._root, path)
+        _check_limit(max_bytes)
+        enc = self._encoding if encoding is None else encoding
+        err = self._errors if errors is None else errors
+        _check_codec(enc, err)
+
+        def action() -> Any:
+            text = _read_all(resolved, max_bytes).decode(enc, err)
+            try:
+                from Auctor.Scriptor.XML import parse_xml
+                return parse_xml(text)
+            except ValueError as exc:
+                raise OperationFailed(
+                    OperationOutcome.INVALID_CONTENT,
+                    f"{type(exc).__name__}: {exc}",
+                ) from exc
+
+        return self._recorder.run("read_xml", resolved, action, default)
+
+    def read_config_value(
+        self,
+        path: PathLike,
+        key: str,
+        section: Optional[str] = None,
+        default: Any = None,
+        format_hint: Optional[str] = None,
+        *,
+        encoding: Optional[str] = None,
+        errors: Optional[str] = None,
+        max_bytes: Optional[int] = None,
+    ) -> Any:
+        """Read a JSON, INI or ENV config value while preserving the source."""
+        resolved = resolve_path(self._root, path)
+        _check_limit(max_bytes)
+        enc = self._encoding if encoding is None else encoding
+        err = self._errors if errors is None else errors
+        _check_codec(enc, err)
+
+        def action() -> Any:
+            text = _read_all(resolved, max_bytes).decode(enc, err)
+            try:
+                from Auctor.Scriptor.Config import get_value
+                from Auctor.Scriptor import ScriptorError
+                return get_value(
+                    text,
+                    key,
+                    section=section,
+                    default=default,
+                    format_hint=format_hint,
+                    filename=str(resolved),
+                )
+            except (ScriptorError, ValueError, json.JSONDecodeError, KeyError, TypeError) as exc:
+                raise OperationFailed(
+                    OperationOutcome.INVALID_CONTENT,
+                    f"{type(exc).__name__}: {exc}",
+                ) from exc
+
+        return self._recorder.run("read_config_value", resolved, action, default)
 
 
 def _read_all(path: Path, max_bytes: Optional[int]) -> bytes:

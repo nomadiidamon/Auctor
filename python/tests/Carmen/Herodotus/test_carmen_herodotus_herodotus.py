@@ -279,7 +279,7 @@ def test_remove_non_empty_dir_requires_recursive(tmp_path, hero):
 
     assert hero.remove_dir("d") is False
     assert (tmp_path / "d" / "f").exists()
-    assert last(hero).outcome is OperationOutcome.OTHER_ERROR
+    assert last(hero).outcome is OperationOutcome.NOT_EMPTY
 
 
 def test_remove_dir_recursive(tmp_path, hero):
@@ -466,7 +466,9 @@ def test_move_across_devices_falls_back_to_copy_and_delete(tmp_path, hero, monke
     real_replace = os.replace
 
     def cross_device(src, dst):
-        raise OSError(herodotus_module.errno.EXDEV, "cross-device")
+        if Path(src).name == "a":
+            raise OSError(herodotus_module.errno.EXDEV, "cross-device")
+        real_replace(src, dst)
 
     monkeypatch.setattr(herodotus_module.os, "replace", cross_device)
 

@@ -15,13 +15,16 @@ def test_defaults_are_namespaced():
     defaults = HerodotusEnvironmentDefaults()
 
     assert defaults.namespace == "Carmen.Herodotus"
-    assert defaults.qualified_values() == {"Carmen.Herodotus.MAX_HISTORY": 1000}
+    assert defaults.qualified_values() == {
+        "Carmen.Herodotus.MAX_HISTORY": 1000,
+        "Carmen.Herodotus.LOCK": False,
+    }
 
 
 def test_runtime_aggregates_the_defaults_by_default():
     values = Runtime().get_auctor_environment("Carmen.Herodotus")
 
-    assert values == {"MAX_HISTORY": 1000}
+    assert values == {"MAX_HISTORY": 1000, "LOCK": False}
 
 
 def test_history_reads_the_runtime_setting_when_created():

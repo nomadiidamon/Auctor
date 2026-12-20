@@ -9,11 +9,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Top-level `Auctor` runtime object with lazy Cicero, Ovid and Herodotus components, shared Livy/history infrastructure, repeatable lifecycle methods, context-manager support, environment isolation, `last_failure`, `log_file`, and `scriptor`/`stylus` modules.
 - Top-level exports for Livy and Carmen diagnostic types: `Category`, `Failure`, `shutdown_all`, `OperationHistory`, `OperationRecord`, `OperationOutcome`, and `EditReport`.
 - Auctor quickstart and shared-history examples.
+- Six task-based Doxygen guides with runnable examples for file operations, config edits, diagnostics, shared history, locking, and application lifecycle.
+- A glossary and a centralized failure-values reference.
+- Platform-specific and virtual-environment installation instructions for both READMEs.
 
 ### Changed
 - Python build metadata now comes from `project.ini`, which is included in source distributions.
 - The pre-commit hook and release workflow check package and Doxygen versions against `project.ini` and report mismatches.
 - Carmen, `OperationHistory`, and TTY constructors accept optional environment snapshots, allowing per-object settings to remain independent of module-level Runtime state.
+- Carmen file locking now uses advisory sidecar locks for Ovid edits/appends and optionally Herodotus moves.
+- Cicero and Ovid gain JSON, JSON Lines, YAML, XML and config helpers backed by Scriptor.
+- File copies with overwrite use a destination-directory temporary file and atomic replacement; non-empty directory removal and lock/invalid-content failures have dedicated outcomes.
+- The root and Python READMEs now have a plain-English quickstart, component-selection guide, and worked failure explanation.
+- Guide examples use Doxygen `@example` markers, and `python/README.md` is included as a Doxygen page in the documentation input.
 
 ### Fixed
 - `Herodotus.find` rejects absolute patterns with `ValueError`; its documentation clarifies that `..` patterns can return matches outside `root`.

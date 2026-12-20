@@ -12,5 +12,7 @@ class OvidEnvironmentDefaults(EnvironmentDefaults):
                 "ERRORS": "strict",
                 "ATOMIC": True,
                 "CREATE_PARENTS": False,
+                "LOCK": False,
+                "LOCK_TIMEOUT": 5.0,
             },
         )

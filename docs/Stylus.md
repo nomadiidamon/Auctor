@@ -228,7 +228,10 @@ Import with `from Auctor.Stylus.TTY import TTY`.
 | `Stylus.TTY.NO_COLOR` | `False` | Disable color support |
 | `Stylus.TTY.TERM` | `""` | `"dumb"` disables color support |
 
-Runtime aggregates package defaults in an Auctor-owned mapping. In-memory user overrides take precedence. File overrides are planned for when Scriptor.Config is implemented. A TTY instance takes a settings snapshot at construction; later Runtime changes apply to new instances.
+Runtime aggregates package defaults in an Auctor-owned mapping. In-memory user
+overrides take precedence. File-based overrides are outside the current
+Python Runtime scope. A TTY instance takes a settings snapshot at construction;
+later Runtime changes apply to new instances.
 
 ### Operations
 

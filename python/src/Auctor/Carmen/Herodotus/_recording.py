@@ -12,7 +12,11 @@ from .history import EditReport, OperationHistory, OperationOutcome
 
 T = TypeVar("T")
 
-_WARNING_OUTCOMES = frozenset({OperationOutcome.NOT_FOUND, OperationOutcome.NO_MATCH})
+_WARNING_OUTCOMES = frozenset({
+    OperationOutcome.NOT_FOUND,
+    OperationOutcome.NO_MATCH,
+    OperationOutcome.LOCKED,
+})
 
 
 class OperationFailed(Exception):
@@ -34,9 +38,13 @@ def classify(exc: BaseException) -> OperationOutcome:
     if isinstance(exc, OSError):
         if exc.errno == errno.ENAMETOOLONG:
             return OperationOutcome.NAME_TOO_LONG
+        if exc.errno == errno.ENOTEMPTY:
+            return OperationOutcome.NOT_EMPTY
         winerror = getattr(exc, "winerror", None)
         if winerror == 206:  # ERROR_FILENAME_EXCED_RANGE
             return OperationOutcome.NAME_TOO_LONG
+        if winerror == 145:  # ERROR_DIR_NOT_EMPTY
+            return OperationOutcome.NOT_EMPTY
     if isinstance(exc, FileNotFoundError):
         return OperationOutcome.NOT_FOUND
     if isinstance(exc, FileExistsError):

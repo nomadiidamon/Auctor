@@ -25,10 +25,12 @@ class Category:
         self._livy._log(logging.WARNING, message, self.name, context)
 
     def error(self, message: str, **context: Any) -> None:
+        """Log an error and update this category's last failure."""
         self._livy._log(logging.ERROR, message, self.name, context)
 
     def exception(self, exc: BaseException, message: str = "", **context: Any) -> None:
         self._livy._log_exception(exc, message, self.name, context)
 
     def get_last_failure(self) -> Optional[Failure]:
+        """Return this category's most recent failure, or `None`."""
         return self._livy.get_last_failure(self.name)

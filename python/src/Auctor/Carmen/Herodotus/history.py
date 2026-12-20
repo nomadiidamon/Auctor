@@ -24,6 +24,9 @@ class OperationOutcome(Enum):
     TOO_LARGE = "too_large"
     NAME_TOO_LONG = "name_too_long"
     ENCODING_ERROR = "encoding_error"
+    LOCKED = "locked"
+    INVALID_CONTENT = "invalid_content"
+    NOT_EMPTY = "not_empty"
     OTHER_ERROR = "other_error"
 
 

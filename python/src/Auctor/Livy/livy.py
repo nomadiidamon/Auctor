@@ -89,6 +89,7 @@ class Livy:
                 _registry.discard(self)
 
     def is_initialized(self) -> bool:
+        """Return `True` after a log handler is open, otherwise `False`."""
         return self._logger is not None
 
     @property
@@ -113,11 +114,13 @@ class Livy:
 
     @property
     def log_file(self) -> Optional[Path]:
+        """Return the active log path, or `None` when logging is disabled or not initialized."""
         return self._log_file
 
     # Logging
 
     def info(self, message: str, **context: Any) -> None:
+        """Log an informational message; invalid message types raise `TypeError`."""
         self._log(logging.INFO, message, None, context)
 
     def debug(self, message: str, **context: Any) -> None:
@@ -127,9 +130,11 @@ class Livy:
         self._log(logging.WARNING, message, None, context)
 
     def error(self, message: str, **context: Any) -> None:
+        """Log an error and update instance and category failure state."""
         self._log(logging.ERROR, message, None, context)
 
     def exception(self, exc: BaseException, message: str = "", **context: Any) -> None:
+        """Log an exception traceback and update last-failure state."""
         self._log_exception(exc, message, None, context)
 
     # Categories and diagnostics

@@ -22,6 +22,9 @@ with tempfile.TemporaryDirectory() as tmp:
     print("name:", get_value(text, "name"))
     print("retries:", get_value(text, "retries"))
 
+    # Convenience wrapper: the same read-and-parse flow in one call.
+    print("helper name:", cicero.read_json("settings.json")["name"])
+
     reader = LineReader(text)
     while (line := reader.read_next_line()) is not None:
         print(f"line {reader.line_number}:", repr(line))

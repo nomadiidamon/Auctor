@@ -18,6 +18,22 @@ Examples of expected operational failures include an unreadable file, a missing 
 
 Python uses appropriate values such as `None`, empty collections, and `False`. C++ uses corresponding values such as `std::optional` with no value, empty collections, and `false`. The precise return type belongs to each operation's API; callers should not infer that every read-like operation uses the same sentinel.
 
+## Failure values
+
+| Family | Success | Expected failure | Why it failed |
+|---|---|---|---|
+| Carmen text/bytes read | `str`, `bytes`, or `LineReader` | `None` | History outcome plus Livy |
+| Carmen discovery value | `list[Path]`, `FileInfo`, or `bool` | `[]`, `None`, or `False` | History outcome plus Livy |
+| Carmen mutation | `True` | `False` | History outcome plus Livy |
+| Scriptor parse or serialize | Parsed value or text | `None` or `False` through Carmen wrappers | `INVALID_CONTENT` in history |
+| Config wrapper | Config value or updated source | `default` or `False` | `NO_MATCH` or `INVALID_CONTENT` |
+| Livy initialization/shutdown | `True` or `None` | `False` where initialized | `Livy.Failure` |
+| Prompt | A string, `bool`, or selected option | `None` or `False` | Cancellation is a normal result |
+
+This table is the short reference. Component pages document the exact method
+and outcome. A successful result may still be false-like, such as a predicate
+answering `False`; use history to distinguish it from an operational failure.
+
 ## Diagnostics and operation history
 
 Simple return values keep callers from needing a general public Result/Error framework. Detailed diagnostic information is separate from the public outcome:

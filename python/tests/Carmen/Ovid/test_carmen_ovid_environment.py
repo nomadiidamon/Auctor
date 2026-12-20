@@ -20,6 +20,8 @@ def test_defaults_are_namespaced():
         "Carmen.Ovid.ERRORS": "strict",
         "Carmen.Ovid.ATOMIC": True,
         "Carmen.Ovid.CREATE_PARENTS": False,
+        "Carmen.Ovid.LOCK": False,
+        "Carmen.Ovid.LOCK_TIMEOUT": 5.0,
     }
 
 
@@ -29,6 +31,8 @@ def test_runtime_aggregates_the_defaults_by_default():
         "ERRORS": "strict",
         "ATOMIC": True,
         "CREATE_PARENTS": False,
+        "LOCK": False,
+        "LOCK_TIMEOUT": 5.0,
     }
 
 

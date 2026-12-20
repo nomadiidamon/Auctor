@@ -99,7 +99,7 @@ The repository is designed for independent Python and C++ implementations of a s
 | Scriptor.Config facade | Python in-memory get/set/add/remove dispatch with detection errors | Initial implementation |
 | Scriptor.Fences, XML, YAML, Python, CPP, Lua | Python fenced-block discovery, format detection, and in-memory conversion; code is recognized, never translated | Initial implementation |
 | Scriptor.Lines | Python `LineReader` for in-memory line-by-line reading with exact line endings | Planned |
-| Scriptor.Parsing patterns; broader Runtime lifecycle | Planned or skeletal package namespaces | Planned |
+| Scriptor.Parsing patterns | Recognition patterns for additional languages or schemas | Outside the current Python scope |
 
 The `cpp/` directory is currently empty. The implemented Python Runtime settings, Livy, Carmen.Herodotus, Carmen.Cicero, Carmen.Ovid, Scriptor.JSON, and Stylus APIs are documented in [Runtime](https://nomadiidamon.github.io/Auctor/runtime.html), [Livy](https://nomadiidamon.github.io/Auctor/livy.html), [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html), [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html), [Cicero](https://nomadiidamon.github.io/Auctor/cicero.html) and [Ovid](https://nomadiidamon.github.io/Auctor/ovid.html), [Scriptor](https://nomadiidamon.github.io/Auctor/scriptor.html), and [Stylus](https://nomadiidamon.github.io/Auctor/stylus.html). Those references describe current behavior; this architecture describes the broader component model.
 

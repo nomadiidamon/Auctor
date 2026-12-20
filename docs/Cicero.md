@@ -29,6 +29,8 @@ An unknown encoding or error-handler name raises `LookupError`, a wrong type rai
 | `read_bytes(path, max_bytes=None)` | `bytes` | `None` |
 | `read_chunk(path, offset, size)` | `bytes` | `None` |
 | `open_lines(path, encoding=None, errors=None, max_bytes=None, keepends=True)` | `Auctor.Scriptor.Lines.LineReader` | `None` |
+| `read_json`, `read_json_lines`, `read_yaml`, `read_xml` | Parsed Scriptor value | `default` or `None` |
+| `read_config_value(path, key, section=None, default=None, format_hint=None)` | Config value | `default` |
 
 - An empty file is `""` or `b""` (or an already exhausted `LineReader`), never `None`. Test with `is None`, not truthiness.
 - Text is decoded from the raw bytes, so line endings are never translated. A UTF-8 BOM is kept unless the caller passes `encoding="utf-8-sig"`. Cicero does not guess encodings.
@@ -49,6 +51,7 @@ An unknown encoding or error-handler name raises `LookupError`, a wrong type rai
 | FIFO, device, or other non-regular file | `WRONG_TYPE` | `error` |
 | A filesystem name or path is too long | `NAME_TOO_LONG` | `error` |
 | Any other `OSError` | `OTHER_ERROR` | `error` |
+| Scriptor parse failure in a wrapper | `INVALID_CONTENT` | `error` |
 
 `errors="replace"` or `"ignore"` turns a decode failure into a result.
 
@@ -82,7 +85,7 @@ if text is not None:
 
 - Whole-file reads only. Memory use equals file size, and `max_bytes` bounds it. Streaming very large files is not implemented.
 - FIFO, socket and device files are rejected before reading; symlinks to regular files are allowed. Only regular files are read.
-- No file locking. A file that changes during a read can give a mixed result.
+- Reads are not locked. A file that changes during a read can give a mixed result.
 - Tested on Linux with Python 3.14 only.
 
 Examples: [examples/python/carmen/cicero](https://github.com/nomadiidamon/Auctor/tree/main/examples/python/carmen/cicero).

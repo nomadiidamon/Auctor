@@ -10,7 +10,8 @@ Ovid is implemented in Python. The C++ implementation is planned. See [Carmen](h
 from Auctor.Carmen.Ovid import Ovid
 
 ovid = Ovid(root="data", history=None, livy=None,
-            encoding=None, errors=None, atomic=None, create_parents=None)
+            encoding=None, errors=None, atomic=None, create_parents=None,
+            lock=None, lock_timeout=None)
 ```
 
 | Argument | Meaning |
@@ -21,6 +22,8 @@ ovid = Ovid(root="data", history=None, livy=None,
 | `encoding`, `errors` | Default text encoding and encode error policy. `None` uses the Runtime settings below. |
 | `atomic` | Write through a temporary file and replace. `None` uses the Runtime setting. |
 | `create_parents` | Create missing parent directories on write. `None` uses the Runtime setting. |
+| `lock` | Enable advisory sidecar locking around appends and read-modify-write edits. `None` uses the Runtime setting. |
+| `lock_timeout` | Seconds to wait for the lock. `None` blocks indefinitely; default is `5.0`. |
 
 An unknown encoding or error-handler name raises `LookupError`, a wrong type raises `TypeError`. Ovid never creates or shuts down a Livy.
 
@@ -36,6 +39,8 @@ An unknown encoding or error-handler name raises `LookupError`, a wrong type rai
 | `truncate(path, size=0)` | Shrinks or extends (with zero bytes) an existing file |
 | `replace_text(path, old, new, count=-1, report=None)` | Read, edit in memory, write. `count=-1` replaces every match. |
 | `insert_text(path, text, offset, report=None)` | `offset` is in characters; splitting a CRLF pair raises `ValueError` |
+| `write_json`, `write_json_lines`, `write_yaml`, `write_xml` | Scriptor serialization helpers |
+| `set_config_value`, `add_config_entry`, `remove_config_entry` | Preserve config source text and write through the same atomic path |
 
 - Text is encoded as given, so line endings are never translated. A file read with [Cicero](https://nomadiidamon.github.io/Auctor/cicero.html), edited in memory, and written back by Ovid changes only where the edit was made.
 - `overwrite=False` makes an existing destination an expected failure (`ALREADY_EXISTS`). It does not check and then write: the destination is created exclusively, so a competing writer cannot be overwritten.
@@ -54,7 +59,7 @@ With `atomic=True` (the default) a write goes through a temporary file in the de
 - If `os.replace` is not possible (for example on some network filesystems) the write returns `False`. Ovid never silently falls back to an in-place write.
 - With `atomic=False` the file is written in place, which can leave a partial file after a failure.
 
-Appends and `truncate` always work in place and are not atomic. There is no cross-process locking: two writers racing on one file is last-writer-wins, but each atomic write is whole.
+Appends and `truncate` always work in place and are not atomic. Without locking, two writers racing on one file is last-writer-wins, but each atomic write is whole.
 
 ## Editing
 
@@ -102,6 +107,8 @@ Every write and edit is recorded with the operation name, resolved path, outcome
 | `Carmen.Ovid.ERRORS` | `"strict"` | Default encode error policy |
 | `Carmen.Ovid.ATOMIC` | `True` | Write through a temporary file and replace |
 | `Carmen.Ovid.CREATE_PARENTS` | `False` | Create missing parent directories on write |
+| `Carmen.Ovid.LOCK` | `False` | Lock appends and read-modify-write edits with a sidecar |
+| `Carmen.Ovid.LOCK_TIMEOUT` | `5.0` | Seconds to wait for an advisory lock |
 
 An instance reads these once when it is created. Constructor arguments override them, and per-call arguments override both.
 
@@ -120,7 +127,7 @@ if text is not None:
 ## Limitations
 
 - Whole-file edits. Memory use equals file size.
-- No file locking. An edit is read, change, write, so a change made by another writer in between is lost.
+- Locking is optional and advisory. Enable `lock=True`; the sidecar (`<target>.lock`) remains after use. Processes that ignore it are not stopped.
 - Appends and `truncate` are not atomic, and `atomic=False` can leave a partial file.
 - An atomic write needs permission to create files in the destination directory, not only to write the file.
 - Tested on Linux with Python 3.14 only. Windows behavior of the temporary-file replace and permission checks is guarded in the tests but has not been run.

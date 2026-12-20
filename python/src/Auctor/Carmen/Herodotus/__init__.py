@@ -3,6 +3,7 @@
 from .environment import HerodotusEnvironmentDefaults
 from .herodotus import FileInfo, Herodotus
 from .history import EditReport, OperationHistory, OperationOutcome, OperationRecord
+from .lock import FileLock
 
 __all__ = [
     "Herodotus",
@@ -12,4 +13,5 @@ __all__ = [
     "OperationOutcome",
     "EditReport",
     "HerodotusEnvironmentDefaults",
+    "FileLock",
 ]
