@@ -12,6 +12,7 @@ Herodotus is implemented in Python. The C++ implementation is planned. See [Carm
 | `Auctor/Carmen/_contract.py` | Path handling shared by all Carmen components: `PathLike`, `resolve_path()`, `validate_root()` |
 | `Auctor/Carmen/Herodotus/herodotus.py` | `Herodotus`, `FileInfo` |
 | `Auctor/Carmen/Herodotus/history.py` | `OperationHistory`, `OperationRecord`, `OperationOutcome`, `EditReport` |
+| `Auctor/Carmen/Herodotus/lock.py` | `FileLock` advisory sidecar locking |
 | `Auctor/Carmen/Herodotus/environment.py` | `HerodotusEnvironmentDefaults` |
 | `Auctor/Carmen/Herodotus/_recording.py` | Internal helper that runs, records, and reports an operation. Shared with Cicero and Ovid; not public API. |
 
@@ -22,7 +23,7 @@ The public names are importable from `Auctor.Carmen.Herodotus`.
 ```python
 from Auctor.Carmen.Herodotus import Herodotus, OperationHistory
 
-herodotus = Herodotus(root="project", history=None, livy=None)
+herodotus = Herodotus(root="project", history=None, livy=None, lock=None)
 ```
 
 | Argument | Meaning |
@@ -30,6 +31,7 @@ herodotus = Herodotus(root="project", history=None, livy=None)
 | `root` | Path context. Relative paths become `root / path`. `None` uses paths as given. |
 | `history` | An `OperationHistory` to record into. `None` creates a private one. |
 | `livy` | A `Livy` or a `Category`. `None` disables diagnostics. |
+| `lock` | Guard moves without overwrite using the destination sidecar. `None` uses the Runtime setting. |
 
 - A wrong type for any argument raises `TypeError`. An empty string for `root` raises `ValueError`.
 - With a `Livy`, Herodotus uses the category `Carmen.Herodotus` (`create_category` is idempotent). With a `Category`, that category is used as given.
@@ -62,8 +64,10 @@ Authorization belongs to the application.
 | `list_dir(path)` | `list[Path]`, sorted, non-recursive | `[]` |
 | `find(path, pattern="*", recursive=True)` | `list[Path]`, sorted | `[]` |
 | `stat(path)` | `FileInfo` | `None` |
+| `is_within(root, path)` | Whether the resolved path is within `root` | `False` |
 
 `FileInfo` is a frozen dataclass: `size`, `modified` (ISO 8601, UTC), `is_file`, `is_dir`, `is_symlink`, with `to_dict()`.
+`is_within` is a read-only path check, not an authorization boundary; it does not record an operation.
 
 ### Mutation
 
@@ -150,22 +154,36 @@ Convenience passthroughs on `Herodotus`: `get_history()`, `get_last_operation()`
 | Key | Default | Meaning |
 |---|---|---|
 | `Carmen.Herodotus.MAX_HISTORY` | `1000` | Records kept per history. `0` disables recording. |
+| `Carmen.Herodotus.LOCK` | `False` | Guard non-overwriting moves with a destination sidecar lock. |
 
 An `OperationHistory` reads this setting from Runtime when it is created. Changing the setting later does not affect an existing history. An explicit `OperationHistory(max_records=...)` overrides it. See [Runtime](https://nomadiidamon.github.io/Auctor/runtime.html).
 
 With `max_records=0`, `record()` still returns the record and the sequence still increases, but nothing is kept.
 
+### Advisory file locks
+
+`FileLock(path, timeout=None)` locks the supplied sidecar path. `acquire()`
+returns `False` on timeout and raises for other OS errors; `release()` releases it. A `with` block calls
+both automatically; check the returned lock's `acquired` flag before acting,
+because entry can time out. Herodotus uses `<destination>.lock` and waits
+without a timeout for a non-overwriting move when `lock=True`. Ovid uses the
+same sidecar naming for its optionally locked operations.
+
+Locks are advisory: processes that do not participate can still modify the
+target, and locks may be unreliable on some network filesystems. Sidecars are
+left in place after release because deleting one can race with waiters.
+
 ## Implementation details and limitations
 
 ### Atomicity and races
 
-- **`move` without `overwrite`** checks that the destination does not exist and then moves, so another process can create the destination in between. There is no atomic exclusive move.
-- **`move` with `overwrite`** uses `os.replace`, which is atomic on one filesystem. Across filesystems (`EXDEV`) it falls back to removing the destination file and calling `shutil.move`, which is a copy followed by a delete and is not atomic.
+- **`move` without `overwrite`** checks that the destination does not exist and then moves, so another process can create the destination in between. Optional locking coordinates participating callers but there is no atomic exclusive move.
+- **`move`** uses `os.replace` on one filesystem. Across filesystems (`EXDEV`), files are copied to a temporary file in the destination directory, replaced into place, and then deleted at the source. Directories use `shutil.move`. The whole cross-filesystem move is not atomic.
 - **`copy` of a file without `overwrite`** creates the destination exclusively, so it cannot replace a file created in between. If the copy fails part-way, the partial destination is deleted.
-- **`copy` of a file with `overwrite`** writes in place through `shutil.copy2`. A failure part-way can leave a partial destination.
+- **`copy` of a file with `overwrite`** copies to a temporary file in the destination directory and replaces the destination only after copying succeeds.
 - **`copy` of a directory** (`recursive=True`) has no rollback. A failure part-way leaves what was already copied.
 - **`make_dir`, `remove_*`** are single OS calls. `remove_file` first reads the entry type so it can refuse a directory, which leaves a small window before the removal.
-- Only the history is protected by a lock. Filesystem operations are not coordinated across threads or processes.
+- History is protected by a thread lock. Filesystem operations are coordinated only when the relevant advisory sidecar lock is enabled and all writers participate.
 
 ### Destinations and directories
 
@@ -173,7 +191,7 @@ With `max_records=0`, `record()` still returns the record and the sequence still
 - `move` with `overwrite=True` never replaces a directory.
 - `copy(..., recursive=True, overwrite=True)` merges into an existing destination directory and replaces files of the same name. Without `overwrite`, an existing destination directory is `ALREADY_EXISTS`.
 - Copying or moving a directory into itself is an expected failure (`OTHER_ERROR`), checked with `os.path.realpath`.
-- A non-empty directory given to `remove_dir` without `recursive` fails as `OTHER_ERROR`. There is no dedicated outcome for it.
+- A non-empty directory given to `remove_dir` without `recursive` fails as `NOT_EMPTY`.
 
 ### Symlinks
 
@@ -202,7 +220,7 @@ With `max_records=0`, `record()` still returns the record and the sequence still
 
 ### Platforms
 
-- Developed and tested on Linux with Python 3.14 only, although the package supports Python 3.10 and newer. The tests are written to pass on Windows, with POSIX permission tests skipped there and when run as root, but they have not been run on Windows or on older Python versions yet.
+- Tested on Windows with Python 3.11 and 3.14 and on Linux with Python 3.14. POSIX permission tests are skipped on Windows and when run as root; the full platform and version matrix remains unverified.
 - On Windows, removing, moving or replacing a file that is open elsewhere usually raises `PermissionError` and is recorded as `DENIED`.
 
 ## Examples

@@ -351,6 +351,21 @@ def test_copy_overwrite(tmp_path, hero):
     assert (tmp_path / "b").read_text() == "new"
 
 
+def test_failed_copy_overwrite_preserves_destination(tmp_path, hero, monkeypatch):
+    (tmp_path / "a").write_text("new")
+    (tmp_path / "b").write_text("old")
+
+    def fail_copy(source, destination):
+        Path(destination).write_text("partial")
+        raise OSError("disk full")
+
+    monkeypatch.setattr(herodotus_module.shutil, "copy2", fail_copy)
+    assert hero.copy("a", "b", overwrite=True) is False
+    assert last(hero).outcome is OperationOutcome.OTHER_ERROR
+    assert (tmp_path / "b").read_text() == "old"
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["a", "b"]
+
+
 def test_copy_onto_a_directory_fails(tmp_path, hero):
     (tmp_path / "a").touch()
     (tmp_path / "d").mkdir()

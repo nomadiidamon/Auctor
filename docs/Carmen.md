@@ -1,7 +1,7 @@
 @addtogroup python_carmen
 @anchor carmen
 
-Carmen moves information between the filesystem and memory. It does not interpret content: Scriptor parses and edits it in memory, Livy explains failures, and the application decides policy.
+Carmen moves information between the filesystem and memory. Its format-aware helpers delegate parsing and editing to Scriptor, Livy explains failures, and the application decides policy.
 
 ## Status
 
@@ -22,15 +22,15 @@ These apply to every Carmen component.
 - **Classes, not functions.** Carmen has no module-level convenience functions and no hidden global state. Every instance takes `root`, `history` and `livy` explicitly.
 - **`root` is context, not authorization.** `root / path` is plain `pathlib` composition. An absolute path replaces `root` and `..` is allowed. Carmen never restricts which files can be reached.
 - **Expected failures are values.** A read returns `None`, discovery returns an empty list, a mutation returns `False`, and a predicate answers `False` as a normal answer. Invalid arguments raise `TypeError` or `ValueError`. Unexpected exceptions propagate. See [Semantics](https://nomadiidamon.github.io/Auctor/semantics.html).
-- **Every attempt is recorded.** A shared `OperationHistory` records the operation, resolved path, outcome, and error text of each attempt, successful or not. File content is never recorded.
+- **Operational attempts are recorded.** A shared `OperationHistory` records the operation, resolved path, outcome, and error text of each attempt, successful or not. Invalid arguments raise without a record. File content is never recorded.
 - **Herodotus owns the history.** Only Herodotus can clear an `OperationHistory` (`clear_history()`), because the history may be shared. Cicero and Ovid expose `history`, `get_history()` and `get_last_operation()` but no way to clear it; the owner of the history object can call `history.clear()`.
 - **Diagnostics are injected.** Carmen reports failures to a `Livy` or `Category` supplied by the caller, using the category `Carmen.<Component>`. It never creates or initializes a Livy, so without one nothing is logged and no warning is raised.
-- **No parsing.** Carmen moves text and bytes. Composition with Scriptor is the caller's job.
+- **Scriptor handles formats.** Cicero and Ovid offer convenience wrappers around Scriptor; callers can also compose the text and byte operations directly.
 - **Settings are snapshots.** Defaults live under `Carmen.<Component>` in Runtime and are read when an object is created. Constructor arguments override them.
 
 ### Why a missing target is only a warning
 
-`NOT_FOUND` is reported to Livy at `warning`. Livy only sets its last failure for `error`, so a missing file does not become the "last failure". Every other expected failure is an `error`. History records both, so no information is lost. Predicates such as `exists` never log.
+`NOT_FOUND`, `NO_MATCH`, and `LOCKED` are reported to Livy at `warning`. Livy only sets its last failure for `error`, so these do not become the "last failure". Other expected failures are errors. History records both, so no information is lost. Predicates such as `exists` never log.
 
 ## Operation outcomes
 
@@ -62,17 +62,16 @@ with Livy("App", path="logs") as livy:
 These are current properties of the Python implementation. [Herodotus](https://nomadiidamon.github.io/Auctor/herodotus.html) explains each one in its "Implementation details and limitations" section.
 
 - Operations are not atomic across multiple steps. A recursive `copy` has no rollback. Ovid appends and `truncate` are in-place, and edits are guarded only when locking is enabled; see [Ovid](https://nomadiidamon.github.io/Auctor/ovid.html).
-- Locking is advisory. It coordinates participating Carmen callers but does not stop processes that ignore the sidecar lock.
+- Locking is advisory. It coordinates participating Carmen callers but does not stop processes that ignore the sidecar lock, and may be unreliable on network filesystems. Sidecars remain in place to avoid races with waiters.
 - `root` gives no containment. This is intended and will not change.
 - History is in memory, bounded, and per instance unless shared. It is not persisted.
 - Invalid-argument errors are not recorded in history.
 - A filesystem name that is too long is `NAME_TOO_LONG`.
-- Tests have been run on Linux with Python 3.14 only. They are written to pass on Windows and on Python 3.10 and newer, but that has not been verified.
+- The suite has been run on Windows with Python 3.11 and 3.14 and on Linux with Python 3.14. The complete supported-version and platform matrix remains unverified.
 
 ## Outside the Python finalization scope
 
 - History persistence, directory watching, encoding detection, and streaming reads of very large files are not implemented.
-- `open_lines`, JSON, JSON Lines, YAML, XML and config helpers are implemented; the C++ implementation remains outside this Python finalization.
 - Runtime lifecycle management of Carmen objects is delivered by the
   top-level `Auctor` object. It creates and owns Livy, the shared history,
   and the lazy Carmen components; Runtime itself remains defaults-only.

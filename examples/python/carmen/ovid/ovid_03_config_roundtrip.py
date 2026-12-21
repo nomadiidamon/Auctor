@@ -26,10 +26,10 @@ with tempfile.TemporaryDirectory() as tmp:
         raise SystemExit("could not write settings.json")
 
     # Convenience wrapper: preserve text, update one key, and use the same atomic write.
-    if not ovid.set_config_value("settings.json", "retries", 5):
+    if not ovid.set_config_value("settings.json", "retries", 6):
         raise SystemExit("could not update settings.json with the helper")
 
     result = cicero.read_text("settings.json")
     print("retries:", get_value(result, "retries"))
-    print("only the value changed:", result == original.replace('"retries": 3', '"retries": 5'))
+    print("only the value changed:", result == original.replace('"retries": 3', '"retries": 6'))
     print(result, end="")

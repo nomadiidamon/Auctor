@@ -12,6 +12,7 @@ from Auctor import (
     shutdown_all,
 )
 from Auctor.Livy import Livy
+from Auctor.Runtime import runtime as runtime_module
 
 
 def test_top_level_diagnostic_types_are_exported():
@@ -85,17 +86,25 @@ def test_components_share_history(tmp_path):
     }
 
 
-def test_objects_keep_environment_overrides_isolated(tmp_path):
+def test_objects_keep_environment_overrides_isolated(tmp_path, monkeypatch):
+    monkeypatch.setattr(runtime_module, "_runtime", runtime_module.Runtime())
+    runtime_module.initialize_auctor({"Carmen.Cicero.ENCODING": "latin-1"})
+    global_environment = dict(runtime_module.get_auctor_environment())
+    assert global_environment["Carmen.Cicero.ENCODING"] == "latin-1"
+
     first = Auctor(root=tmp_path, enable_logging=False, environment_overrides={
         "Carmen.Cicero.ENCODING": "utf-8",
     })
+    assert first.cicero._encoding == "utf-8"
+    assert dict(runtime_module.get_auctor_environment()) == global_environment
+
     second = Auctor(root=tmp_path, enable_logging=False, environment_overrides={
         "Carmen.Cicero.ENCODING": "ascii",
     })
 
     assert first.cicero._encoding == "utf-8"
     assert second.cicero._encoding == "ascii"
-    assert first.cicero._encoding != second.cicero._encoding
+    assert dict(runtime_module.get_auctor_environment()) == global_environment
 
 
 def test_enable_logging_false_creates_no_log_file(tmp_path):

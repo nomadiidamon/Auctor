@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import errno
 import os
 import sys
 import time
@@ -36,7 +37,7 @@ class FileLock:
     def locked(self) -> bool:
         return self._acquired
 
-    ## @brief Return a context manager that acquires and releases this lock.
+    ## @brief Return whether this lock was acquired and is still held.
     ## @ingroup python_herodotus
     @property
     def acquired(self) -> bool:
@@ -58,37 +59,45 @@ class FileLock:
 
         self._path.parent.mkdir(parents=True, exist_ok=True)
         self._stream = open(self._path, "a+b")
-        if self._stream.tell() == 0:
-            self._stream.seek(0)
-            self._stream.write(b"\0")
-            self._stream.flush()
+        try:
+            if self._stream.tell() == 0:
+                self._stream.seek(0)
+                self._stream.write(b"\0")
+                self._stream.flush()
 
-        deadline = None if timeout is None else time.monotonic() + timeout
-        while True:
-            try:
-                if sys.platform == "win32":
-                    import msvcrt
+            deadline = None if timeout is None else time.monotonic() + timeout
+            contention_errors = {errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK}
+            if sys.platform == "win32":
+                contention_errors.add(errno.EDEADLK)
+            while True:
+                try:
+                    if sys.platform == "win32":
+                        import msvcrt
 
-                    self._stream.seek(0)
-                    mode = msvcrt.LK_NBLCK if timeout is not None else msvcrt.LK_LOCK
-                    msvcrt.locking(self._stream.fileno(), mode, 1)
-                else:
-                    import fcntl
+                        self._stream.seek(0)
+                        mode = msvcrt.LK_NBLCK if timeout is not None else msvcrt.LK_LOCK
+                        msvcrt.locking(self._stream.fileno(), mode, 1)
+                    else:
+                        import fcntl
 
-                    mode = fcntl.LOCK_EX | (0 if timeout is None else fcntl.LOCK_NB)
-                    fcntl.flock(self._stream.fileno(), mode)
-            except (BlockingIOError, PermissionError, OSError):
-                if deadline is not None and time.monotonic() >= deadline:
-                    self._stream.close()
-                    self._stream = None
-                    return False
-                if deadline is None:
-                    time.sleep(0.01)
+                        mode = fcntl.LOCK_EX | (0 if timeout is None else fcntl.LOCK_NB)
+                        fcntl.flock(self._stream.fileno(), mode)
+                except OSError as exc:
+                    if exc.errno not in contention_errors:
+                        raise
+                    if deadline is not None and time.monotonic() >= deadline:
+                        return False
+                    if deadline is None:
+                        time.sleep(0.01)
+                    else:
+                        time.sleep(min(0.01, max(0.0, deadline - time.monotonic())))
                     continue
-                time.sleep(min(0.01, max(0.0, deadline - time.monotonic())))
-                continue
-            self._acquired = True
-            return True
+                self._acquired = True
+                return True
+        finally:
+            if not self._acquired:
+                self._stream.close()
+                self._stream = None
 
     ## @brief Release this lock if it is held.
     ## @ingroup python_herodotus

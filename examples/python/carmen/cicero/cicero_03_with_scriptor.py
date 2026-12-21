@@ -1,6 +1,6 @@
 """
 @example cicero_03_with_scriptor.py
-Cicero reads text; Scriptor interprets it in memory. Carmen does not parse.
+Cicero reads text; Scriptor interprets it directly or through a helper.
 """
 
 import tempfile

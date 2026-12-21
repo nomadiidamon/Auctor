@@ -20,7 +20,6 @@ from Auctor.Carmen.Herodotus._recording import Done, OperationFailed, Recorder
 from Auctor.Carmen.Herodotus.history import OperationOutcome
 from Auctor.Livy import Category, Livy
 from Auctor.Runtime import get_auctor_environment
-from Auctor.Scriptor import ScriptorError
 
 _NEWLINES = ("\n", "\r\n", "\r")
 _BINARY = getattr(os, "O_BINARY", 0)
@@ -125,8 +124,8 @@ class Ovid:
     translation. `root` is path context, not authorization. Invalid arguments
     raise `TypeError` or `ValueError`, and an unknown encoding raises `LookupError`.
 
-    Appends and `truncate` work in place and are not atomic. Two writers racing
-    on one file is last-writer-wins, and there is no cross-process locking.
+    Appends and `truncate` work in place and are not atomic. Optional advisory
+    sidecar locking coordinates participating writers.
     Permission bits of an existing file are kept on replace; ownership is not.
     """
 
@@ -396,6 +395,7 @@ class Ovid:
         enc, err = self._codec(encoding, errors)
 
         def action() -> bool:
+            from Auctor.Scriptor import ScriptorError
             try:
                 from Auctor.Scriptor.YAML import serialize_yaml
                 text = serialize_yaml(value)
@@ -426,6 +426,7 @@ class Ovid:
         enc, err = self._codec(encoding, errors)
 
         def action() -> bool:
+            from Auctor.Scriptor import ScriptorError
             try:
                 from Auctor.Scriptor.XML import serialize_xml
                 text = serialize_xml(value)

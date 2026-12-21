@@ -1,7 +1,7 @@
 @addtogroup python_carmen
 @anchor carmen_readme
 
-Carmen moves information between the filesystem and memory. It does not interpret content; Scriptor does that in memory, and Livy explains failures.
+Carmen moves information between the filesystem and memory. Format-aware helpers delegate to Scriptor, and Livy explains failures.
 
 ## Contents
 
@@ -9,8 +9,8 @@ Carmen moves information between the filesystem and memory. It does not interpre
 |---|---|---|
 | `Herodotus` | Implemented | Discovery (`exists`, `list_dir`, `find`, `stat`), mutation (`make_dir`, `remove_file`, `remove_dir`, `copy`, `move`) |
 | `OperationHistory`, `OperationRecord`, `OperationOutcome`, `EditReport`, `FileInfo` | Implemented | The history of Carmen operations and the types it uses |
-| `Cicero` | Implemented | Reading files (`read_text`, `read_bytes`, `read_chunk`, `open_lines`) |
-| `Ovid` | Implemented | Writing and editing files (`write_text`, `write_bytes`, `write_lines`, `append_*`, `truncate`, `replace_text`, `insert_text`) |
+| `Cicero` | Implemented | Reading files, including JSON, JSON Lines, YAML, XML and config helpers |
+| `Ovid` | Implemented | Writing and editing files, including serialization and config helpers |
 
 ## Quick start
 

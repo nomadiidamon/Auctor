@@ -37,7 +37,7 @@ An unknown encoding or error-handler name raises `LookupError`, a wrong type rai
 - Text is decoded from the raw bytes, so line endings are never translated. A UTF-8 BOM is kept unless the caller passes `encoding="utf-8-sig"`. Cicero does not guess encodings.
 - `max_bytes` makes a larger file an expected failure (`TOO_LARGE`). A file is never truncated, so a partial read cannot be mistaken for a complete one. The check reads one byte past the limit and does not trust `stat`.
 - `read_chunk` returns up to `size` bytes from `offset`. An offset at or past the end gives `b""`, not a failure.
-- `open_lines` reads the whole file, then wraps the text in a `LineReader`, so reading lines cannot fail halfway. It is recorded as one `open_lines` operation. Lines split only on `\n`, `\r\n` and `\r`. It is the only place Carmen imports Scriptor.
+- `open_lines` reads the whole file, then wraps the text in a `LineReader`, so reading lines cannot fail halfway. It is recorded as one `open_lines` operation. Lines split only on `\n`, `\r\n` and `\r`.
 - Invalid arguments (wrong types, negative `offset`, `size` or `max_bytes`, a non-`bool` `keepends`) raise `TypeError` or `ValueError` and are not recorded.
 
 ## Failures
@@ -56,6 +56,12 @@ An unknown encoding or error-handler name raises `LookupError`, a wrong type rai
 
 `errors="replace"` or `"ignore"` turns a decode failure into a result.
 
+`read_json` returns `None` for valid JSON `null` as well as for a failure
+when the default is `None`. Check `cicero.history.last().succeeded` immediately
+after the read to distinguish them, or pass a distinct `default` for failures.
+The YAML helper requires the `yaml` extra; a missing dependency is recorded as
+`INVALID_CONTENT`.
+
 ## History
 
 Every read is recorded with the operation name, resolved path, outcome and error text. Content is never recorded. `Cicero` exposes `history`, `get_history()` and `get_last_operation()`. It has no `clear_history()`, because the history can be shared by Herodotus, Ovid and other instances. Herodotus is the historian: clear through `Herodotus.clear_history()` or `history.clear()` on the object you own.
@@ -71,7 +77,8 @@ An instance reads these once when it is created. Constructor arguments override 
 
 ## Composition with Scriptor
 
-Cicero returns text and Scriptor interprets it:
+Cicero's format-aware helpers delegate to Scriptor. Callers can also compose
+the operations directly:
 
 ```python
 from Auctor.Carmen.Cicero import Cicero
@@ -87,6 +94,6 @@ if text is not None:
 - Whole-file reads only. Memory use equals file size, and `max_bytes` bounds it. Streaming very large files is not implemented.
 - FIFO, socket and device files are rejected before reading; symlinks to regular files are allowed. Only regular files are read.
 - Reads are not locked. A file that changes during a read can give a mixed result.
-- Tested on Linux with Python 3.14 only.
+- Tested on Windows with Python 3.11 and 3.14 and on Linux with Python 3.14; the full platform and version matrix remains unverified.
 
 Examples: [examples/python/carmen/cicero](https://github.com/nomadiidamon/Auctor/tree/main/examples/python/carmen/cicero).

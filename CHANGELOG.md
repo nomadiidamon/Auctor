@@ -22,6 +22,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Carmen file locking now uses advisory sidecar locks for Ovid edits/appends and optionally Herodotus moves.
 - Cicero and Ovid gain JSON, JSON Lines, YAML, XML and config helpers backed by Scriptor.
 - File copies with overwrite use a destination-directory temporary file and atomic replacement; non-empty directory removal and lock/invalid-content failures have dedicated outcomes.
+- Expanded regression tests for Runtime isolation, lock handling, Scriptor helper failures, config preservation, and atomic copy failures.
+- Updated Carmen examples to demonstrate direct Scriptor composition and helper methods.
 - The root and Python READMEs now have a plain-English quickstart, component-selection guide, and worked failure explanation.
 - Python implementation files and public API members have Doxygen markers and nested Python API groups, including component, contract, Scriptor, Stylus, and Livy subgroups.
 - Package documentation and READMEs are embedded in their API groups, with redirects for former page URLs; guide examples are registered with Doxygen and linked from the consolidated guides page.
@@ -35,6 +37,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - `Ovid` rejects destination paths ending in `/` or `\` with `ValueError`.
 - Livy process-exit shutdown now documents and verifies that registered active loggers are flushed and closed.
 - Carmen maps filesystem name-too-long errors to the clear `NAME_TOO_LONG` operation outcome.
+- Sidecar locking propagates unexpected OS errors instead of reporting them as lock contention; Carmen records and logs the actual failure.
+- Carmen references now describe advisory locking, format helpers, JSON `null`, and atomic copy and cross-device move behavior.
 
 ## [0.4.5] - 2026-12-10
 
@@ -42,7 +46,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Scriptor: JSON parsing, serialization and key/value edits; JSON Lines; JSON pointer and patch helpers; YAML; XML; `Config` get/set/add/remove for JSON, INI and ENV; format detection; fenced-block conversion; `LineReader`.
 - Carmen: `Herodotus` (discovery, mutation, history), `Cicero` (reads) and `Ovid` (atomic writes and edits), with examples, tests and docs.
 - Per-module example and test runner scripts (`.py`, `.sh`, `.bat`).
-- Python finalization plan.
 
 ### Changed
 - Shared example runner moved to `python/tools/`.

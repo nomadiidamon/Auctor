@@ -24,7 +24,7 @@ ovid = Ovid(root="data", history=None, livy=None,
 | `atomic` | Write through a temporary file and replace. `None` uses the Runtime setting. |
 | `create_parents` | Create missing parent directories on write. `None` uses the Runtime setting. |
 | `lock` | Enable advisory sidecar locking around appends and read-modify-write edits. `None` uses the Runtime setting. |
-| `lock_timeout` | Seconds to wait for the lock. `None` blocks indefinitely; default is `5.0`. |
+| `lock_timeout` | Seconds to wait for the lock. `None` uses the Runtime setting, which defaults to `5.0`; a Runtime value of `None` waits indefinitely. |
 
 An unknown encoding or error-handler name raises `LookupError`, a wrong type raises `TypeError`. Ovid never creates or shuts down a Livy.
 
@@ -79,7 +79,7 @@ if not ovid.replace_text("notes.txt", "old", "new", report=report):
 ```
 
 - Edits decode the file strictly, whatever `errors` is set to. A lossy policy such as `"replace"` would silently corrupt the file on write-back, so an undecodable file is an `ENCODING_ERROR` failure and stays untouched. `errors="surrogateescape"` is symmetric and round-trips invalid bytes.
-- Format-aware edits belong to Scriptor: Cicero reads, `Scriptor.Config` edits the text, and Ovid writes the returned string. Ovid does not understand formats.
+- Config helpers delegate the edit to `Scriptor.Config`, preserve unrelated source text, and write through the configured atomic path.
 
 ## Failures
 
@@ -87,6 +87,9 @@ if not ovid.replace_text("notes.txt", "old", "new", report=report):
 |---|---|---|
 | Missing file or parent directory | `NOT_FOUND` | `warning` |
 | `replace_text` found nothing to replace | `NO_MATCH` | `warning` |
+| A config key to set or remove was not found | `NO_MATCH` | `warning` |
+| An advisory lock timed out | `LOCKED` | `warning` |
+| Scriptor could not parse or serialize content, or YAML support is unavailable | `INVALID_CONTENT` | `error` |
 | `overwrite=False` and the destination exists | `ALREADY_EXISTS` | `error` |
 | Permission error | `DENIED` | `error` |
 | A directory as the destination, or a path through a file | `WRONG_TYPE` (or `DENIED` on Windows) | `error` |
@@ -128,9 +131,9 @@ if text is not None:
 ## Limitations
 
 - Whole-file edits. Memory use equals file size.
-- Locking is optional and advisory. Enable `lock=True`; the sidecar (`<target>.lock`) remains after use. Processes that ignore it are not stopped.
+- Locking is optional and advisory. Enable `lock=True` for appends, truncation, text edits, and config edits; ordinary writes do not acquire a lock. The sidecar (`<target>.lock`) remains after use to avoid races with waiters. Processes that ignore it are not stopped, and locking may be unreliable on network filesystems.
 - Appends and `truncate` are not atomic, and `atomic=False` can leave a partial file.
 - An atomic write needs permission to create files in the destination directory, not only to write the file.
-- Tested on Linux with Python 3.14 only. Windows behavior of the temporary-file replace and permission checks is guarded in the tests but has not been run.
+- Tested on Windows with Python 3.11 and 3.14 and on Linux with Python 3.14; the full platform and version matrix remains unverified.
 
 Examples: [examples/python/carmen/ovid](https://github.com/nomadiidamon/Auctor/tree/main/examples/python/carmen/ovid).
