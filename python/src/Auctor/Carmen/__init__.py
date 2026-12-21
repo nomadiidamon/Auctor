@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Carmen/__init__.py
+## @ingroup python_carmen
+## @brief Carmen: filesystem interaction (Cicero, Ovid, Herodotus).
+
 """Carmen: filesystem interaction (Cicero, Ovid, Herodotus).
 
 Cicero reads, Ovid writes and edits, and Herodotus covers discovery, mutation,

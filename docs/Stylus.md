@@ -1,15 +1,18 @@
-@page stylus Stylus
+@addtogroup python_stylus
+@anchor stylus
 
 Stylus is Auctor's terminal-facing utility group: colors, TTY state, prompting and the spinner. It does not depend on Livy.
 
 | Subsection | Purpose | Status |
 |---|---|---|
-| Colors | ANSI escape sequences and text styling | Implemented |
-| Spinner | Background progress animation | Implemented |
-| Prompt | Interactive terminal prompting | Implemented |
-| TTY | Terminal-state detection and dimensions | Implemented |
+| @ref python_stylus_colors "Colors" | ANSI escape sequences and text styling | Implemented |
+| @ref python_stylus_spinner "Spinner" | Background progress animation | Implemented |
+| @ref python_stylus_prompt "Prompt" | Interactive terminal prompting | Implemented |
+| @ref python_stylus_tty "TTY" | Terminal-state detection and dimensions | Implemented |
 
 Everything is importable from `Auctor.Stylus`; each subsection is its own subpackage (`Auctor.Stylus.Colors`, `Auctor.Stylus.Spinner`, `Auctor.Stylus.Prompt`, `Auctor.Stylus.TTY`).
+
+@addtogroup python_stylus_colors
 
 ## Colors
 
@@ -69,6 +72,8 @@ Sources are in `examples/python/stylus/colors/`.
 Tests live in `python/tests/Stylus/Colors/`. Run them with `python/scripts/Stylus/Colors/run_tests.bat` or `.sh`, or `python python/tools/Stylus/Colors/run_tests.py`. `python/tools/Stylus/run_tests.py` runs every Stylus subsection.
 
 ---------------------------------------------------------------------------
+
+@addtogroup python_stylus_spinner
 
 ## Spinner
 
@@ -147,6 +152,8 @@ Tests live in `python/tests/Stylus/Spinner/`. Run them with `python/scripts/Styl
 
 ---------------------------------------------------------------------------
 
+@addtogroup python_stylus_prompt
+
 ## Prompt
 
 `Prompt` asks questions on the terminal: free text, yes/no and a choice from a list. Cancelling is an expected outcome, never an exception.
@@ -206,6 +213,8 @@ Sources are in `examples/python/stylus/prompt/`. Examples script their answers t
 Tests live in `python/tests/Stylus/Prompt/`. Run them with `python/scripts/Stylus/Prompt/run_tests.bat` or `.sh`, or `python python/tools/Stylus/Prompt/run_tests.py`.
 
 ---------------------------------------------------------------------------
+
+@addtogroup python_stylus_tty
 
 ## TTY
 

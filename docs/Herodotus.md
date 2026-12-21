@@ -1,4 +1,5 @@
-@page herodotus Herodotus
+@addtogroup python_herodotus
+@anchor herodotus
 
 Herodotus is the part of Carmen that discovers and changes the filesystem and keeps the history of Carmen operations. `Herodotus` is an object: each instance has an optional `root`, an `OperationHistory`, and an optional Livy category.
 

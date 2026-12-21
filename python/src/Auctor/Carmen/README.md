@@ -1,4 +1,5 @@
-@page carmen_readme Carmen Package README
+@addtogroup python_carmen
+@anchor carmen_readme
 
 Carmen moves information between the filesystem and memory. It does not interpret content; Scriptor does that in memory, and Livy explains failures.
 

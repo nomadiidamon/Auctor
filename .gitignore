@@ -21,6 +21,14 @@ python/tests/test_output.txt
 ## Build artifacts
 build/
 
+## Doxygen generated documentation
+/docs/generated/
+/docs/html/*
+!/docs/html/footer.html
+!/docs/html/header.html
+!/docs/html/stylesheet.css
+/docs/latex/
+
 
 # C++
 

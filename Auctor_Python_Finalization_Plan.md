@@ -192,12 +192,25 @@ Also run a short sweep before release, one test per item:
 
 **Status: in progress.** D1 entry points and D2 task guides are complete.
 D3 is complete: `docs/Semantics.md` now has a central failure-values table,
-and `docs/Glossary.md` defines the shared project terms. D4 verification is
-in progress. Guide sources now carry Doxygen `@example` markers and
-`docs/Guides.md` includes an example-source index. The Python README has a
-`@page python_readme` marker and is included in `Doxyfile` input. Doxygen is not
-installed on the current Windows device, so the executable guide/example checks
-are the available verification until it is installed in the release environment.
+and `docs/Glossary.md` defines the shared project terms. The six guides are
+consolidated in `docs/Guides.md`, with example sources registered in
+`docs/Examples.dox`. The Python README and package documentation are embedded
+in their API groups, with redirects for former page URLs.
+
+The Python API is organized into nested Doxygen groups for Auctor, Environment,
+Carmen, Scriptor, Stylus, Livy and Runtime, including their component and
+contract subgroups. Implementation files and public API members have Doxygen
+markers; private non-constructor functions are not assigned to the API groups.
+Local generation and cleanup use `tools/GenerateDocumentation.py` and
+`tools/RemoveGeneratedDocumentation.py` with isolated, Git-ignored output in
+`docs/generated/`; cleanup preserves templates and unmanaged or modified files.
+The deployment workflow runs Doxygen directly, checks UTF-8, displays
+diagnostics, and runs the documentation tests before publishing.
+
+D4 verification remains in progress. A local Doxygen run generated HTML and
+LaTeX, and all eight documentation tests passed, including group and guide-link
+checks. Doxygen still reports warnings; PDF compilation and the updated
+deployment workflow have not yet been verified in GitHub Actions.
 
 The reference pages are accurate but written for someone who already knows the design. The aim is that a new user can succeed from the README alone.
 
@@ -218,7 +231,8 @@ New short guides, each under one screen, each with a runnable example in `exampl
 5. Use file locking.
 6. Use Auctor from a larger application (the `Auctor` object, settings, shutdown).
 
-Add them as Doxygen pages and link them from the README.
+Keep them on the single Auctor Guides page, linked from the README, with each
+section linking to its runnable example.
 
 ### D3. Reference clean-up
 

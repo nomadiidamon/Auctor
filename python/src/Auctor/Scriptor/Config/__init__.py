@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Scriptor/Config/__init__.py
+## @ingroup python_scriptor_config
+## @brief Content-string configuration operations that never perform filesystem I/O.
+
 """Content-string configuration operations that never perform filesystem I/O."""
 
 from types import ModuleType
@@ -27,6 +31,7 @@ def _helper(format_value: ContentFormat) -> ModuleType:
 	}[format_value]
 
 
+## @ingroup python_scriptor_config
 def get_value(
 	content: str,
 	key: str,
@@ -47,6 +52,7 @@ def get_value(
 	return ENV.get_value(content, key, default)
 
 
+## @ingroup python_scriptor_config
 def set_value(
 	content: str,
 	key: str,
@@ -65,6 +71,7 @@ def set_value(
 	return _helper(format_value).set_value(content, key, value)
 
 
+## @ingroup python_scriptor_config
 def add_entry(
 	content: str,
 	key: str,
@@ -83,6 +90,7 @@ def add_entry(
 	return _helper(format_value).add_entry(content, key, value)
 
 
+## @ingroup python_scriptor_config
 def remove_entry(
 	content: str,
 	key: str,

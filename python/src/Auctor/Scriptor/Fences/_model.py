@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Scriptor/Fences/_model.py
+## @ingroup python_scriptor_fences
+## @brief Fenced block model, discovery, and format detection.
+
 """Fenced block model, discovery, and format detection."""
 
 from dataclasses import dataclass, replace
@@ -9,21 +13,56 @@ from Auctor.Scriptor import ContentFormat, CPP, Lua, Python, XML, YAML
 from Auctor.Scriptor.Parsing import detect_format
 
 
+## @class FenceFormat
+## @ingroup python_scriptor_fences
 class FenceFormat(str, Enum):
 	"""Content formats recognized inside a fenced block."""
 
+	## @brief JSON data format.
+	## @var JSON
+	## @ingroup python_scriptor_fences
 	JSON = "json"
+	## @brief JSON Lines data format.
+	## @var JSON_LINES
+	## @ingroup python_scriptor_fences
 	JSON_LINES = "jsonl"
+	## @brief INI data format.
+	## @var INI
+	## @ingroup python_scriptor_fences
 	INI = "ini"
+	## @brief ENV assignment data format.
+	## @var ENV
+	## @ingroup python_scriptor_fences
 	ENV = "env"
+	## @brief YAML data format.
+	## @var YAML
+	## @ingroup python_scriptor_fences
 	YAML = "yaml"
+	## @brief XML data format.
+	## @var XML
+	## @ingroup python_scriptor_fences
 	XML = "xml"
+	## @brief Plain-text data format.
+	## @var TEXT
+	## @ingroup python_scriptor_fences
 	TEXT = "text"
+	## @brief Python code format; recognized but not translated.
+	## @var PYTHON
+	## @ingroup python_scriptor_fences
 	PYTHON = "python"
+	## @brief C++ code format; recognized but not translated.
+	## @var CPP
+	## @ingroup python_scriptor_fences
 	CPP = "cpp"
+	## @brief Lua code format; recognized but not translated.
+	## @var LUA
+	## @ingroup python_scriptor_fences
 	LUA = "lua"
 
 
+## @brief Data formats supported for fenced-block conversion.
+## @var DATA_FORMATS
+## @ingroup python_scriptor_fences
 DATA_FORMATS = frozenset(
 	{
 		FenceFormat.JSON,
@@ -34,6 +73,9 @@ DATA_FORMATS = frozenset(
 		FenceFormat.XML,
 	}
 )
+## @brief Programming-language formats recognized but not translated.
+## @var CODE_FORMATS
+## @ingroup python_scriptor_fences
 CODE_FORMATS = frozenset({FenceFormat.PYTHON, FenceFormat.CPP, FenceFormat.LUA})
 
 _LANGUAGE_TAGS = {
@@ -68,6 +110,8 @@ def _split_lines(text: str) -> list[str]:
 	return lines
 
 
+## @class Fence
+## @ingroup python_scriptor_fences
 @dataclass(frozen=True)
 class Fence:
 	"""A fenced block located in a document.
@@ -77,21 +121,50 @@ class Fence:
 	the closing line's newline when present.
 	"""
 
+	## @brief Character used to open and close the fence.
+	## @var marker
+	## @ingroup python_scriptor_fences
 	marker: str
+	## @brief Number of repeated marker characters.
+	## @var length
+	## @ingroup python_scriptor_fences
 	length: int
+	## @brief Fence info string following the opening marker.
+	## @var info
+	## @ingroup python_scriptor_fences
 	info: str
+	## @brief Fence body with opening indentation removed.
+	## @var content
+	## @ingroup python_scriptor_fences
 	content: str
+	## @brief Number of leading spaces before the opening marker.
+	## @var indent
+	## @ingroup python_scriptor_fences
 	indent: int = 0
+	## @brief Whether a matching closing marker was found.
+	## @var closed
+	## @ingroup python_scriptor_fences
 	closed: bool = True
+	## @brief Newline sequence used by the source fence.
+	## @var newline
+	## @ingroup python_scriptor_fences
 	newline: str = "\n"
+	## @brief Start offset of the complete fence in the source text.
+	## @var start
+	## @ingroup python_scriptor_fences
 	start: int = 0
+	## @brief End offset of the complete fence in the source text.
+	## @var end
+	## @ingroup python_scriptor_fences
 	end: int = 0
 
+	## @ingroup python_scriptor_fences
 	@property
 	def language(self) -> str:
 		"""First word of the info string, or an empty string."""
 		return self.info.split(None, 1)[0] if self.info.strip() else ""
 
+	## @ingroup python_scriptor_fences
 	def with_content(self, content: str, *, language: str | None = None) -> "Fence":
 		"""Return a copy with new content and, optionally, a new language tag."""
 		info = self.info
@@ -101,6 +174,7 @@ class Fence:
 		longest = max((len(run) for run in re.findall(re.escape(self.marker) + "+", content)), default=0)
 		return replace(self, content=content, info=info, length=max(self.length, longest + 1))
 
+	## @ingroup python_scriptor_fences
 	def render(self) -> str:
 		"""Return the fence as text, using the original newline style."""
 		pad = " " * self.indent
@@ -111,6 +185,7 @@ class Fence:
 		return self.newline.join(lines) + self.newline
 
 
+## @ingroup python_scriptor_fences
 def find_fences(text: str) -> list[Fence]:
 	"""Locate backtick and tilde fenced blocks; an unclosed fence runs to the end."""
 	if not isinstance(text, str):
@@ -188,6 +263,7 @@ def _is_json_lines(content: str) -> bool:
 		return False
 
 
+## @ingroup python_scriptor_fences
 def detect_fence_format(fence: Fence | str) -> FenceFormat | None:
 	"""Identify a fence's format from its language tag, then its content.
 

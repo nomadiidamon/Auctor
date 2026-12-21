@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Carmen/Herodotus/__init__.py
+## @ingroup python_herodotus
+## @brief Herodotus: filesystem discovery, mutation, and the history of Carmen operations.
+
 """Herodotus: filesystem discovery, mutation, and the history of Carmen operations."""
 
 from .environment import HerodotusEnvironmentDefaults

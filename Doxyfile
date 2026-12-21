@@ -1505,7 +1505,24 @@ HTML_EXTRA_STYLESHEET  =
 # files will be copied as-is; there are no commands or markers available.
 # This tag requires that the tag GENERATE_HTML is set to YES.
 
-HTML_EXTRA_FILES       =
+HTML_EXTRA_FILES       = docs/redirects/carmen.html \
+                         docs/redirects/carmen_readme.html \
+                         docs/redirects/cicero.html \
+                         docs/redirects/diagnose_guide.html \
+                         docs/redirects/edit_config_guide.html \
+                         docs/redirects/file_locking_guide.html \
+                         docs/redirects/herodotus.html \
+                         docs/redirects/larger_application_guide.html \
+                         docs/redirects/livy_readme.html \
+                         docs/redirects/ovid.html \
+                         docs/redirects/scriptor.html \
+                         docs/redirects/shared_history_guide.html \
+                         docs/redirects/stylus.html \
+                         docs/redirects/stylus_readme.html \
+                         docs/redirects/livy.html \
+                         docs/redirects/runtime.html \
+                         docs/redirects/runtime_readme.html \
+                         docs/redirects/python_readme.html
 
 # The HTML_COLORSTYLE tag can be used to specify if the generated HTML output
 # should be rendered with a dark or light theme.

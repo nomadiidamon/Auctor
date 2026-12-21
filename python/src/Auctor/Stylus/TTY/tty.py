@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Stylus/TTY/tty.py
+## @ingroup python_stylus_tty
+## @brief Terminal attachment, color, and dimensions detection.
+
 import os
 import sys
 from typing import Mapping, TextIO
@@ -47,9 +51,12 @@ def _enable_windows_vt(stream: TextIO) -> bool:
         return False
 
 
+## @class TTY
+## @ingroup python_stylus_tty
 class TTY:
     """Inspect terminal attachment, color support, and terminal dimensions."""
 
+    ## @ingroup python_stylus_tty
     def __init__(
         self,
         stream: TextIO | None = None,
@@ -62,6 +69,8 @@ class TTY:
             else dict(get_auctor_environment("Stylus.TTY"))
         )
 
+    ## @brief Return whether standard output is attached to a terminal.
+    ## @ingroup python_stylus_tty
     def is_tty(self) -> bool:
         stream = self._out()
         try:
@@ -69,6 +78,8 @@ class TTY:
         except (AttributeError, OSError, ValueError):
             return False
 
+    ## @brief Return whether the terminal supports colored output.
+    ## @ingroup python_stylus_tty
     def supports_color(self) -> bool:
         stream = self._out()
         force_color = _enabled(self._settings.get("FORCE_COLOR", False))
@@ -86,6 +97,8 @@ class TTY:
             return _enable_windows_vt(stream)
         return True
 
+    ## @brief Return the terminal width and height in columns and rows.
+    ## @ingroup python_stylus_tty
     def get_size(self) -> os.terminal_size | None:
         if not self.is_tty():
             return None

@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Carmen/Ovid/ovid.py
+## @ingroup python_ovid
+## @brief Atomic writes, edits, and appends with operation history.
+
 from __future__ import annotations
 
 import codecs
@@ -21,6 +25,9 @@ from Auctor.Scriptor import ScriptorError
 _NEWLINES = ("\n", "\r\n", "\r")
 _BINARY = getattr(os, "O_BINARY", 0)
 
+## @brief Bytes-like inputs accepted by Ovid write operations.
+## @var BytesLike
+## @ingroup python_ovid
 BytesLike = Union[bytes, bytearray, memoryview]
 
 
@@ -106,6 +113,8 @@ def _read_bytes(path: Path) -> bytes:
         return stream.read()
 
 
+## @class Ovid
+## @ingroup python_ovid
 class Ovid:
     """Write and edit files, with a history of every attempt.
 
@@ -121,6 +130,7 @@ class Ovid:
     Permission bits of an existing file are kept on replace; ownership is not.
     """
 
+    ## @ingroup python_ovid
     def __init__(
         self,
         root: Optional[PathLike] = None,
@@ -160,18 +170,25 @@ class Ovid:
             self._lock_timeout = float(self._lock_timeout)
         self._recorder = Recorder("Ovid", history, livy)
 
+    ## @brief Return the operation history used by this writer.
+    ## @ingroup python_ovid
     @property
     def history(self) -> OperationHistory:
         return self._recorder.history
 
+    ## @brief Return a snapshot of recorded write operations.
+    ## @ingroup python_ovid
     def get_history(self) -> tuple[OperationRecord, ...]:
         return self.history.entries()
 
+    ## @brief Return the most recently recorded write operation, if any.
+    ## @ingroup python_ovid
     def get_last_operation(self) -> Optional[OperationRecord]:
         return self.history.last()
 
     # Writing
 
+    ## @ingroup python_ovid
     def write_text(
         self,
         path: PathLike,
@@ -193,6 +210,8 @@ class Ovid:
 
         return self._recorder.run("write_text", resolved, action, False)
 
+    ## @brief Write bytes to a file, atomically replacing it when allowed.
+    ## @ingroup python_ovid
     def write_bytes(self, path: PathLike, data: BytesLike, overwrite: bool = True) -> bool:
         _check_destination(path)
         resolved = resolve_path(self._root, path)
@@ -205,6 +224,7 @@ class Ovid:
 
         return self._recorder.run("write_bytes", resolved, action, False)
 
+    ## @ingroup python_ovid
     def write_lines(
         self,
         path: PathLike,
@@ -235,6 +255,7 @@ class Ovid:
 
         return self._recorder.run("write_lines", resolved, action, False)
 
+    ## @ingroup python_ovid
     def append_text(
         self,
         path: PathLike,
@@ -255,6 +276,7 @@ class Ovid:
 
         return self._recorder.run("append_text", resolved, action, False)
 
+    ## @ingroup python_ovid
     def append_bytes(self, path: PathLike, data: BytesLike) -> bool:
         """Append `data`, creating the file if it is missing. Not atomic."""
         _check_destination(path)
@@ -268,6 +290,7 @@ class Ovid:
 
         return self._recorder.run("append_bytes", resolved, action, False)
 
+    ## @ingroup python_ovid
     def truncate(self, path: PathLike, size: int = 0) -> bool:
         """Shrink an existing file to `size` bytes, or extend it with zero bytes. Not atomic."""
         _check_destination(path)
@@ -284,6 +307,7 @@ class Ovid:
 
         return self._recorder.run("truncate", resolved, action, False)
 
+    ## @ingroup python_ovid
     def write_json(
         self,
         path: PathLike,
@@ -320,6 +344,7 @@ class Ovid:
 
         return self._recorder.run("write_json", resolved, action, False)
 
+    ## @ingroup python_ovid
     def write_json_lines(
         self,
         path: PathLike,
@@ -354,6 +379,7 @@ class Ovid:
 
         return self._recorder.run("write_json_lines", resolved, action, False)
 
+    ## @ingroup python_ovid
     def write_yaml(
         self,
         path: PathLike,
@@ -383,6 +409,7 @@ class Ovid:
 
         return self._recorder.run("write_yaml", resolved, action, False)
 
+    ## @ingroup python_ovid
     def write_xml(
         self,
         path: PathLike,
@@ -412,6 +439,7 @@ class Ovid:
 
         return self._recorder.run("write_xml", resolved, action, False)
 
+    ## @ingroup python_ovid
     def set_config_value(
         self,
         path: PathLike,
@@ -423,6 +451,7 @@ class Ovid:
         """Set an existing config entry without rewriting unrelated text."""
         return self._edit_config(path, "set_config_value", "set", key, value, section, format_hint)
 
+    ## @ingroup python_ovid
     def add_config_entry(
         self,
         path: PathLike,
@@ -434,6 +463,7 @@ class Ovid:
         """Add a config entry without rewriting unrelated text."""
         return self._edit_config(path, "add_config_entry", "add", key, value, section, format_hint)
 
+    ## @ingroup python_ovid
     def remove_config_entry(
         self,
         path: PathLike,
@@ -446,6 +476,7 @@ class Ovid:
 
     # Editing
 
+    ## @ingroup python_ovid
     def replace_text(
         self,
         path: PathLike,
@@ -483,6 +514,7 @@ class Ovid:
 
         return self._recorder.run("replace_text", resolved, action, False, report=report)
 
+    ## @ingroup python_ovid
     def insert_text(
         self,
         path: PathLike,

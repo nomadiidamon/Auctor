@@ -1,10 +1,18 @@
+## @file python/src/Auctor/Scriptor/Python/__init__.py
+## @ingroup python_scriptor_python
+## @brief Python source recognition for in-memory content.
+
 """Python source recognition for in-memory content."""
 
 import ast
 
+## @brief Python language tags recognized by Scriptor.
+## @var TAGS
+## @ingroup python_scriptor_python
 TAGS = frozenset({"python", "py", "python3"})
 
 
+## @ingroup python_scriptor_python
 def looks_like(content: str) -> bool:
 	"""Return True when content parses as Python and defines or imports something."""
 	try:

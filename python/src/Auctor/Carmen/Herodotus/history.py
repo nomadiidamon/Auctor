@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Carmen/Herodotus/history.py
+## @ingroup python_herodotus
+## @brief Bounded operation records and outcomes for Carmen.
+
 from __future__ import annotations
 
 import threading
@@ -12,39 +16,114 @@ from Auctor.Carmen._contract import PathLike
 from Auctor.Runtime import get_auctor_environment
 
 
+## @class OperationOutcome
+## @ingroup python_herodotus
 class OperationOutcome(Enum):
     """Why a Carmen operation ended as it did."""
 
+    ## @brief Operation completed successfully.
+    ## @var SUCCEEDED
+    ## @ingroup python_herodotus
     SUCCEEDED = "succeeded"
+    ## @brief Operation found no matching entries.
+    ## @var NO_MATCH
+    ## @ingroup python_herodotus
     NO_MATCH = "no_match"
+    ## @brief Requested path or item was not found.
+    ## @var NOT_FOUND
+    ## @ingroup python_herodotus
     NOT_FOUND = "not_found"
+    ## @brief Target already exists.
+    ## @var ALREADY_EXISTS
+    ## @ingroup python_herodotus
     ALREADY_EXISTS = "already_exists"
+    ## @brief Operation was denied by the filesystem.
+    ## @var DENIED
+    ## @ingroup python_herodotus
     DENIED = "denied"
+    ## @brief Path has an unexpected filesystem type.
+    ## @var WRONG_TYPE
+    ## @ingroup python_herodotus
     WRONG_TYPE = "wrong_type"
+    ## @brief Input exceeded the configured size limit.
+    ## @var TOO_LARGE
+    ## @ingroup python_herodotus
     TOO_LARGE = "too_large"
+    ## @brief Path component exceeded a filesystem name limit.
+    ## @var NAME_TOO_LONG
+    ## @ingroup python_herodotus
     NAME_TOO_LONG = "name_too_long"
+    ## @brief Text could not be decoded or encoded.
+    ## @var ENCODING_ERROR
+    ## @ingroup python_herodotus
     ENCODING_ERROR = "encoding_error"
+    ## @brief Required file lock was unavailable.
+    ## @var LOCKED
+    ## @ingroup python_herodotus
     LOCKED = "locked"
+    ## @brief Content failed parsing or validation.
+    ## @var INVALID_CONTENT
+    ## @ingroup python_herodotus
     INVALID_CONTENT = "invalid_content"
+    ## @brief Directory was not empty.
+    ## @var NOT_EMPTY
+    ## @ingroup python_herodotus
     NOT_EMPTY = "not_empty"
+    ## @brief Operation failed for another expected reason.
+    ## @var OTHER_ERROR
+    ## @ingroup python_herodotus
     OTHER_ERROR = "other_error"
 
 
+## @class OperationRecord
+## @ingroup python_herodotus
 @dataclass(frozen=True)
 class OperationRecord:
     """One attempted operation. Content is never stored."""
 
+    ## @brief Monotonically increasing operation sequence number.
+    ## @var sequence
+    ## @ingroup python_herodotus
     sequence: int
+    ## @brief Name of the attempted operation.
+    ## @var operation
+    ## @ingroup python_herodotus
     operation: str
+    ## @brief Auctor component that performed the operation.
+    ## @var component
+    ## @ingroup python_herodotus
     component: str
+    ## @brief Path associated with the operation.
+    ## @var path
+    ## @ingroup python_herodotus
     path: str
+    ## @brief Optional destination path for the operation.
+    ## @var target
+    ## @ingroup python_herodotus
     target: Optional[str]
+    ## @brief Whether the operation succeeded.
+    ## @var succeeded
+    ## @ingroup python_herodotus
     succeeded: bool
+    ## @brief Classified outcome of the operation.
+    ## @var outcome
+    ## @ingroup python_herodotus
     outcome: OperationOutcome
+    ## @brief Optional number of affected items.
+    ## @var count
+    ## @ingroup python_herodotus
     count: Optional[int]
+    ## @brief Optional diagnostic message for a failure.
+    ## @var error
+    ## @ingroup python_herodotus
     error: Optional[str]
+    ## @brief Operation time in ISO 8601 format.
+    ## @var timestamp
+    ## @ingroup python_herodotus
     timestamp: str
 
+    ## @brief Return this operation record as a plain dictionary.
+    ## @ingroup python_herodotus
     def to_dict(self) -> dict[str, Any]:
         return {
             "sequence": self.sequence,
@@ -60,17 +139,28 @@ class OperationRecord:
         }
 
 
+## @class EditReport
+## @ingroup python_herodotus
 @dataclass
 class EditReport:
     """Caller-owned detail that an edit operation fills in before returning."""
 
+    ## @brief Outcome reported by the edit operation.
+    ## @var outcome
+    ## @ingroup python_herodotus
     outcome: Optional[OperationOutcome] = None
+    ## @brief Number of items affected by the edit, if known.
+    ## @var count
+    ## @ingroup python_herodotus
     count: Optional[int] = None
 
 
+## @class OperationHistory
+## @ingroup python_herodotus
 class OperationHistory:
     """A bounded, thread-safe timeline of operation records."""
 
+    ## @ingroup python_herodotus
     def __init__(
         self,
         max_records: Optional[int] = None,
@@ -88,10 +178,13 @@ class OperationHistory:
         self._sequence = 0
         self._lock = threading.RLock()
 
+    ## @brief Return the maximum number of history records retained.
+    ## @ingroup python_herodotus
     @property
     def max_records(self) -> int:
         return self._max_records
 
+    ## @ingroup python_herodotus
     def record(
         self,
         operation: str,
@@ -121,18 +214,25 @@ class OperationHistory:
             self._records.append(entry)
             return entry
 
+    ## @ingroup python_herodotus
     def entries(self) -> tuple[OperationRecord, ...]:
         """Snapshot, oldest first."""
         with self._lock:
             return tuple(self._records)
 
+    ## @brief Return the newest operation record, if one exists.
+    ## @ingroup python_herodotus
     def last(self) -> Optional[OperationRecord]:
         with self._lock:
             return self._records[-1] if self._records else None
 
+    ## @brief Return a snapshot containing failed operation records.
+    ## @ingroup python_herodotus
     def failures(self) -> tuple[OperationRecord, ...]:
         return self.filter(succeeded=False)
 
+    ## @brief Return records matching the supplied operation criteria.
+    ## @ingroup python_herodotus
     def filter(
         self,
         operation: Optional[str] = None,
@@ -148,6 +248,7 @@ class OperationHistory:
             and (succeeded is None or entry.succeeded == succeeded)
         )
 
+    ## @ingroup python_herodotus
     def clear(self) -> None:
         """Drop all records; sequence numbers keep increasing."""
         with self._lock:

@@ -1,3 +1,7 @@
+## @file python/src/Auctor/__init__.py
+## @ingroup python_api
+## @brief Auctor: A standalone utility library for diagnostics, filesystem operations, data processing, and terminal interaction.
+
 """Auctor: A standalone utility library for diagnostics, filesystem operations, data processing, and terminal interaction."""
 
 from .environment import EnvironmentDefaults

@@ -75,6 +75,29 @@ python -m pytest
 
 The `dev` extra currently installs pytest. These commands use the package's configured test discovery and do not install linters or formatters.
 
+### Generate Python documentation
+
+Install Doxygen and make sure `doxygen` is on your PATH. From the repository
+root, run:
+
+```sh
+python tools/GenerateDocumentation.py
+```
+
+The script uses the project's Doxyfile and writes the generated HTML and LaTeX
+to `docs/generated/`. Open `docs/generated/html/index.html` to view the site.
+To remove its generated files, run:
+
+```sh
+python tools/RemoveGeneratedDocumentation.py
+```
+
+Cleanup preserves untracked files and refuses to remove generated files that
+have been modified. The source templates in `docs/html/` are never removed.
+The documentation deployment workflow runs Doxygen directly, checks source
+encoding, and runs the documentation tests before publishing HTML and a PDF.
+Doxygen warnings are shown in the workflow logs without failing the build.
+
 ## Naming Conventions
 
 ### C++

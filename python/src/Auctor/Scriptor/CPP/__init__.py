@@ -1,8 +1,15 @@
+## @file python/src/Auctor/Scriptor/CPP/__init__.py
+## @ingroup python_scriptor_cpp
+## @brief C++ source recognition for in-memory content.
+
 """C++ source recognition for in-memory content."""
 
 import re
 
 # Tags cover source (.cpp, .cc, .cxx), header (.hpp, .hxx, .hh, .h) and template (.tpp, .ipp) files.
+## @brief C++ language tags recognized by Scriptor.
+## @var TAGS
+## @ingroup python_scriptor_cpp
 TAGS = frozenset({"cpp", "c++", "cc", "cxx", "hpp", "hxx", "hh", "h", "tpp", "ipp"})
 
 _MARKERS = (
@@ -16,6 +23,7 @@ _MARKERS = (
 )
 
 
+## @ingroup python_scriptor_cpp
 def looks_like(content: str) -> bool:
 	"""Return True when content contains a strong C++ marker."""
 	return any(marker.search(content) for marker in _MARKERS)

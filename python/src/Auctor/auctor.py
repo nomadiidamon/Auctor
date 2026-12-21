@@ -1,3 +1,7 @@
+## @file python/src/Auctor/auctor.py
+## @ingroup python_auctor
+## @brief Ready-wired facade combining Auctor runtime components.
+
 from __future__ import annotations
 
 import os
@@ -13,9 +17,12 @@ from .Runtime import Runtime
 from .Carmen._contract import validate_root
 
 
+## @class Auctor
+## @ingroup python_auctor
 class Auctor:
     """One ready-wired Auctor runtime for a root directory."""
 
+    ## @ingroup python_auctor
     def __init__(
         self,
         root=None,
@@ -58,32 +65,44 @@ class Auctor:
         self._ovid = None
         self._herodotus = None
 
+    ## @brief Return this object's Runtime coordinator.
+    ## @ingroup python_auctor
     @property
     def runtime(self) -> Runtime:
         return self._runtime
 
+    ## @brief Return this object's Livy logger.
+    ## @ingroup python_auctor
     @property
     def livy(self) -> Livy:
         return self._livy
 
+    ## @brief Return the shared operation history.
+    ## @ingroup python_auctor
     @property
     def history(self) -> OperationHistory:
         return self._history
 
+    ## @ingroup python_auctor
     @property
     def last_failure(self) -> Failure | None:
         """Return the Livy failure most recently recorded by this object."""
         return self._livy.get_last_failure()
 
+    ## @ingroup python_auctor
     @property
     def log_file(self) -> Path | None:
         """Return the initialized Livy log path, or None when logging is disabled."""
         return self._livy.log_file
 
+    ## @brief Return a snapshot of the effective environment settings.
+    ## @ingroup python_auctor
     @property
     def environment(self) -> Mapping[str, object]:
         return self._runtime.get_auctor_environment()
 
+    ## @brief Return the lazily initialized Cicero reader.
+    ## @ingroup python_auctor
     @property
     def cicero(self) -> Cicero:
         if self._cicero is None:
@@ -96,6 +115,8 @@ class Auctor:
             )
         return self._cicero
 
+    ## @brief Return the lazily initialized Ovid writer.
+    ## @ingroup python_auctor
     @property
     def ovid(self) -> Ovid:
         if self._ovid is None:
@@ -108,6 +129,8 @@ class Auctor:
             )
         return self._ovid
 
+    ## @brief Return the lazily initialized Herodotus filesystem utility.
+    ## @ingroup python_auctor
     @property
     def herodotus(self) -> Herodotus:
         if self._herodotus is None:
@@ -120,14 +143,19 @@ class Auctor:
             )
         return self._herodotus
 
+    ## @brief Return the Scriptor utility namespace.
+    ## @ingroup python_auctor
     @property
     def scriptor(self):
         return Scriptor
 
+    ## @brief Return the Stylus utility namespace.
+    ## @ingroup python_auctor
     @property
     def stylus(self):
         return Stylus
 
+    ## @ingroup python_auctor
     def start(self) -> bool:
         """Initialize this object's Livy once; safe to repeat."""
         if self._started:
@@ -140,12 +168,15 @@ class Auctor:
         self._started = True
         return True
 
+    ## @ingroup python_auctor
     def stop(self) -> None:
         """Shut down a Livy created by this object; safe to repeat."""
         if self._owns_livy:
             self._livy.shutdown()
         self._started = False
 
+    ## @brief Return whether this Auctor object has been started.
+    ## @ingroup python_auctor
     def is_started(self) -> bool:
         return self._started
 

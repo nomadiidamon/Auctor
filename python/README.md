@@ -1,4 +1,5 @@
-@page python_readme Auctor Python README
+@addtogroup python_api
+@anchor python_readme
 
 # Auctor Utilities
 

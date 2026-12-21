@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Runtime/runtime.py
+## @ingroup python_runtime
+## @brief Runtime lifecycle and Auctor-owned environment settings.
+
 """Runtime lifecycle and Auctor-owned environment settings."""
 
 import threading
@@ -38,9 +42,12 @@ def _validate_overrides(values: Mapping[str, EnvironmentValue]) -> dict[str, Env
     return result
 
 
+## @class Runtime
+## @ingroup python_runtime
 class Runtime:
     """Aggregate package defaults and keep user overrides in memory."""
 
+    ## @ingroup python_runtime
     def __init__(
         self,
         providers: Iterable[Callable[[], EnvironmentDefaults]] | None = None,
@@ -51,6 +58,7 @@ class Runtime:
         self._values: dict[str, EnvironmentValue] = {}
         self._overrides: dict[str, EnvironmentValue] = {}
 
+    ## @ingroup python_runtime
     def initialize_auctor(
         self, environment_overrides: Mapping[str, EnvironmentValue] | None = None
     ) -> None:
@@ -68,6 +76,7 @@ class Runtime:
             if environment_overrides is not None:
                 self.update_auctor_environment(environment_overrides)
 
+    ## @ingroup python_runtime
     def shutdown_auctor(self) -> None:
         """Clear the current mapping; the next access gathers package defaults again."""
         with self._lock:
@@ -75,10 +84,13 @@ class Runtime:
             self._values.clear()
             self._overrides.clear()
 
+    ## @brief Return whether this Runtime has initialized its environment.
+    ## @ingroup python_runtime
     def is_auctor_initialized(self) -> bool:
         with self._lock:
             return self._initialized
 
+    ## @ingroup python_runtime
     def get_auctor_environment(self, namespace: str | None = None) -> Mapping[str, EnvironmentValue]:
         """Return a read-only snapshot, optionally with a namespace prefix removed."""
         self.initialize_auctor()
@@ -94,10 +106,12 @@ class Runtime:
                 }
             return MappingProxyType(snapshot)
 
+    ## @ingroup python_runtime
     def set_auctor_environment_value(self, key: str, value: EnvironmentValue) -> None:
         """Set or add one Auctor-owned value without changing process environment state."""
         self.update_auctor_environment({key: value})
 
+    ## @ingroup python_runtime
     def update_auctor_environment(self, values: Mapping[str, EnvironmentValue]) -> None:
         """Apply in-memory overrides, which take precedence over package defaults."""
         validated = _validate_overrides(values)
@@ -110,27 +124,39 @@ class Runtime:
 _runtime = Runtime()
 
 
+## @brief Initialize the shared Auctor environment with optional overrides.
+## @ingroup python_runtime
 def initialize_auctor(
     environment_overrides: Mapping[str, EnvironmentValue] | None = None,
 ) -> None:
     _runtime.initialize_auctor(environment_overrides)
 
 
+## @brief Clear the shared Auctor environment.
+## @ingroup python_runtime
 def shutdown_auctor() -> None:
     _runtime.shutdown_auctor()
 
 
+## @brief Return whether this Runtime has initialized its environment.
+## @ingroup python_runtime
 def is_auctor_initialized() -> bool:
     return _runtime.is_auctor_initialized()
 
 
+## @brief Return a snapshot of Auctor environment settings.
+## @ingroup python_runtime
 def get_auctor_environment(namespace: str | None = None) -> Mapping[str, EnvironmentValue]:
     return _runtime.get_auctor_environment(namespace)
 
 
+## @brief Set one in-memory Auctor environment value.
+## @ingroup python_runtime
 def set_auctor_environment_value(key: str, value: EnvironmentValue) -> None:
     _runtime.set_auctor_environment_value(key, value)
 
 
+## @brief Apply multiple in-memory Auctor environment overrides.
+## @ingroup python_runtime
 def update_auctor_environment(values: Mapping[str, EnvironmentValue]) -> None:
     _runtime.update_auctor_environment(values)

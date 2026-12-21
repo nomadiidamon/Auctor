@@ -1,4 +1,5 @@
-@page livy_readme Livy Package README
+@addtogroup python_livy
+@anchor livy_readme
 
 Livy is Auctor's logging and diagnostics context. A `Livy` object owns a log file, named categories, and its own last-failure record.
 

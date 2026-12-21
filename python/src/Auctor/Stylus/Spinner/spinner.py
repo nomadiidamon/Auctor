@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Stylus/Spinner/spinner.py
+## @ingroup python_stylus_spinner
+## @brief Threaded terminal spinner and elapsed-time display.
+
 import itertools
 import sys
 import threading
@@ -5,6 +9,9 @@ import time
 from collections.abc import Callable, Sequence
 from typing import TextIO
 
+## @brief Default animation frames used by Spinner.
+## @var DEFAULT_FRAMES
+## @ingroup python_stylus_spinner
 DEFAULT_FRAMES: tuple[str, ...] = (
     "[=    ]",
     "[==   ]",
@@ -20,6 +27,7 @@ DEFAULT_FRAMES: tuple[str, ...] = (
 _JOIN_TIMEOUT = 1.0
 
 
+## @ingroup python_stylus_spinner
 def format_elapsed(seconds: float) -> str:
     """Render seconds as `12.3s`, or `1m 05s` from one minute up."""
     if seconds < 60:
@@ -43,6 +51,8 @@ def _validate_optional_text(value: str | None, name: str) -> str | None:
     return value
 
 
+## @class Spinner
+## @ingroup python_stylus_spinner
 class Spinner:
     """Background terminal spinner that can be stopped and restarted with its configuration kept.
 
@@ -50,6 +60,7 @@ class Spinner:
     picks up new frames on its next tick, the others on the next stop.
     """
 
+    ## @ingroup python_stylus_spinner
     def __init__(
         self,
         message: str = "",
@@ -85,42 +96,59 @@ class Spinner:
 
     # -- configuration -------------------------------------------------
 
+    ## @brief Get or set the animation frames used by the spinner.
+    ## @ingroup python_stylus_spinner
     @property
     def frames(self) -> tuple[str, ...]:
         return self._frames
 
+    ## @brief Get or set the animation frames used by the spinner.
+    ## @ingroup python_stylus_spinner
     @frames.setter
     def frames(self, value: Sequence[str]) -> None:
         validated = _validate_frames(value)
         with self._state:
             self._frames = validated
 
+    ## @brief Get or set the text displayed when the spinner stops.
+    ## @ingroup python_stylus_spinner
     @property
     def stop_frame(self) -> str | None:
         return self._stop_frame
 
+    ## @brief Get or set the text displayed when the spinner stops.
+    ## @ingroup python_stylus_spinner
     @stop_frame.setter
     def stop_frame(self, value: str | None) -> None:
         self._stop_frame = _validate_optional_text(value, "stop_frame")
 
+    ## @brief Get or set the message displayed after the spinner stops.
+    ## @ingroup python_stylus_spinner
     @property
     def final_message(self) -> str | None:
         return self._final_message
 
+    ## @brief Get or set the message displayed after the spinner stops.
+    ## @ingroup python_stylus_spinner
     @final_message.setter
     def final_message(self, value: str | None) -> None:
         self._final_message = _validate_optional_text(value, "final_message")
 
+    ## @brief Return the current spinner message.
+    ## @ingroup python_stylus_spinner
     @property
     def message(self) -> str:
         return self._message
 
     # -- state ---------------------------------------------------------
 
+    ## @brief Return whether the spinner thread is active.
+    ## @ingroup python_stylus_spinner
     def is_running(self) -> bool:
         thread = self._thread
         return thread is not None and thread.is_alive()
 
+    ## @ingroup python_stylus_spinner
     @property
     def elapsed(self) -> float:
         """Seconds spun: live while running, frozen after stop, 0.0 before the first start."""
@@ -131,12 +159,15 @@ class Spinner:
                 return self._frozen_elapsed
             return self._clock() - self._started_at
 
+    ## @brief Change the spinner message while it is running.
+    ## @ingroup python_stylus_spinner
     def update(self, message: str) -> None:
         with self._state:
             self._message = message
 
     # -- lifecycle -----------------------------------------------------
 
+    ## @ingroup python_stylus_spinner
     def start(self) -> None:
         """Start animating; does nothing if already running. Each start begins a new timer."""
         with self._lifecycle:
@@ -150,6 +181,7 @@ class Spinner:
             self._thread = threading.Thread(target=self._spin, name="Auctor-Spinner", daemon=True)
             self._thread.start()
 
+    ## @ingroup python_stylus_spinner
     def stop(self, final_message: str | None = None) -> None:
         """Stop and clear the line, then write the stop frame and final message if any.
 

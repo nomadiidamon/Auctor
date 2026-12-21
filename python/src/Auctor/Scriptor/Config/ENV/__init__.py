@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Scriptor/Config/ENV/__init__.py
+## @ingroup python_scriptor_config
+## @brief Targeted edits to simple ENV assignment content.
+
 """Targeted edits to simple ENV assignment content."""
 
 import re
@@ -41,6 +45,7 @@ def _raw_value(value: str) -> str:
 	return value
 
 
+## @ingroup python_scriptor_config
 def get_value(content: str, key: str, default: str | None = None) -> str | None:
 	"""Read an assignment value, removing only matching outer quote marks."""
 	_validate(content, key)
@@ -54,6 +59,7 @@ def get_value(content: str, key: str, default: str | None = None) -> str | None:
 	return default
 
 
+## @ingroup python_scriptor_config
 def set_value(content: str, key: str, value: str) -> str:
 	"""Replace an existing assignment value, retaining its line style."""
 	_validate(content, key)
@@ -78,6 +84,7 @@ def set_value(content: str, key: str, value: str) -> str:
 	raise KeyError(key)
 
 
+## @ingroup python_scriptor_config
 def add_entry(content: str, key: str, value: str) -> str:
 	"""Append a new assignment, inferring the document newline convention."""
 	_validate(content, key)
@@ -89,6 +96,7 @@ def add_entry(content: str, key: str, value: str) -> str:
 	return content + separator + f"{key}={value}" + newline
 
 
+## @ingroup python_scriptor_config
 def remove_entry(content: str, key: str) -> str:
 	"""Remove an assignment line, preserving every other source line."""
 	_validate(content, key)

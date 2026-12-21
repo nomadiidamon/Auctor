@@ -1,4 +1,5 @@
-@page cicero Cicero
+@addtogroup python_cicero
+@anchor cicero
 
 Cicero is the part of Carmen that reads files. A read is all-or-nothing: it returns the whole content, or `None` after an expected failure. `Cicero` is an object with an optional `root`, a shared `OperationHistory`, an optional Livy category, and default text settings.
 

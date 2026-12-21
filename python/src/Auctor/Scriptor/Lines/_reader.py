@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Scriptor/Lines/_reader.py
+## @ingroup python_scriptor_lines
+## @brief Line-by-line reading of text held in memory.
+
 """Line-by-line reading of text held in memory."""
 
 import re
@@ -6,6 +10,8 @@ import re
 _LINE = re.compile(r"(?P<body>[^\r\n]*)(?P<end>\r\n|\n|\r)?")
 
 
+## @class LineReader
+## @ingroup python_scriptor_lines
 class LineReader:
 	"""Read the lines of a string one at a time.
 
@@ -19,6 +25,7 @@ class LineReader:
 	given, so memory use equals the text size.
 	"""
 
+	## @ingroup python_scriptor_lines
 	def __init__(self, text: str, *, keepends: bool = True) -> None:
 		if not isinstance(text, str):
 			raise TypeError("text must be a string")
@@ -27,11 +34,13 @@ class LineReader:
 		self._offset = 0
 		self._line_number = 0
 
+	## @ingroup python_scriptor_lines
 	@property
 	def line_number(self) -> int:
 		"""Number of lines read so far, which is also the 1-based number of the last line read."""
 		return self._line_number
 
+	## @ingroup python_scriptor_lines
 	@property
 	def is_exhausted(self) -> bool:
 		"""``True`` when no line remains to be read."""
@@ -44,6 +53,7 @@ class LineReader:
 		line = match.group() if self._keepends else match["body"]
 		return line, match.end()
 
+	## @ingroup python_scriptor_lines
 	def read_next_line(self) -> str | None:
 		"""Return the next line and advance, or ``None`` at the end of the text."""
 		result = self._next()
@@ -53,11 +63,13 @@ class LineReader:
 		self._line_number += 1
 		return line
 
+	## @ingroup python_scriptor_lines
 	def peek_line(self) -> str | None:
 		"""Return the next line without advancing, or ``None`` at the end of the text."""
 		result = self._next()
 		return None if result is None else result[0]
 
+	## @ingroup python_scriptor_lines
 	def reset(self) -> None:
 		"""Return to the start of the text."""
 		self._offset = 0

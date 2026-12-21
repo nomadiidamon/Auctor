@@ -1,9 +1,16 @@
+## @file python/src/Auctor/Scriptor/YAML/__init__.py
+## @ingroup python_scriptor_yaml
+## @brief YAML parsing and serialization for in-memory values (requires PyYAML).
+
 """YAML parsing and serialization for in-memory values (requires PyYAML)."""
 
 from typing import Any
 
 from Auctor.Scriptor import UnsupportedOperationError
 
+## @brief YAML language tags recognized by Scriptor.
+## @var TAGS
+## @ingroup python_scriptor_yaml
 TAGS = frozenset({"yaml", "yml"})
 
 
@@ -15,6 +22,7 @@ def _yaml() -> Any:
 	return yaml
 
 
+## @ingroup python_scriptor_yaml
 def parse_yaml(content: str) -> Any:
 	"""Parse a single YAML document with the safe loader."""
 	yaml = _yaml()
@@ -24,6 +32,7 @@ def parse_yaml(content: str) -> Any:
 		raise ValueError(f"invalid YAML: {error}") from error
 
 
+## @ingroup python_scriptor_yaml
 def serialize_yaml(value: Any) -> str:
 	"""Serialize a value as block-style YAML, preserving key order."""
 	yaml = _yaml()
@@ -34,6 +43,7 @@ def serialize_yaml(value: Any) -> str:
 	return text.removesuffix("...\n")
 
 
+## @ingroup python_scriptor_yaml
 def looks_like(content: str) -> bool:
 	"""Return True when content parses to a non-empty YAML mapping or sequence."""
 	try:

@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Carmen/Herodotus/_recording.py
+## @ingroup python_herodotus
+## @brief Internal attempt/record/log helper shared by Herodotus, Cicero, and Ovid.
+
 """Internal attempt/record/log helper shared by Herodotus, Cicero, and Ovid."""
 
 from __future__ import annotations
@@ -10,6 +14,9 @@ from Auctor.Livy import Category, Livy
 
 from .history import EditReport, OperationHistory, OperationOutcome
 
+## @brief Generic result type for recorded operations.
+## @var T
+## @ingroup python_herodotus
 T = TypeVar("T")
 
 _WARNING_OUTCOMES = frozenset({
@@ -19,21 +26,34 @@ _WARNING_OUTCOMES = frozenset({
 })
 
 
+## @class OperationFailed
+## @ingroup python_herodotus
 class OperationFailed(Exception):
     """Raised inside an action to report an expected failure that is not an OSError."""
 
+    ## @ingroup python_herodotus
     def __init__(self, outcome: OperationOutcome, message: str) -> None:
         super().__init__(message)
         self.outcome = outcome
 
 
+## @class Done
+## @ingroup python_herodotus
 class Done(NamedTuple):
     """A successful action result that also carries an affected-item count."""
 
+    ## @brief Value returned by the completed action.
+    ## @var value
+    ## @ingroup python_herodotus
     value: Any
+    ## @brief Number of affected items, when available.
+    ## @var count
+    ## @ingroup python_herodotus
     count: Optional[int] = None
 
 
+## @brief Map an expected operation exception to its outcome and message.
+## @ingroup python_herodotus
 def classify(exc: BaseException) -> OperationOutcome:
     if isinstance(exc, OSError):
         if exc.errno == errno.ENAMETOOLONG:
@@ -58,9 +78,12 @@ def classify(exc: BaseException) -> OperationOutcome:
     return OperationOutcome.OTHER_ERROR
 
 
+## @class Recorder
+## @ingroup python_herodotus
 class Recorder:
     """Runs operations for one Carmen component, recording each attempt and reporting failures."""
 
+    ## @ingroup python_herodotus
     def __init__(
         self,
         component: str,
@@ -86,6 +109,7 @@ class Recorder:
         self.history = history
         self._category = category
 
+    ## @ingroup python_herodotus
     def run(
         self,
         operation: str,

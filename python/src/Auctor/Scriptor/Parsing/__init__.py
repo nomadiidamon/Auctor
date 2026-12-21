@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Scriptor/Parsing/__init__.py
+## @ingroup python_scriptor_parsing
+## @brief Format detection and pattern recognition for in-memory content.
+
 """Format detection and pattern recognition for in-memory content."""
 
 import configparser
@@ -55,6 +59,7 @@ def _content_candidates(content: str) -> tuple[ContentFormat, ...]:
 	return ()
 
 
+## @ingroup python_scriptor_parsing
 def detect_format(
 	content: str | None = None,
 	*,

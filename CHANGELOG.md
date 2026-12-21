@@ -9,9 +9,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Top-level `Auctor` runtime object with lazy Cicero, Ovid and Herodotus components, shared Livy/history infrastructure, repeatable lifecycle methods, context-manager support, environment isolation, `last_failure`, `log_file`, and `scriptor`/`stylus` modules.
 - Top-level exports for Livy and Carmen diagnostic types: `Category`, `Failure`, `shutdown_all`, `OperationHistory`, `OperationRecord`, `OperationOutcome`, and `EditReport`.
 - Auctor quickstart and shared-history examples.
-- Six task-based Doxygen guides with runnable examples for file operations, config edits, diagnostics, shared history, locking, and application lifecycle.
+- An Auctor Guides page with six task-based sections and runnable examples for file operations, config edits, diagnostics, shared history, locking, and application lifecycle.
 - A glossary and a centralized failure-values reference.
 - Platform-specific and virtual-environment installation instructions for both READMEs.
+- Documentation generation and removal scripts that keep generated output under `docs/generated/` and preserve templates, unmanaged files, and modified generated files.
+- Doxygen regression tests for Python API groups, embedded documentation, redirects, guides, and documentation tools.
 
 ### Changed
 - Python build metadata now comes from `project.ini`, which is included in source distributions.
@@ -21,7 +23,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Cicero and Ovid gain JSON, JSON Lines, YAML, XML and config helpers backed by Scriptor.
 - File copies with overwrite use a destination-directory temporary file and atomic replacement; non-empty directory removal and lock/invalid-content failures have dedicated outcomes.
 - The root and Python READMEs now have a plain-English quickstart, component-selection guide, and worked failure explanation.
-- Guide examples use Doxygen `@example` markers, and `python/README.md` is included as a Doxygen page in the documentation input.
+- Python implementation files and public API members have Doxygen markers and nested Python API groups, including component, contract, Scriptor, Stylus, and Livy subgroups.
+- Package documentation and READMEs are embedded in their API groups, with redirects for former page URLs; guide examples are registered with Doxygen and linked from the consolidated guides page.
+- Generated Doxygen output is ignored by Git while the HTML source templates remain tracked.
+- The documentation deployment workflow watches documentation inputs, validates UTF-8 including Python files, displays Doxygen diagnostics, and runs documentation tests before publishing.
 
 ### Fixed
 - `Herodotus.find` rejects absolute patterns with `ValueError`; its documentation clarifies that `..` patterns can return matches outside `root`.

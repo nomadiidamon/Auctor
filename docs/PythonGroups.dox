@@ -1,0 +1,144 @@
+/** @defgroup python_api Python API
+ * Python implementation of Auctor's runtime, diagnostics, filesystem,
+ * parsing, and terminal utility components.
+ */
+
+/** @defgroup python_auctor Auctor
+ * @ingroup python_api
+ * Ready-wired Auctor object and its component accessors.
+ */
+
+/** @defgroup python_environment Environment
+ * @ingroup python_api
+ * Shared namespaced environment defaults and value types.
+ */
+
+/** @defgroup python_carmen Carmen
+ * @ingroup python_api
+ * Filesystem operations and shared operation history.
+ */
+
+/** @defgroup python_carmen_contract Carmen Contract
+ * @ingroup python_carmen
+ * Shared path types, validation, resolution, and expected filesystem failures.
+ */
+
+/** @defgroup python_cicero Cicero
+ * @ingroup python_carmen
+ * Reading files and interpreting their contents.
+ */
+
+/** @defgroup python_ovid Ovid
+ * @ingroup python_carmen
+ * Writing and editing files.
+ */
+
+/** @defgroup python_herodotus Herodotus
+ * @ingroup python_carmen
+ * Filesystem discovery, mutation, locking, and operation history.
+ */
+
+/** @defgroup python_scriptor Scriptor
+ * @ingroup python_api
+ * In-memory parsing, serialization, and content transformation.
+ */
+
+/** @defgroup python_scriptor_contract Scriptor Contract
+ * @ingroup python_scriptor
+ * Shared content formats, detection results, and errors.
+ */
+
+/** @defgroup python_scriptor_config Scriptor Config
+ * @ingroup python_scriptor
+ * In-memory configuration operations for ENV, INI, and JSON.
+ */
+
+/** @defgroup python_scriptor_cpp CPP
+ * @ingroup python_scriptor
+ * C++ source recognition.
+ */
+
+/** @defgroup python_scriptor_fences Fences
+ * @ingroup python_scriptor
+ * Fenced block recognition and content conversion.
+ */
+
+/** @defgroup python_scriptor_json JSON
+ * @ingroup python_scriptor
+ * JSON parsing, serialization, and in-memory edits.
+ */
+
+/** @defgroup python_scriptor_lines Lines
+ * @ingroup python_scriptor
+ * Line-by-line access to in-memory text.
+ */
+
+/** @defgroup python_scriptor_lua Lua
+ * @ingroup python_scriptor
+ * Lua source recognition.
+ */
+
+/** @defgroup python_scriptor_parsing Parsing
+ * @ingroup python_scriptor
+ * Content format detection.
+ */
+
+/** @defgroup python_scriptor_python Python
+ * @ingroup python_scriptor
+ * Python source recognition.
+ */
+
+/** @defgroup python_scriptor_xml XML
+ * @ingroup python_scriptor
+ * XML parsing and serialization.
+ */
+
+/** @defgroup python_scriptor_yaml YAML
+ * @ingroup python_scriptor
+ * YAML parsing and serialization.
+ */
+
+/** @defgroup python_stylus Stylus
+ * @ingroup python_api
+ * Terminal colors, prompts, spinners, and capability detection.
+ */
+
+/** @defgroup python_stylus_colors Colors
+ * @ingroup python_stylus
+ * ANSI colors and text styling.
+ */
+
+/** @defgroup python_stylus_prompt Prompt
+ * @ingroup python_stylus
+ * Interactive terminal prompts.
+ */
+
+/** @defgroup python_stylus_spinner Spinner
+ * @ingroup python_stylus
+ * Background terminal progress animation.
+ */
+
+/** @defgroup python_stylus_tty TTY
+ * @ingroup python_stylus
+ * Terminal capability and dimensions detection.
+ */
+
+/** @defgroup python_livy Livy
+ * @ingroup python_api
+ * Logging, categories, and failure diagnostics.
+ */
+
+/** @defgroup python_livy_category Livy Category
+ * @ingroup python_livy
+ * Named logging categories for Livy.
+ */
+
+/** @defgroup python_livy_failure Livy Failure
+ * @ingroup python_livy
+ * Diagnostic details for recorded failures.
+ */
+
+/** @defgroup python_runtime Runtime
+ * @ingroup python_api
+ * Package initialization and environment settings.
+ */

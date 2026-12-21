@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Scriptor/Fences/_convert.py
+## @ingroup python_scriptor_fences
+## @brief In-memory conversion between fence content formats.
+
 """In-memory conversion between fence content formats."""
 
 import configparser
@@ -246,6 +250,7 @@ def _render(data: Any, target: FenceFormat, typed: bool) -> str:
 	return _render_env(data, typed)
 
 
+## @ingroup python_scriptor_fences
 def convert_content(
 	content: str,
 	target: FenceFormat | str,
@@ -295,6 +300,7 @@ def convert_content(
 	return _render(_parse(content, source, typed), target, typed)
 
 
+## @ingroup python_scriptor_fences
 def convert_fence(
 	fence: Fence,
 	target: FenceFormat | str,
@@ -312,6 +318,7 @@ def convert_fence(
 	return fence.with_content(content, language=target.value)
 
 
+## @ingroup python_scriptor_fences
 def convert_fences(text: str, target: FenceFormat | str, *, typed: bool = False) -> str:
 	"""Convert every fence with a detectable format in the text; leave others unchanged.
 

@@ -1,4 +1,5 @@
-@page ovid Ovid
+@addtogroup python_ovid
+@anchor ovid
 
 Ovid is the part of Carmen that writes and edits files. Every operation returns `True` on success and `False` after an expected failure. `Ovid` is an object with an optional `root`, a shared `OperationHistory`, an optional Livy category, and default write settings.
 

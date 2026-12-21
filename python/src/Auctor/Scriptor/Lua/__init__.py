@@ -1,7 +1,14 @@
+## @file python/src/Auctor/Scriptor/Lua/__init__.py
+## @ingroup python_scriptor_lua
+## @brief Lua source recognition for in-memory content.
+
 """Lua source recognition for in-memory content."""
 
 import re
 
+## @brief Lua language tags recognized by Scriptor.
+## @var TAGS
+## @ingroup python_scriptor_lua
 TAGS = frozenset({"lua"})
 
 _MARKERS = (
@@ -11,6 +18,7 @@ _MARKERS = (
 )
 
 
+## @ingroup python_scriptor_lua
 def looks_like(content: str) -> bool:
 	"""Return True when content contains a strong Lua marker."""
 	return any(marker.search(content) for marker in _MARKERS)

@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Stylus/Prompt/prompt.py
+## @ingroup python_stylus_prompt
+## @brief Interactive terminal prompts and input validation.
+
 import sys
 from collections.abc import Sequence
 from typing import TextIO
@@ -12,6 +16,8 @@ def _validate_options(options: Sequence[str]) -> tuple[str, ...]:
     return result
 
 
+## @class Prompt
+## @ingroup python_stylus_prompt
 class Prompt:
     """Interactive terminal prompting.
 
@@ -19,6 +25,7 @@ class Prompt:
     `select` return `None` and `confirm` returns `False`.
     """
 
+    ## @ingroup python_stylus_prompt
     def __init__(
         self,
         *,
@@ -34,6 +41,7 @@ class Prompt:
 
     # -- operations ----------------------------------------------------
 
+    ## @ingroup python_stylus_prompt
     def ask(self, message: str, default: str | None = None) -> str | None:
         """Read one line. An empty answer returns `default`, or `""` without one."""
         suffix = f" [{default}]" if default else ""
@@ -44,6 +52,7 @@ class Prompt:
             return default
         return answer
 
+    ## @ingroup python_stylus_prompt
     def confirm(self, message: str, default: bool = False) -> bool:
         """Ask a yes/no question; an empty answer returns `default`, invalid ones re-prompt."""
         hint = "[Y/n]" if default else "[y/N]"
@@ -61,6 +70,7 @@ class Prompt:
                 return False
             text = f"Please answer yes or no.\n{self._styled(message)} {hint}: "
 
+    ## @ingroup python_stylus_prompt
     def select(self, message: str, options: Sequence[str], default: str | None = None) -> str | None:
         """Choose one option by number or by its text; invalid answers re-prompt.
 

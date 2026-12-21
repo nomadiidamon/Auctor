@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Carmen/Herodotus/herodotus.py
+## @ingroup python_herodotus
+## @brief Filesystem discovery and mutation with operation history.
+
 from __future__ import annotations
 
 import errno
@@ -20,16 +24,35 @@ from .history import OperationHistory, OperationOutcome, OperationRecord
 from .lock import FileLock
 
 
+## @class FileInfo
+## @ingroup python_herodotus
 @dataclass(frozen=True)
 class FileInfo:
     """Basic facts about a filesystem entry."""
 
+    ## @brief Entry size in bytes.
+    ## @var size
+    ## @ingroup python_herodotus
     size: int
+    ## @brief Entry modification time in ISO 8601 format.
+    ## @var modified
+    ## @ingroup python_herodotus
     modified: str
+    ## @brief Whether the entry is a file.
+    ## @var is_file
+    ## @ingroup python_herodotus
     is_file: bool
+    ## @brief Whether the entry is a directory.
+    ## @var is_dir
+    ## @ingroup python_herodotus
     is_dir: bool
+    ## @brief Whether the entry is a symbolic link.
+    ## @var is_symlink
+    ## @ingroup python_herodotus
     is_symlink: bool
 
+    ## @brief Return this filesystem entry as a plain dictionary.
+    ## @ingroup python_herodotus
     def to_dict(self) -> dict[str, Any]:
         return {
             "size": self.size,
@@ -53,6 +76,8 @@ def _require_dir(path: Path) -> None:
         raise NotADirectoryError(errno.ENOTDIR, "not a directory", str(path))
 
 
+## @class Herodotus
+## @ingroup python_herodotus
 class Herodotus:
     """Filesystem discovery and mutation, with a history of every attempt.
 
@@ -61,6 +86,7 @@ class Herodotus:
     or an empty list; invalid arguments raise `TypeError` or `ValueError`.
     """
 
+    ## @ingroup python_herodotus
     def __init__(
         self,
         root: Optional[PathLike] = None,
@@ -76,33 +102,50 @@ class Herodotus:
             raise TypeError("lock must be a bool")
         self._recorder = Recorder("Herodotus", history, livy)
 
+    ## @brief Return the operation history used by this filesystem utility.
+    ## @ingroup python_herodotus
     @property
     def history(self) -> OperationHistory:
         return self._recorder.history
 
+    ## @brief Return a snapshot of recorded filesystem operations.
+    ## @ingroup python_herodotus
     def get_history(self) -> tuple[OperationRecord, ...]:
         return self.history.entries()
 
+    ## @brief Return the most recently recorded filesystem operation, if any.
+    ## @ingroup python_herodotus
     def get_last_operation(self) -> Optional[OperationRecord]:
         return self.history.last()
 
+    ## @brief Remove all recorded filesystem operations.
+    ## @ingroup python_herodotus
     def clear_history(self) -> None:
         self.history.clear()
 
     # Discovery
 
+    ## @brief Return whether a path exists, including broken symlinks.
+    ## @ingroup python_herodotus
     def exists(self, path: PathLike) -> bool:
         return self._predicate("exists", path, lambda p: p.exists())
 
+    ## @brief Return whether a path refers to a file.
+    ## @ingroup python_herodotus
     def is_file(self, path: PathLike) -> bool:
         return self._predicate("is_file", path, lambda p: p.is_file())
 
+    ## @brief Return whether a path refers to a directory.
+    ## @ingroup python_herodotus
     def is_dir(self, path: PathLike) -> bool:
         return self._predicate("is_dir", path, lambda p: p.is_dir())
 
+    ## @brief Return whether a path is a symbolic link.
+    ## @ingroup python_herodotus
     def is_symlink(self, path: PathLike) -> bool:
         return self._predicate("is_symlink", path, lambda p: p.is_symlink())
 
+    ## @ingroup python_herodotus
     def list_dir(self, path: PathLike) -> list[Path]:
         """Sorted entries of a directory, non-recursive; empty on failure."""
         resolved = resolve_path(self._root, path)
@@ -112,6 +155,7 @@ class Herodotus:
 
         return self._recorder.run("list_dir", resolved, action, [])
 
+    ## @ingroup python_herodotus
     def find(self, path: PathLike, pattern: str = "*", recursive: bool = True) -> list[Path]:
         """Sorted glob matches under a directory; empty on failure."""
         resolved = resolve_path(self._root, path)
@@ -130,6 +174,8 @@ class Herodotus:
 
         return self._recorder.run("find", resolved, action, [])
 
+    ## @brief Return file metadata, or None when the operation fails.
+    ## @ingroup python_herodotus
     def stat(self, path: PathLike) -> Optional[FileInfo]:
         resolved = resolve_path(self._root, path)
 
@@ -147,6 +193,8 @@ class Herodotus:
 
     # Mutation
 
+    ## @brief Create a directory, optionally creating missing parents.
+    ## @ingroup python_herodotus
     def make_dir(self, path: PathLike, parents: bool = True, exist_ok: bool = True) -> bool:
         resolved = resolve_path(self._root, path)
 
@@ -156,6 +204,7 @@ class Herodotus:
 
         return self._recorder.run("make_dir", resolved, action, False)
 
+    ## @ingroup python_herodotus
     def remove_file(self, path: PathLike) -> bool:
         """Remove a file or symlink; never removes a directory."""
         resolved = resolve_path(self._root, path)
@@ -168,6 +217,7 @@ class Herodotus:
 
         return self._recorder.run("remove_file", resolved, action, False)
 
+    ## @ingroup python_herodotus
     def remove_dir(self, path: PathLike, recursive: bool = False) -> bool:
         """Remove an empty directory, or a whole tree when `recursive` is true."""
         resolved = resolve_path(self._root, path)
@@ -181,6 +231,7 @@ class Herodotus:
 
         return self._recorder.run("remove_dir", resolved, action, False)
 
+    ## @ingroup python_herodotus
     def copy(
         self,
         source: PathLike,
@@ -225,6 +276,7 @@ class Herodotus:
 
         return self._recorder.run("copy", src, action, False, target=dst)
 
+    ## @ingroup python_herodotus
     def move(self, source: PathLike, destination: PathLike, overwrite: bool = False) -> bool:
         """Move a file or directory to `destination`, which is never treated as a parent folder."""
         src = resolve_path(self._root, source)
@@ -260,6 +312,7 @@ class Herodotus:
 
         return self._recorder.run("move", src, action, False, target=dst)
 
+    ## @ingroup python_herodotus
     def is_within(self, root: PathLike, path: PathLike) -> bool:
         """Return whether a resolved path is beneath `root`; this is not sandboxing."""
         base = validate_root(root)

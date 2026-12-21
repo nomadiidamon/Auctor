@@ -1,4 +1,5 @@
-@page livy Livy
+@addtogroup python_livy
+@anchor livy
 
 Livy is a logging and diagnostics context. It is an object, not a logger factory: each instance has its own log output, categories and last-failure state.
 
@@ -55,6 +56,8 @@ Log line format:
 
 The category field is `-` for messages logged directly on the instance. Instance loggers do not propagate to the Python root logger.
 
+@addtogroup python_livy_category
+
 ## Categories
 
 ```python
@@ -65,6 +68,8 @@ importer.info("step complete", step=1)
 - Names are plain, non-empty strings chosen by the consumer; an empty or non-string name raises `ValueError`.
 - `create_category` with the same name returns the same `Category`.
 - A category has `info`, `debug`, `warning`, `error`, `exception` and `get_last_failure`.
+
+@addtogroup python_livy_failure
 
 ## Failures
 
@@ -82,6 +87,8 @@ importer.info("step complete", step=1)
 - Failure state is never shared between instances.
 
 `Failure` is a frozen dataclass with `level`, `message`, `category`, `timestamp` (ISO 8601, UTC) and `exception` (formatted traceback or `None`). `to_dict()` returns a plain dictionary.
+
+@addtogroup python_livy
 
 ## Examples
 

@@ -1,4 +1,5 @@
-@page carmen Carmen
+@addtogroup python_carmen
+@anchor carmen
 
 Carmen moves information between the filesystem and memory. It does not interpret content: Scriptor parses and edits it in memory, Livy explains failures, and the application decides policy.
 

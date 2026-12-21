@@ -1,4 +1,5 @@
-@page runtime_readme Runtime Package README
+@addtogroup python_runtime
+@anchor runtime_readme
 
 Runtime currently aggregates package environment defaults into an Auctor-owned in-memory mapping. The broader runtime lifecycle for other Auctor services remains planned.
 

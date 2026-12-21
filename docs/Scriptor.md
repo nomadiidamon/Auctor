@@ -1,8 +1,11 @@
-@page scriptor Scriptor
+@addtogroup python_scriptor
+@anchor scriptor
 
 Scriptor interprets and transforms content in memory. It does not read or write
  files. Carmen or another caller owns filesystem access and can decide whether
 to replace an external source with content returned by Scriptor.
+
+@addtogroup python_scriptor_contract
 
 ## Shared content contract
 
@@ -21,6 +24,8 @@ content inspection.
 Format helpers return transformed in-memory content; preservation limitations
 must be documented by the operation that has them. Scriptor does not select
 paths, read files, or persist results.
+
+@addtogroup python_scriptor_json
 
 ## JSON
 
@@ -80,6 +85,8 @@ replacing their siblings; a field set to `None` is removed, while lists are
 replaced as a whole. This is convenient for applying partial configuration
 updates.
 
+@addtogroup python_scriptor
+
 ## JSON configuration content
 
 `Auctor.Scriptor.Config.JSON` reads and edits top-level entries in standard
@@ -96,6 +103,8 @@ returns a compact empty object. Only standard JSON is accepted, not JSONC, and
 the config helper currently addresses top-level keys rather than JSON Pointer
 paths.
 
+@addtogroup python_scriptor_json
+
 ### Strict input and JSON Lines
 
 `strict=True` asks parsing and serialization to reject special numeric values
@@ -106,11 +115,17 @@ The JSON Lines helpers read or write a series of separate JSON values, one per
 line. Blank input lines are ignored, and non-empty output ends with a newline.
 This format is useful for logs and batches of independent records.
 
+@addtogroup python_scriptor
+
 ## Other implemented areas
 
 `Config.JSON` provides in-memory top-level JSON content edits, and INI and ENV
 configuration helpers are also implemented. `Parsing` exposes format detection.
 The shared contract is available from `Auctor.Scriptor`.
+
+@addtogroup python_scriptor_fences
+
+## Fences
 
 `Auctor.Scriptor.Fences` finds backtick and tilde fenced blocks in text
 (`find_fences`), detects a block's format from its language tag and then its
@@ -124,10 +139,14 @@ cannot hold. Code fences (Python, C++, Lua) and plain text are carried verbatim
 and are never translated; `convert_fences` leaves them unchanged. YAML requires
 PyYAML (`auctor-utils[yaml]`).
 
+@addtogroup python_scriptor
+
 INI and ENV edits reject values containing line breaks, because they would
 write extra entries. Config JSON edits accept only standard JSON; with duplicate
 keys, `set_value` changes the last occurrence (the one readers see) and
 `remove_entry` removes every occurrence.
+
+@addtogroup python_scriptor_lines
 
 ## Lines
 
@@ -158,6 +177,8 @@ while (line := reader.read_next_line()) is not None:
 - The reader holds the text it was given, so memory use equals the text size.
   Streaming very large files is not covered.
 - A non-string argument raises `TypeError`.
+
+@addtogroup python_scriptor
 
 ## Config facade
 

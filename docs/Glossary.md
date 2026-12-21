@@ -1,4 +1,4 @@
-@page glossary Auctor glossary
+@page glossary Auctor Glossary
 
 **root**  
 Optional path context for Carmen. Relative paths are resolved beneath it, but

@@ -1,4 +1,5 @@
-@page stylus_readme Stylus Package README
+@addtogroup python_stylus
+@anchor stylus_readme
 
 Stylus is Auctor's terminal utility group. Each subsection is its own subpackage with its own tests and examples.
 

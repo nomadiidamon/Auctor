@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Scriptor/JSON/__init__.py
+## @ingroup python_scriptor_json
+## @brief JSON parsing and serialization for in-memory values.
+
 """JSON parsing and serialization for in-memory values.
 
 @todo Add JSON schema validation and schema creation utilities.
@@ -13,6 +17,7 @@ def _reject_json_constant(constant: str) -> None:
 	raise ValueError(f"invalid JSON constant: {constant}")
 
 
+## @ingroup python_scriptor_json
 def parse_json(content: str | bytes | bytearray, *, strict: bool = False) -> Any:
 	"""Parse a JSON document; strict mode rejects NaN and infinity constants."""
 	if strict:
@@ -20,6 +25,7 @@ def parse_json(content: str | bytes | bytearray, *, strict: bool = False) -> Any
 	return json.loads(content)
 
 
+## @ingroup python_scriptor_json
 def serialize_json(
 	value: Any,
 	*,
@@ -31,6 +37,7 @@ def serialize_json(
 	return json.dumps(value, indent=indent, sort_keys=sort_keys, allow_nan=not strict)
 
 
+## @ingroup python_scriptor_json
 def parse_json_lines(content: str | bytes | bytearray, *, strict: bool = False) -> list[Any]:
 	"""Parse non-empty JSON Lines records into a list."""
 	# Only \n ends a record; splitlines would also break on U+2028 and similar inside strings.
@@ -38,12 +45,14 @@ def parse_json_lines(content: str | bytes | bytearray, *, strict: bool = False) 
 	return [parse_json(line, strict=strict) for line in lines if line.strip()]
 
 
+## @ingroup python_scriptor_json
 def serialize_json_lines(values: Iterable[Any], *, strict: bool = False) -> str:
 	"""Serialize values as JSON Lines, with a final newline when non-empty."""
 	lines = [serialize_json(value, strict=strict) for value in values]
 	return "\n".join(lines) + ("\n" if lines else "")
 
 
+## @ingroup python_scriptor_json
 def get_pair(mapping: Mapping[Any, Any], key: Any) -> tuple[Any, Any] | None:
 	"""Return the key/value pair for key, or None when key is absent."""
 	if key not in mapping:
@@ -51,11 +60,13 @@ def get_pair(mapping: Mapping[Any, Any], key: Any) -> tuple[Any, Any] | None:
 	return key, mapping[key]
 
 
+## @ingroup python_scriptor_json
 def get_value(mapping: Mapping[Any, Any], key: Any, default: Any = None) -> Any:
 	"""Return the value for key, or default when key is absent."""
 	return mapping.get(key, default)
 
 
+## @ingroup python_scriptor_json
 def get_key(mapping: Mapping[Any, Any], value: Any, default: Any = None) -> Any:
 	"""Return the first key matching value, or default when none matches."""
 	for key, candidate in mapping.items():
@@ -64,11 +75,13 @@ def get_key(mapping: Mapping[Any, Any], value: Any, default: Any = None) -> Any:
 	return default
 
 
+## @ingroup python_scriptor_json
 def set_value(mapping: MutableMapping[Any, Any], key: Any, value: Any) -> None:
 	"""Set or replace the value associated with key in place."""
 	mapping[key] = value
 
 
+## @ingroup python_scriptor_json
 def set_key(mapping: MutableMapping[Any, Any], key: Any, new_key: Any) -> None:
 	"""Rename key in place, raising KeyError if key is absent or new_key exists."""
 	if key not in mapping:
@@ -81,6 +94,7 @@ def set_key(mapping: MutableMapping[Any, Any], key: Any, new_key: Any) -> None:
 	mapping[new_key] = mapping.pop(key)
 
 
+## @ingroup python_scriptor_json
 def add_entry(mapping: MutableMapping[Any, Any], key: Any, value: Any) -> None:
 	"""Add a key/value pair, raising KeyError rather than replacing an entry."""
 	if key in mapping:
@@ -88,6 +102,7 @@ def add_entry(mapping: MutableMapping[Any, Any], key: Any, value: Any) -> None:
 	mapping[key] = value
 
 
+## @ingroup python_scriptor_json
 def add_entries(mapping: MutableMapping[Any, Any], entries: Mapping[Any, Any]) -> None:
 	"""Add multiple pairs in place; reject existing keys before modifying mapping."""
 	duplicates = mapping.keys() & entries.keys()
@@ -96,11 +111,13 @@ def add_entries(mapping: MutableMapping[Any, Any], entries: Mapping[Any, Any]) -
 	mapping.update(entries)
 
 
+## @ingroup python_scriptor_json
 def remove_entry(mapping: MutableMapping[Any, Any], key: Any) -> Any:
 	"""Remove and return a value, raising KeyError if key is absent."""
 	return mapping.pop(key)
 
 
+## @ingroup python_scriptor_json
 def remove_entries(mapping: MutableMapping[Any, Any], keys: Iterable[Any]) -> dict[Any, Any]:
 	"""Remove distinct keys and return their values; validate all keys first."""
 	keys_to_remove = list(dict.fromkeys(keys))
@@ -164,6 +181,7 @@ def _pointer_parent(document: Any, tokens: list[str]) -> Any:
 	return parent
 
 
+## @ingroup python_scriptor_json
 def get_pointer(document: Any, pointer: str) -> Any:
 	"""Return the value addressed by an RFC 6901 JSON Pointer."""
 	value = document
@@ -172,6 +190,7 @@ def get_pointer(document: Any, pointer: str) -> Any:
 	return value
 
 
+## @ingroup python_scriptor_json
 def set_pointer(document: Any, pointer: str, value: Any) -> Any:
 	"""Replace an existing value at pointer; root replacement returns value."""
 	tokens = _pointer_tokens(pointer)
@@ -190,6 +209,7 @@ def set_pointer(document: Any, pointer: str, value: Any) -> Any:
 	return document
 
 
+## @ingroup python_scriptor_json
 def add_pointer(document: Any, pointer: str, value: Any) -> Any:
 	"""Add a value at pointer; root replacement returns value."""
 	tokens = _pointer_tokens(pointer)
@@ -209,6 +229,7 @@ def add_pointer(document: Any, pointer: str, value: Any) -> Any:
 	return document
 
 
+## @ingroup python_scriptor_json
 def remove_pointer(document: Any, pointer: str) -> Any:
 	"""Remove and return the value at pointer; the document root cannot be removed."""
 	tokens = _pointer_tokens(pointer)
@@ -225,6 +246,7 @@ def remove_pointer(document: Any, pointer: str) -> Any:
 	raise TypeError(f"cannot remove through {type(parent).__name__}")
 
 
+## @ingroup python_scriptor_json
 def merge_patch(target: Any, patch: Any) -> Any:
 	"""Return a new value with an RFC 7396 JSON Merge Patch applied."""
 	if not isinstance(patch, Mapping):

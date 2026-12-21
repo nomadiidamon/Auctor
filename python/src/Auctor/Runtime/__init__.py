@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Runtime/__init__.py
+## @ingroup python_runtime
+## @brief Runtime: initialization and shutdown of Auctor-wide infrastructure.
+
 """Runtime: initialization and shutdown of Auctor-wide infrastructure."""
 
 from .runtime import (

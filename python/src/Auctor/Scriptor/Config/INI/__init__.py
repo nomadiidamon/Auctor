@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Scriptor/Config/INI/__init__.py
+## @ingroup python_scriptor_config
+## @brief Targeted edits to sectioned INI content.
+
 """Targeted edits to sectioned INI content."""
 
 import configparser
@@ -39,6 +43,7 @@ def _validate_value(value: str) -> None:
 		raise ValueError("INI values cannot contain line breaks")
 
 
+## @ingroup python_scriptor_config
 def get_value(content: str, section: str, key: str, default: str | None = None) -> str | None:
 	"""Read an option value from an INI section."""
 	_validate_names(section, key)
@@ -100,6 +105,7 @@ def _find_option(content: str, section: str, key: str) -> tuple[int, int, re.Mat
 	return None
 
 
+## @ingroup python_scriptor_config
 def set_value(content: str, section: str, key: str, value: str) -> str:
 	"""Replace an existing option value while retaining delimiter and comments."""
 	_validate_names(section, key)
@@ -122,6 +128,7 @@ def set_value(content: str, section: str, key: str, value: str) -> str:
 	return content[:start] + updated + content[end:]
 
 
+## @ingroup python_scriptor_config
 def add_entry(content: str, section: str, key: str, value: str) -> str:
 	"""Add an option to an existing section or append a new section."""
 	_validate_names(section, key)
@@ -144,6 +151,7 @@ def add_entry(content: str, section: str, key: str, value: str) -> str:
 	return content + separator + f"[{section}]{newline}{key} = {value}{newline}"
 
 
+## @ingroup python_scriptor_config
 def remove_entry(content: str, section: str, key: str) -> str:
 	"""Remove an option line without changing unrelated sections or comments."""
 	_validate_names(section, key)

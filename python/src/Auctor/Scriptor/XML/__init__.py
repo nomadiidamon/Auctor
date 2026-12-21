@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Scriptor/XML/__init__.py
+## @ingroup python_scriptor_xml
+## @brief XML parsing and serialization for in-memory values.
+
 """XML parsing and serialization for in-memory values.
 
 Mapping convention: an element becomes a mapping keyed by child tag, attributes
@@ -13,6 +17,9 @@ from typing import Any
 
 from Auctor.Scriptor import UnsupportedOperationError
 
+## @brief XML language tags recognized by Scriptor.
+## @var TAGS
+## @ingroup python_scriptor_xml
 TAGS = frozenset({"xml"})
 
 _DECLARATIONS = re.compile(r"<!\s*(?:DOCTYPE|ENTITY)", re.IGNORECASE)
@@ -60,6 +67,7 @@ def _element_value(element: ET.Element, decode: Callable[[str], Any] | None) -> 
 	return result
 
 
+## @ingroup python_scriptor_xml
 def parse_xml(content: str, *, decode: Callable[[str], Any] | None = None) -> dict[str, Any]:
 	"""Parse an XML document into ``{root_tag: value}``.
 
@@ -109,6 +117,7 @@ def _build(tag: str, value: Any, encode: Callable[[Any], str] | None) -> ET.Elem
 	return element
 
 
+## @ingroup python_scriptor_xml
 def serialize_xml(data: Any, *, encode: Callable[[Any], str] | None = None) -> str:
 	"""Serialize a value as indented XML.
 
@@ -130,6 +139,7 @@ def serialize_xml(data: Any, *, encode: Callable[[Any], str] | None = None) -> s
 	return ET.tostring(root, encoding="unicode") + "\n"
 
 
+## @ingroup python_scriptor_xml
 def looks_like(content: str) -> bool:
 	"""Return True when content is a well-formed XML document."""
 	if not content.lstrip().startswith("<"):

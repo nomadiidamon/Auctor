@@ -1,4 +1,8 @@
-﻿"""Livy: logging, diagnostics, categories, and last-failure tracking."""
+﻿## @file python/src/Auctor/Livy/__init__.py
+## @ingroup python_livy
+## @brief Livy: logging, diagnostics, categories, and last-failure tracking.
+
+"""Livy: logging, diagnostics, categories, and last-failure tracking."""
 
 from .category import Category
 from .failure import Failure

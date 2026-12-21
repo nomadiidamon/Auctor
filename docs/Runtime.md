@@ -1,4 +1,5 @@
-@page runtime Runtime
+@addtogroup python_runtime
+@anchor runtime
 
 Runtime coordinates Auctor-wide settings and, as more services are implemented, their lifecycle. The current Python implementation aggregates namespaced package defaults into an Auctor-owned in-memory mapping. It does not write to process-global `os.environ`.
 

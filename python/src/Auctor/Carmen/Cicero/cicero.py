@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Carmen/Cicero/cicero.py
+## @ingroup python_cicero
+## @brief All-or-nothing filesystem reads with operation history.
+
 from __future__ import annotations
 
 import codecs
@@ -37,6 +41,8 @@ def _check_codec(encoding: object, errors: object) -> None:
     codecs.lookup_error(errors)
 
 
+## @class Cicero
+## @ingroup python_cicero
 class Cicero:
     """Read files all-or-nothing, with a history of every attempt.
 
@@ -46,6 +52,7 @@ class Cicero:
     raise `TypeError` or `ValueError`, and an unknown encoding raises `LookupError`.
     """
 
+    ## @ingroup python_cicero
     def __init__(
         self,
         root: Optional[PathLike] = None,
@@ -62,16 +69,23 @@ class Cicero:
         _check_codec(self._encoding, self._errors)
         self._recorder = Recorder("Cicero", history, livy)
 
+    ## @brief Return the operation history used by this reader.
+    ## @ingroup python_cicero
     @property
     def history(self) -> OperationHistory:
         return self._recorder.history
 
+    ## @brief Return a snapshot of recorded read operations.
+    ## @ingroup python_cicero
     def get_history(self) -> tuple[OperationRecord, ...]:
         return self.history.entries()
 
+    ## @brief Return the most recently recorded read operation, if any.
+    ## @ingroup python_cicero
     def get_last_operation(self) -> Optional[OperationRecord]:
         return self.history.last()
 
+    ## @ingroup python_cicero
     def read_text(
         self,
         path: PathLike,
@@ -91,6 +105,7 @@ class Cicero:
 
         return self._recorder.run("read_text", resolved, action, None)
 
+    ## @ingroup python_cicero
     def open_lines(
         self,
         path: PathLike,
@@ -117,6 +132,7 @@ class Cicero:
 
         return self._recorder.run("open_lines", resolved, action, None)
 
+    ## @ingroup python_cicero
     def read_bytes(self, path: PathLike, max_bytes: Optional[int] = None) -> Optional[bytes]:
         """Return the file's bytes, or `None`; a file over `max_bytes` is never truncated."""
         resolved = resolve_path(self._root, path)
@@ -126,6 +142,7 @@ class Cicero:
             "read_bytes", resolved, lambda: _read_all(resolved, max_bytes), None
         )
 
+    ## @ingroup python_cicero
     def read_chunk(self, path: PathLike, offset: int, size: int) -> Optional[bytes]:
         """Return up to `size` bytes from `offset`; past the end of the file gives `b""`."""
         resolved = resolve_path(self._root, path)
@@ -139,6 +156,7 @@ class Cicero:
 
         return self._recorder.run("read_chunk", resolved, action, None)
 
+    ## @ingroup python_cicero
     def read_json(
         self,
         path: PathLike,
@@ -172,6 +190,7 @@ class Cicero:
         value = self._recorder.run("read_json", resolved, action, default)
         return value
 
+    ## @ingroup python_cicero
     def read_json_lines(
         self,
         path: PathLike,
@@ -204,6 +223,7 @@ class Cicero:
 
         return self._recorder.run("read_json_lines", resolved, action, default)
 
+    ## @ingroup python_cicero
     def read_yaml(
         self,
         path: PathLike,
@@ -233,6 +253,7 @@ class Cicero:
 
         return self._recorder.run("read_yaml", resolved, action, default)
 
+    ## @ingroup python_cicero
     def read_xml(
         self,
         path: PathLike,
@@ -262,6 +283,7 @@ class Cicero:
 
         return self._recorder.run("read_xml", resolved, action, default)
 
+    ## @ingroup python_cicero
     def read_config_value(
         self,
         path: PathLike,

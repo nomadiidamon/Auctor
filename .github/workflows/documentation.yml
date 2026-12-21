@@ -8,7 +8,18 @@ on:
       - 'cpp/src/**'
       - 'docs/**'
       - 'examples/**'
+      - 'README.md'
+      - 'python/README.md'
+      - 'CONTRIBUTING.md'
+      - 'CODE_OF_CONDUCT.md'
       - 'Doxyfile'
+      - 'project.ini'
+      - 'python/pyproject.toml'
+      - 'python/setup.py'
+      - 'python/tests/Auctor/test_documentation_groups.py'
+      - 'python/tests/Auctor/test_documentation_tools.py'
+      - 'tools/GenerateDocumentation.py'
+      - 'tools/RemoveGeneratedDocumentation.py'
       - '.github/workflows/documentation.yml'
   workflow_dispatch:
 
@@ -34,14 +45,30 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validate source encoding
+        shell: bash
         run: |
-          BAD_FILES=$(find python/src cpp/src docs -type f \( -name "*.h" -o -name "*.cpp" -o -name "*.hpp" -o -name "*.md" \) -print0 | xargs -0 file -i | grep -v "charset=us-ascii\|charset=utf-8" || true)
-
-          if [ -n "$BAD_FILES" ]; then
-            echo "Files with non UTF-8 encoding detected:"
-            echo "$BAD_FILES"
-            exit 1
+          set -euo pipefail
+          roots=(python/src docs examples)
+          if [ -d cpp/src ]; then
+            roots+=(cpp/src)
           fi
+          find "${roots[@]}" \
+            -path docs/generated -prune -o \
+            -type f \( -name '*.py' -o -name '*.pyw' -o -name '*.md' -o -name '*.markdown' \
+              -o -name '*.dox' -o -name '*.c' -o -name '*.cc' -o -name '*.cxx' \
+              -o -name '*.cpp' -o -name '*.h' -o -name '*.hh' -o -name '*.hxx' \
+              -o -name '*.hpp' -o -name '*.html' -o -name '*.css' \) -print0 \
+            > "$RUNNER_TEMP/documentation-inputs"
+          printf '%s\0' README.md python/README.md CONTRIBUTING.md CODE_OF_CONDUCT.md Doxyfile \
+            >> "$RUNNER_TEMP/documentation-inputs"
+          invalid=0
+          while IFS= read -r -d '' source; do
+            if ! iconv -f UTF-8 -t UTF-8 "$source" > /dev/null; then
+              echo "::error file=$source::File is not valid UTF-8 or could not be read."
+              invalid=1
+            fi
+          done < "$RUNNER_TEMP/documentation-inputs"
+          exit "$invalid"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -97,11 +124,47 @@ jobs:
           repstopdf --version
 
       - name: Generate Doxygen documentation
-        run: doxygen Doxyfile
+        shell: bash
+        run: |
+          status=0
+          doxygen Doxyfile > "$RUNNER_TEMP/doxygen-output.log" 2> "$RUNNER_TEMP/doxygen-diagnostics.log" || status=$?
+          if [ -s "$RUNNER_TEMP/doxygen-diagnostics.log" ]; then
+            echo "::warning::Doxygen reported diagnostics; see the output below."
+            echo "Doxygen warnings and errors:"
+            cat "$RUNNER_TEMP/doxygen-diagnostics.log"
+          fi
+          if [ "$status" -ne 0 ]; then
+            echo "::error::Doxygen failed with exit code $status."
+            echo "::group::Doxygen standard output"
+            cat "$RUNNER_TEMP/doxygen-output.log"
+            echo "::endgroup::"
+            exit "$status"
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+
+      - name: Install documentation test dependencies
+        working-directory: python
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run documentation tests
+        working-directory: python
+        run: python -m pytest tests/Auctor/test_documentation_groups.py tests/Auctor/test_documentation_tools.py -q -ra
 
       - name: Check generated LaTeX encoding
+        shell: bash
         run: |
-          grep -rP -n --include="*.tex" "[^\x00-\x7F]" docs/latex || true
+          if grep -rP -n --include="*.tex" "[^\x00-\x7F]" docs/latex; then
+            echo "::warning::Generated LaTeX contains non-ASCII characters; see the output above."
+          else
+            status=$?
+            if [ "$status" -ne 1 ]; then
+              exit "$status"
+            fi
+          fi
 
       - name: Build PDF documentation
         run: |

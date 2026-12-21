@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Scriptor/Config/JSON/__init__.py
+## @ingroup python_scriptor_config
+## @brief Targeted edits to top-level entries in standard JSON content.
+
 """Targeted edits to top-level entries in standard JSON content."""
 
 import json
@@ -81,6 +85,7 @@ def _validate_key(key: str) -> None:
 		raise TypeError("JSON configuration keys must be strings")
 
 
+## @ingroup python_scriptor_config
 def get_value(content: str, key: str, default: object = None) -> object:
 	"""Read a top-level value from JSON content, returning default if absent."""
 	_validate_key(key)
@@ -92,6 +97,7 @@ def get_value(content: str, key: str, default: object = None) -> object:
 	return value.get(key, default)
 
 
+## @ingroup python_scriptor_config
 def set_value(content: str, key: str, value: object) -> str:
 	"""Replace an existing top-level value without rewriting other source text.
 
@@ -105,6 +111,7 @@ def set_value(content: str, key: str, value: object) -> str:
 	raise KeyError(key)
 
 
+## @ingroup python_scriptor_config
 def add_entry(content: str, key: str, value: object) -> str:
 	"""Append a top-level entry, preserving the existing object layout."""
 	_validate_key(key)
@@ -151,6 +158,7 @@ def _remove_member(content: str, members: list[tuple[str, int, int]], closing: i
 	return content[:opening + 1] + content[closing:]
 
 
+## @ingroup python_scriptor_config
 def remove_entry(content: str, key: str) -> str:
 	"""Remove a top-level entry (every duplicate) while leaving other text intact."""
 	_validate_key(key)

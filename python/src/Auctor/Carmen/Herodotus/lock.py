@@ -1,3 +1,7 @@
+## @file python/src/Auctor/Carmen/Herodotus/lock.py
+## @ingroup python_herodotus
+## @brief Advisory sidecar-file locking for filesystem operations.
+
 from __future__ import annotations
 
 import os
@@ -6,9 +10,12 @@ import time
 from pathlib import Path
 
 
+## @class FileLock
+## @ingroup python_herodotus
 class FileLock:
     """Advisory sidecar-file lock for a target path."""
 
+    ## @ingroup python_herodotus
     def __init__(self, path: str | os.PathLike[str], timeout: float | None = None) -> None:
         target = os.fspath(path)
         if not isinstance(target, str):
@@ -23,14 +30,20 @@ class FileLock:
         self._stream = None
         self._acquired = False
 
+    ## @brief Return whether this lock is currently held.
+    ## @ingroup python_herodotus
     @property
     def locked(self) -> bool:
         return self._acquired
 
+    ## @brief Return a context manager that acquires and releases this lock.
+    ## @ingroup python_herodotus
     @property
     def acquired(self) -> bool:
         return self._acquired
 
+    ## @brief Acquire the lock, optionally waiting up to the timeout.
+    ## @ingroup python_herodotus
     def acquire(self, timeout: float | None = None) -> bool:
         if self._acquired:
             return True
@@ -77,6 +90,8 @@ class FileLock:
             self._acquired = True
             return True
 
+    ## @brief Release this lock if it is held.
+    ## @ingroup python_herodotus
     def release(self) -> None:
         if not self._acquired:
             if self._stream is not None:

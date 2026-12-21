@@ -1,12 +1,21 @@
+## @file python/src/Auctor/environment.py
+## @ingroup python_environment
+## @brief Declarative, namespaced environment defaults contributed by Auctor packages.
+
 """Declarative, namespaced environment defaults contributed by Auctor packages."""
 
 from collections.abc import Iterable, Mapping
 from types import MappingProxyType
 from typing import TypeAlias
 
+## @brief Value types allowed in Auctor environment defaults.
+## @var EnvironmentValue
+## @ingroup python_environment
 EnvironmentValue: TypeAlias = str | int | float | bool | None
 
 
+## @class EnvironmentDefaults
+## @ingroup python_environment
 class EnvironmentDefaults:
     """Immutable defaults declared by one Auctor package or subpackage."""
 
@@ -17,6 +26,7 @@ class EnvironmentDefaults:
             raise AttributeError("environment defaults are immutable")
         object.__setattr__(self, name, value)
 
+    ## @ingroup python_environment
     def __init__(self, namespace: str, values: Mapping[str, EnvironmentValue]) -> None:
         if (
             not isinstance(namespace, str)
@@ -38,19 +48,27 @@ class EnvironmentDefaults:
         self._namespace = namespace
         self._values = MappingProxyType(copied)
 
+    ## @brief Return the package namespace for these defaults.
+    ## @ingroup python_environment
     @property
     def namespace(self) -> str:
         return self._namespace
 
+    ## @brief Return the immutable values declared by this provider.
+    ## @ingroup python_environment
     @property
     def values(self) -> Mapping[str, EnvironmentValue]:
         return self._values
 
+    ## @brief Return values keyed by their fully qualified names.
+    ## @ingroup python_environment
     def qualified_values(self) -> Mapping[str, EnvironmentValue]:
         return MappingProxyType(
             {f"{self._namespace}.{key}": value for key, value in self._values.items()}
         )
 
+    ## @brief Combine package defaults into one namespaced mapping.
+    ## @ingroup python_environment
     @classmethod
     def aggregate(
         cls, providers: Iterable["EnvironmentDefaults"]
