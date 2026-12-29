@@ -19,12 +19,10 @@ from .category import Category
 from .failure import Failure
 
 ## @brief Accepted input types for the Livy log path.
-## @var PathLike
 ## @ingroup python_livy
 PathLike = Union[str, "os.PathLike[str]"]
 
 ## @brief Default filename used for Livy log output.
-## @var DEFAULT_LOG_FILENAME
 ## @ingroup python_livy
 DEFAULT_LOG_FILENAME = "livy.log"
 _FORMAT = "%(asctime)s [%(levelname)s] [%(category)s] %(message)s"

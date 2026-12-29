@@ -18,7 +18,6 @@ from typing import Any
 from Auctor.Scriptor import UnsupportedOperationError
 
 ## @brief XML language tags recognized by Scriptor.
-## @var TAGS
 ## @ingroup python_scriptor_xml
 TAGS = frozenset({"xml"})
 

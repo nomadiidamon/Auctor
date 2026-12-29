@@ -11,13 +11,11 @@ from pathlib import Path
 from typing import Union
 
 ## @brief Path input accepted by Carmen filesystem operations.
-## @var PathLike
 ## @ingroup python_carmen_contract
 PathLike = Union[str, "os.PathLike[str]"]
 
 # Expected operational failures; anything else is a programming error and propagates.
 ## @brief Exceptions treated as expected filesystem failures.
-## @var FAILURE_EXCEPTIONS
 ## @ingroup python_carmen_contract
 FAILURE_EXCEPTIONS = (OSError, UnicodeError)
 

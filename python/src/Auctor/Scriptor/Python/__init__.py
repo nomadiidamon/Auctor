@@ -7,7 +7,6 @@
 import ast
 
 ## @brief Python language tags recognized by Scriptor.
-## @var TAGS
 ## @ingroup python_scriptor_python
 TAGS = frozenset({"python", "py", "python3"})
 

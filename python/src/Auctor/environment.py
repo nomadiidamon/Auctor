@@ -9,7 +9,6 @@ from types import MappingProxyType
 from typing import TypeAlias
 
 ## @brief Value types allowed in Auctor environment defaults.
-## @var EnvironmentValue
 ## @ingroup python_environment
 EnvironmentValue: TypeAlias = str | int | float | bool | None
 

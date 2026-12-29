@@ -61,7 +61,6 @@ class FenceFormat(str, Enum):
 
 
 ## @brief Data formats supported for fenced-block conversion.
-## @var DATA_FORMATS
 ## @ingroup python_scriptor_fences
 DATA_FORMATS = frozenset(
 	{
@@ -74,7 +73,6 @@ DATA_FORMATS = frozenset(
 	}
 )
 ## @brief Programming-language formats recognized but not translated.
-## @var CODE_FORMATS
 ## @ingroup python_scriptor_fences
 CODE_FORMATS = frozenset({FenceFormat.PYTHON, FenceFormat.CPP, FenceFormat.LUA})
 

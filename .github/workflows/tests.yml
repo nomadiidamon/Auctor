@@ -76,6 +76,7 @@ jobs:
         run: |
           python --version
           python -c "import platform, sys; print(platform.platform()); print(sys.executable)"
+          python -c "import shutil, subprocess; p = shutil.which('doxygen'); print('doxygen:', subprocess.run([p, '--version'], capture_output=True, text=True).stdout.strip() if p else 'not installed')"
           python -m pip list
         working-directory: python
 

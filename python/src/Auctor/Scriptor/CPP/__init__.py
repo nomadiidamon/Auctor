@@ -8,7 +8,6 @@ import re
 
 # Tags cover source (.cpp, .cc, .cxx), header (.hpp, .hxx, .hh, .h) and template (.tpp, .ipp) files.
 ## @brief C++ language tags recognized by Scriptor.
-## @var TAGS
 ## @ingroup python_scriptor_cpp
 TAGS = frozenset({"cpp", "c++", "cc", "cxx", "hpp", "hxx", "hh", "h", "tpp", "ipp"})
 

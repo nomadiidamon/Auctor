@@ -9,7 +9,6 @@ from typing import Any
 from Auctor.Scriptor import UnsupportedOperationError
 
 ## @brief YAML language tags recognized by Scriptor.
-## @var TAGS
 ## @ingroup python_scriptor_yaml
 TAGS = frozenset({"yaml", "yml"})
 

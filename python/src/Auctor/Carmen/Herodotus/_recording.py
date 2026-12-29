@@ -15,7 +15,6 @@ from Auctor.Livy import Category, Livy
 from .history import EditReport, OperationHistory, OperationOutcome
 
 ## @brief Generic result type for recorded operations.
-## @var T
 ## @ingroup python_herodotus
 T = TypeVar("T")
 

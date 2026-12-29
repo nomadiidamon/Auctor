@@ -51,6 +51,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - The config-editing guide example no longer passes `newline` to `Path.read_text`, which only exists on Python 3.13 and newer.
 - Tests and examples that need PyYAML are skipped when it is not installed instead of failing.
 - The Windows terminal helper returns `False` immediately on other platforms, so it type-checks on Linux and macOS.
+- Module-level constants and type aliases now appear in the generated API documentation with Doxygen 1.9.8, the version Ubuntu installs; their redundant `@var` markers were removed.
 
 ## [0.4.5] - 2026-12-10
 

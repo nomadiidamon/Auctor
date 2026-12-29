@@ -10,7 +10,6 @@ from collections.abc import Callable, Sequence
 from typing import TextIO
 
 ## @brief Default animation frames used by Spinner.
-## @var DEFAULT_FRAMES
 ## @ingroup python_stylus_spinner
 DEFAULT_FRAMES: tuple[str, ...] = (
     "[=    ]",

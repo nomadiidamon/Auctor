@@ -7,7 +7,6 @@
 import re
 
 ## @brief Lua language tags recognized by Scriptor.
-## @var TAGS
 ## @ingroup python_scriptor_lua
 TAGS = frozenset({"lua"})
 

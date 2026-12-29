@@ -25,7 +25,6 @@ _NEWLINES = ("\n", "\r\n", "\r")
 _BINARY = getattr(os, "O_BINARY", 0)
 
 ## @brief Bytes-like inputs accepted by Ovid write operations.
-## @var BytesLike
 ## @ingroup python_ovid
 BytesLike = Union[bytes, bytearray, memoryview]
 
