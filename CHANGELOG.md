@@ -18,6 +18,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - A `tests.yml` workflow that runs the suite and examples on the latest Ubuntu, Windows and macOS images with Python 3.10 to 3.14, once without PyYAML, plus a `mypy` job, on every push and pull request. It annotates failures, writes a job summary through `tools/ci_report.py`, and has a C++ job that starts running once `cpp/premake5.lua` exists.
 
 ### Changed
+- Release builds run the tests and documentation workflows for the same ref; PyPI publishing requires both checks and a successful package build. Manual builds do not publish.
+- Documentation verification runs separately from GitHub Pages deployment, allowing release builds to verify the documentation without deploying it.
 - Python build metadata now comes from `project.ini`, which is included in source distributions.
 - The pre-commit hook and release workflow check package and Doxygen versions against `project.ini` and report mismatches.
 - Carmen, `OperationHistory`, and TTY constructors accept optional environment snapshots, allowing per-object settings to remain independent of module-level Runtime state.

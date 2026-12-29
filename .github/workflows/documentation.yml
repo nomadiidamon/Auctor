@@ -22,6 +22,11 @@ on:
       - 'tools/RemoveGeneratedDocumentation.py'
       - '.github/workflows/documentation.yml'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      verify_only:
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -29,17 +34,14 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ inputs.verify_only && format('documentation-verification-{0}', github.run_id) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  verify:
+    name: Build and verify documentation
     runs-on: ubuntu-latest
-    
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-      
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -69,9 +71,6 @@ jobs:
             fi
           done < "$RUNNER_TEMP/documentation-inputs"
           exit "$invalid"
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
 
       - name: Get project metadata
         id: project
@@ -186,16 +185,29 @@ jobs:
           echo "Documentation generated successfully"
 
       - name: Upload Pages artifact
+        if: ${{ !inputs.verify_only }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs/html
 
-      - name: Deploy GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-      
       - name: Upload PDF artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.project.outputs.pdf_name }}
           path: docs/latex/${{ steps.project.outputs.pdf_name }}
+
+  deploy:
+    name: Deploy GitHub Pages
+    if: ${{ !inputs.verify_only }}
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
