@@ -142,7 +142,12 @@ PyYAML (`auctor-utils[yaml]`).
 @addtogroup python_scriptor
 
 INI and ENV edits reject values containing line breaks, because they would
-write extra entries. Config JSON edits accept only standard JSON; with duplicate
+write extra entries. ENV edits write a value bare when it reads back unchanged,
+and otherwise wrap it in single (or, failing that, double) quotes: values with
+leading whitespace, with whitespace followed by `#` or `;`, or that are
+themselves wrapped in matching quotes. A value that cannot be quoted either way
+raises `ValueError`. ENV reads treat `#` or `;` inside a quoted value as text.
+Config JSON edits accept only standard JSON; with duplicate
 keys, `set_value` changes the last occurrence (the one readers see) and
 `remove_entry` removes every occurrence.
 

@@ -80,6 +80,10 @@ with Auctor(root="project", log_path="auctor.log") as auctor:
     print(auctor.history.last())
 ```
 
+When you pass an existing `livy`, the `Auctor` object borrows it: `log_path` and
+`enable_logging` are ignored, the Livy's own logging setting is never changed,
+and `stop()` does not shut it down. Configure and close a shared Livy yourself.
+
 ## Examples
 
 | Example | Shows |

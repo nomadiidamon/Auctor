@@ -5,6 +5,7 @@
 """Content-string configuration operations that never perform filesystem I/O."""
 
 from types import ModuleType
+from typing import Any
 
 from Auctor.Scriptor import ContentFormat, FormatDetectionError
 from Auctor.Scriptor.Parsing import detect_format
@@ -39,7 +40,7 @@ def get_value(
 	format_hint: ContentFormat | str | None = None,
 	filename: str | None = None,
 	section: str | None = None,
-	default: object = None,
+	default: Any = None,
 ) -> object:
 	"""Read a config value from content, requiring a section for INI."""
 	format_value = _resolve_format(content, format_hint, filename)
@@ -56,7 +57,7 @@ def get_value(
 def set_value(
 	content: str,
 	key: str,
-	value: object,
+	value: Any,
 	*,
 	format_hint: ContentFormat | str | None = None,
 	filename: str | None = None,
@@ -75,7 +76,7 @@ def set_value(
 def add_entry(
 	content: str,
 	key: str,
-	value: object,
+	value: Any,
 	*,
 	format_hint: ContentFormat | str | None = None,
 	filename: str | None = None,

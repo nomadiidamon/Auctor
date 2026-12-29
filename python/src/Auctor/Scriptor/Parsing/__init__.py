@@ -85,9 +85,9 @@ def detect_format(
 		return FormatDetection(format=format_value)
 
 	if filename is not None:
-		format_value = _format_from_filename(filename)
-		if format_value is not None:
-			return FormatDetection(format=format_value)
+		filename_format = _format_from_filename(filename)
+		if filename_format is not None:
+			return FormatDetection(format=filename_format)
 
 	if content is None:
 		return FormatDetection()

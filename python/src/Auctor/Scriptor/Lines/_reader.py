@@ -50,6 +50,7 @@ class LineReader:
 		if self.is_exhausted:
 			return None
 		match = _LINE.match(self._text, self._offset)
+		assert match is not None  # the pattern matches any position, including empty
 		line = match.group() if self._keepends else match["body"]
 		return line, match.end()
 

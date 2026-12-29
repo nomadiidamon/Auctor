@@ -49,7 +49,7 @@ class Done(NamedTuple):
     ## @brief Number of affected items, when available.
     ## @var count
     ## @ingroup python_herodotus
-    count: Optional[int] = None
+    count: Optional[int] = None  # type: ignore[assignment]  # shadows tuple.count; kept for API compatibility
 
 
 ## @brief Map an expected operation exception to its outcome and message.
@@ -158,8 +158,8 @@ class Recorder:
         if report is not None:
             report.outcome, report.count = outcome, None
         if log and self._category is not None:
-            report = (
+            log_method = (
                 self._category.warning if outcome in _WARNING_OUTCOMES else self._category.error
             )
-            report(f"{operation} failed ({outcome.value}): {error}", path=str(path))
+            log_method(f"{operation} failed ({outcome.value}): {error}", path=str(path))
         return failure

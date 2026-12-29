@@ -85,6 +85,7 @@ importer.info("step complete", step=1)
 - `livy.get_last_failure()` is instance-wide, across all categories.
 - `livy.get_last_failure("Name")` and `category.get_last_failure()` return the last failure logged through that category.
 - Failure state is never shared between instances.
+- A `Livy` is safe to share between threads. Log writes and last-failure updates are serialized by an internal lock, so concurrent `error()` and `exception()` calls leave a consistent last failure (whichever call recorded last).
 
 `Failure` is a frozen dataclass with `level`, `message`, `category`, `timestamp` (ISO 8601, UTC) and `exception` (formatted traceback or `None`). `to_dict()` returns a plain dictionary.
 

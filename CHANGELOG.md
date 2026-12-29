@@ -14,6 +14,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Platform-specific and virtual-environment installation instructions for both READMEs.
 - Documentation generation and removal scripts that keep generated output under `docs/generated/` and preserve templates, unmanaged files, and modified generated files.
 - Doxygen regression tests for Python API groups, embedded documentation, redirects, guides, and documentation tools.
+- A `py.typed` marker, a `mypy` configuration, and `mypy` in the `dev` extra.
+- A `tests.yml` workflow that runs the suite and examples on the latest Ubuntu, Windows and macOS images with Python 3.10 to 3.14, once without PyYAML, plus a `mypy` job, on every push and pull request. It annotates failures, writes a job summary through `tools/ci_report.py`, and has a C++ job that starts running once `cpp/premake5.lua` exists.
 
 ### Changed
 - Python build metadata now comes from `project.ini`, which is included in source distributions.
@@ -39,6 +41,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Carmen maps filesystem name-too-long errors to the clear `NAME_TOO_LONG` operation outcome.
 - Sidecar locking propagates unexpected OS errors instead of reporting them as lock contention; Carmen records and logs the actual failure.
 - Carmen references now describe advisory locking, format helpers, JSON `null`, and atomic copy and cross-device move behavior.
+- `Auctor` no longer changes the logging setting of a `livy` passed in by the caller, so several objects can share one Livy.
+- `Scriptor.Config.ENV.get_value` treats `#` and `;` inside a quoted value as text. `set_value` and `add_entry` quote values that would otherwise read back changed (leading whitespace, ` #` or ` ;`, or surrounding quotes) and raise `ValueError` when no quote style fits.
+- `Livy` records and reads its last-failure state under its lock.
+- The Windows virtual-terminal helper returns `False` when `ctypes` or `msvcrt` cannot be imported, instead of raising `NameError`.
+- `Spinner.stop()` leaves the line untouched and keeps the worker registered when the worker does not stop within the join timeout.
+- A Livy process-exit test supplies `PYTHONPATH` to its subprocess so it passes without an editable install.
+- `FileLock` and `Spinner` context-manager `__exit__` methods are annotated as returning `None`, and `Livy` path parameters accept any `os.PathLike[str]`.
 
 ## [0.4.5] - 2026-12-10
 

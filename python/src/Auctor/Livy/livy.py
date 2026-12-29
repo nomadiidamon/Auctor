@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import atexit
 import logging
+import os
 import threading
 import traceback
 import warnings
@@ -20,7 +21,7 @@ from .failure import Failure
 ## @brief Accepted input types for the Livy log path.
 ## @var PathLike
 ## @ingroup python_livy
-PathLike = Union[str, Path]
+PathLike = Union[str, "os.PathLike[str]"]
 
 ## @brief Default filename used for Livy log output.
 ## @var DEFAULT_LOG_FILENAME
@@ -180,9 +181,10 @@ class Livy:
     ## @brief Return the most recent failure, optionally for one category.
     ## @ingroup python_livy
     def get_last_failure(self, category: Optional[str] = None) -> Optional[Failure]:
-        if category is not None:
-            return self._category_failures.get(category)
-        return self._last_failure
+        with self._lock:
+            if category is not None:
+                return self._category_failures.get(category)
+            return self._last_failure
 
     # Internals
 
@@ -213,19 +215,22 @@ class Livy:
 
     def _record_failure(
         self, level: str, message: str, category: Optional[str], exc: Optional[BaseException]
-    ) -> None:
+    ) -> Failure:
         detail = None
         if exc is not None:
             detail = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
-        self._last_failure = Failure(
+        failure = Failure(
             level=level,
             message=message,
             category=category,
             timestamp=datetime.now(timezone.utc).isoformat(),
             exception=detail,
         )
-        if category is not None:
-            self._category_failures[category] = self._last_failure
+        with self._lock:
+            self._last_failure = failure
+            if category is not None:
+                self._category_failures[category] = failure
+        return failure
 
     @staticmethod
     def _format(message: str, context: dict[str, Any]) -> str:
@@ -252,9 +257,8 @@ class Livy:
         self, exc: BaseException, message: str, category: Optional[str], context: dict[str, Any]
     ) -> None:
         text = self._format(message or f"{type(exc).__name__}: {exc}", context)
-        self._record_failure("EXCEPTION", text, category, exc)
-        detail = self._last_failure.exception if self._last_failure else None
-        self._emit(logging.ERROR, text, category, detail)
+        failure = self._record_failure("EXCEPTION", text, category, exc)
+        self._emit(logging.ERROR, text, category, failure.exception)
 
     def __enter__(self) -> "Livy":
         self.initialize()

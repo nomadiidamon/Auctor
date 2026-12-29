@@ -70,6 +70,19 @@ def test_injected_livy_and_history_are_reused(tmp_path):
     livy.shutdown()
 
 
+def test_injected_livy_logging_state_is_not_modified(tmp_path):
+    livy = Livy("Shared", tmp_path / "shared.log")
+    first = Auctor(root=tmp_path, livy=livy)
+    assert first.start() is True
+
+    second = Auctor(root=tmp_path, livy=livy, enable_logging=False)
+    assert second.start() is True
+
+    assert livy.logging_enabled is True
+    assert livy.is_initialized() is True
+    livy.shutdown()
+
+
 def test_components_share_history(tmp_path):
     auctor = Auctor(root=tmp_path, enable_logging=False)
     (tmp_path / "input.txt").write_text("hello", encoding="utf-8")

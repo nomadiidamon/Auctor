@@ -103,6 +103,34 @@ def test_stop_waits_for_the_thread():
     assert not thread.is_alive()
 
 
+def test_stop_leaves_blocked_worker_registered(monkeypatch):
+    import threading
+
+    from Auctor.Stylus.Spinner import spinner as spinner_module
+
+    release = threading.Event()
+    entered = threading.Event()
+
+    class BlockingStream(io.StringIO):
+        def write(self, text):
+            entered.set()
+            release.wait(5)
+            return super().write(text)
+
+    monkeypatch.setattr(spinner_module, "_JOIN_TIMEOUT", 0.05)
+    spinner = Spinner(stream=BlockingStream(), interval=0.01, final_message="bye")
+    spinner.start()
+    assert entered.wait(5)
+
+    spinner.stop()
+    assert spinner.is_running()
+    assert "bye" not in spinner._stream.getvalue()
+
+    release.set()
+    spinner.stop()
+    assert not spinner.is_running()
+
+
 def test_no_output_after_stop():
     spinner, stream = make()
     run_briefly(spinner, stream)

@@ -62,7 +62,9 @@ class Cicero:
         errors: Optional[str] = None,
         environment: Optional[Mapping[str, object]] = None,
     ) -> None:
-        settings = dict(environment) if environment is not None else get_auctor_environment("Carmen.Cicero")
+        settings: Mapping[str, Any] = (
+            dict(environment) if environment is not None else get_auctor_environment("Carmen.Cicero")
+        )
         self._root = validate_root(root)
         self._encoding = settings.get("ENCODING", "utf-8") if encoding is None else encoding
         self._errors = settings.get("ERRORS", "strict") if errors is None else errors

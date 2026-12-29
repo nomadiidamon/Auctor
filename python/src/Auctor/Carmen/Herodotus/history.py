@@ -167,7 +167,9 @@ class OperationHistory:
         environment: Optional[Mapping[str, object]] = None,
     ) -> None:
         if max_records is None:
-            settings = dict(environment) if environment is not None else get_auctor_environment("Carmen.Herodotus")
+            settings: Mapping[str, Any] = (
+                dict(environment) if environment is not None else get_auctor_environment("Carmen.Herodotus")
+            )
             max_records = settings.get("MAX_HISTORY", 1000)
         if isinstance(max_records, bool) or not isinstance(max_records, int):
             raise TypeError("max_records must be an int")

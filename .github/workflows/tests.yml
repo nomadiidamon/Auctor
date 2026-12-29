@@ -1,0 +1,199 @@
+name: Tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same ref replaces the run in progress.
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONFAULTHANDLER: "1"
+  PYTHONUTF8: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  detect:
+    name: Detect implementations
+    runs-on: ubuntu-latest
+    outputs:
+      cpp: ${{ steps.detect.outputs.cpp }}
+
+    steps:
+      - name: Check out workflow ref
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # The C++ job starts running once the premake5 build file exists.
+      - name: Look for C++ sources
+        id: detect
+        run: |
+          if [ -f cpp/premake5.lua ]; then
+            echo "cpp=true" >> "$GITHUB_OUTPUT"
+            echo "C++ implementation found; C++ jobs will run."
+          else
+            echo "cpp=false" >> "$GITHUB_OUTPUT"
+            echo "No cpp/premake5.lua; C++ jobs are skipped."
+          fi
+
+  python-tests:
+    name: Python ${{ matrix.python-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+
+    steps:
+      - name: Check out workflow ref
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify project, package, and Doxygen versions
+        run: python tools/check_versions.py
+
+      - name: Install package and test dependencies
+        run: python -m pip install ".[dev]"
+        working-directory: python
+
+      - name: Show environment
+        run: |
+          python --version
+          python -c "import platform, sys; print(platform.platform()); print(sys.executable)"
+          python -m pip list
+        working-directory: python
+
+      - name: Run tests and examples
+        run: python -m pytest -ra --tb=short -p no:cacheprovider --junitxml=test-results.xml
+        working-directory: python
+
+      - name: Summarize results
+        if: ${{ !cancelled() }}
+        run: python tools/ci_report.py junit python/test-results.xml "Python ${{ matrix.python-version }} on ${{ matrix.os }}"
+
+      - name: Upload test results
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: python-results-${{ matrix.os }}-${{ matrix.python-version }}
+          path: python/test-results.xml
+
+  python-tests-without-yaml:
+    name: Python without PyYAML
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out workflow ref
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Install package without the yaml extra
+        run: python -m pip install . pytest chardet
+        working-directory: python
+
+      - name: Confirm PyYAML is absent
+        run: python -c "import importlib.util, sys; sys.exit(1 if importlib.util.find_spec('yaml') else 0)"
+
+      - name: Run tests
+        run: python -m pytest -ra --tb=short -p no:cacheprovider --junitxml=test-results.xml
+        working-directory: python
+
+      - name: Summarize results
+        if: ${{ !cancelled() }}
+        run: python tools/ci_report.py junit python/test-results.xml "Python without PyYAML"
+
+  python-typecheck:
+    name: Python type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out workflow ref
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Install package and type checker
+        run: python -m pip install ".[dev]"
+        working-directory: python
+
+      - name: Run mypy
+        shell: bash
+        run: python -m mypy --show-error-codes --show-column-numbers --pretty --no-color-output 2>&1 | tee mypy-output.txt
+        working-directory: python
+
+      - name: Summarize results
+        if: ${{ !cancelled() }}
+        run: python tools/ci_report.py mypy python/mypy-output.txt "Python type check" python/
+
+  cpp-tests:
+    name: C++ on ${{ matrix.os }}
+    needs: detect
+    if: ${{ needs.detect.outputs.cpp == 'true' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - name: Check out workflow ref
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # Replace this step with the premake5 generate, build and test commands.
+      - name: Build and test
+        shell: bash
+        run: |
+          echo "::error title=C++ build not configured::cpp/premake5.lua exists, but .github/workflows/tests.yml has no C++ build and test commands yet."
+          exit 1
+
+  # One required check for branch protection; skipped C++ jobs count as passing.
+  tests-passed:
+    name: All tests passed
+    if: ${{ always() }}
+    needs: [detect, python-tests, python-tests-without-yaml, python-typecheck, cpp-tests]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check job results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "*|*" cancelled "*)
+              echo "::error title=Tests failed::At least one job failed or was cancelled; see the failed job above."
+              exit 1
+              ;;
+          esac

@@ -51,3 +51,9 @@ def test_setup_uses_project_metadata(tmp_path, monkeypatch, source_distribution)
     assert captured["license"] == "MIT"
     assert captured["python_requires"] == ">=3.11"
     assert captured["project_urls"]["homepage"] == "https://example.com/project"
+    assert captured["package_data"] == {"Auctor": ["py.typed"]}
+    assert "mypy>=1.10" in captured["extras_require"]["dev"]
+
+
+def test_py_typed_marker_ships_in_the_package():
+    assert (ROOT / "python" / "src" / "Auctor" / "py.typed").is_file()

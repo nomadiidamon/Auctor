@@ -54,6 +54,7 @@ def _check_data(data: object) -> bytes:
 def _check_codec(encoding: object, errors: object) -> None:
     _check_text(encoding, "encoding")
     _check_text(errors, "errors")
+    assert isinstance(encoding, str) and isinstance(errors, str)  # narrowed for the type checker
     codecs.lookup(encoding)  # unknown names raise LookupError: a programming error
     codecs.lookup_error(errors)
 
@@ -143,7 +144,9 @@ class Ovid:
         lock_timeout: Optional[float] = None,
         environment: Optional[Mapping[str, object]] = None,
     ) -> None:
-        settings = dict(environment) if environment is not None else get_auctor_environment("Carmen.Ovid")
+        settings: Mapping[str, Any] = (
+            dict(environment) if environment is not None else get_auctor_environment("Carmen.Ovid")
+        )
         self._root = validate_root(root)
         self._encoding = settings.get("ENCODING", "utf-8") if encoding is None else encoding
         self._errors = settings.get("ERRORS", "strict") if errors is None else errors

@@ -63,6 +63,33 @@ def test_env_config_rejects_line_breaks_in_values(value):
 		add_entry("A=1\n", "B", value)
 
 
+@pytest.mark.parametrize(
+	"value",
+	["new value # not a comment?", "a ; b", "  leading", "\tleading", "'wrapped'", '"wrapped"', "'a' # b", "plain"],
+)
+def test_env_config_values_round_trip(value):
+	assert get_value(add_entry("", "A", value), "A") == value
+	assert get_value(set_value("A=1\n", "A", value), "A") == value
+
+
+def test_env_config_quotes_only_when_needed():
+	assert add_entry("", "A", "plain") == "A=plain\n"
+	assert add_entry("", "A", "x # y") == "A='x # y'\n"
+	assert add_entry("", "A", "'x # y") == 'A="\'x # y"\n'
+
+
+def test_env_config_rejects_unrepresentable_value():
+	with pytest.raises(ValueError):
+		add_entry("", "A", "'it' # \"x\"")
+
+
+def test_env_config_quoted_value_keeps_comment_markers():
+	content = "A='x # y' # note\n"
+
+	assert get_value(content, "A") == "x # y"
+	assert set_value(content, "A", "z ; w") == "A='z ; w' # note\n"
+
+
 def test_env_config_ignores_form_feed_as_line_break():
 	content = "A=1\x0cB=2\n"
 

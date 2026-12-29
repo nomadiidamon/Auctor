@@ -19,3 +19,10 @@ markers = []
 
 # Fail loudly on unknown markers.
 addopts = "--strict-markers -ra"
+
+[tool.mypy]
+python_version = "3.10"
+mypy_path = "src"
+packages = ["Auctor"]
+warn_unused_ignores = true
+warn_redundant_casts = true

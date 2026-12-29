@@ -41,9 +41,11 @@ setup(
     python_requires=config["compatibility"]["python_requires"],
     package_dir={"": "src"},
     packages=find_packages(where="src"),
+    package_data={"Auctor": ["py.typed"]},
+    zip_safe=False,
     extras_require={
         "yaml": ["pyyaml>=6.0"],
-        "dev": ["pytest>=7.0", "chardet>=5.2", "pyyaml>=6.0"],
+        "dev": ["pytest>=7.0", "chardet>=5.2", "pyyaml>=6.0", "mypy>=1.10", "types-PyYAML"],
     },
     project_urls={
         "homepage": homepage,

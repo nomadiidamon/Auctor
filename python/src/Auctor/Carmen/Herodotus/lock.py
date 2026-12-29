@@ -9,6 +9,7 @@ import os
 import sys
 import time
 from pathlib import Path
+from typing import BinaryIO
 
 
 ## @class FileLock
@@ -28,7 +29,7 @@ class FileLock:
                 raise ValueError("timeout must not be negative")
         self._path = Path(target)
         self._timeout = None if timeout is None else float(timeout)
-        self._stream = None
+        self._stream: BinaryIO | None = None
         self._acquired = False
 
     ## @brief Return whether this lock is currently held.
@@ -58,12 +59,13 @@ class FileLock:
             timeout = float(timeout)
 
         self._path.parent.mkdir(parents=True, exist_ok=True)
-        self._stream = open(self._path, "a+b")
+        stream: BinaryIO = open(self._path, "a+b")
+        self._stream = stream
         try:
-            if self._stream.tell() == 0:
-                self._stream.seek(0)
-                self._stream.write(b"\0")
-                self._stream.flush()
+            if stream.tell() == 0:
+                stream.seek(0)
+                stream.write(b"\0")
+                stream.flush()
 
             deadline = None if timeout is None else time.monotonic() + timeout
             contention_errors = {errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK}
@@ -74,14 +76,14 @@ class FileLock:
                     if sys.platform == "win32":
                         import msvcrt
 
-                        self._stream.seek(0)
+                        stream.seek(0)
                         mode = msvcrt.LK_NBLCK if timeout is not None else msvcrt.LK_LOCK
-                        msvcrt.locking(self._stream.fileno(), mode, 1)
+                        msvcrt.locking(stream.fileno(), mode, 1)
                     else:
                         import fcntl
 
                         mode = fcntl.LOCK_EX | (0 if timeout is None else fcntl.LOCK_NB)
-                        fcntl.flock(self._stream.fileno(), mode)
+                        fcntl.flock(stream.fileno(), mode)
                 except OSError as exc:
                     if exc.errno not in contention_errors:
                         raise
@@ -96,29 +98,30 @@ class FileLock:
                 return True
         finally:
             if not self._acquired:
-                self._stream.close()
+                stream.close()
                 self._stream = None
 
     ## @brief Release this lock if it is held.
     ## @ingroup python_herodotus
     def release(self) -> None:
-        if not self._acquired:
-            if self._stream is not None:
-                self._stream.close()
+        stream = self._stream
+        if not self._acquired or stream is None:
+            if stream is not None:
+                stream.close()
                 self._stream = None
             return
         try:
             if sys.platform == "win32":
                 import msvcrt
 
-                self._stream.seek(0)
-                msvcrt.locking(self._stream.fileno(), msvcrt.LK_UNLCK, 1)
+                stream.seek(0)
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
             else:
                 import fcntl
 
-                fcntl.flock(self._stream.fileno(), fcntl.LOCK_UN)
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
         finally:
-            self._stream.close()
+            stream.close()
             self._stream = None
             self._acquired = False
 
@@ -126,6 +129,5 @@ class FileLock:
         self.acquire()
         return self
 
-    def __exit__(self, exc_type, exc, traceback) -> bool:
+    def __exit__(self, exc_type, exc, traceback) -> None:
         self.release()
-        return False

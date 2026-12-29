@@ -28,7 +28,9 @@ def _enable_windows_vt(stream: TextIO) -> bool:
         import ctypes
         import msvcrt
         from ctypes import wintypes
-
+    except ImportError:
+        return False
+    try:
         handle = wintypes.HANDLE(msvcrt.get_osfhandle(stream.fileno()))
         mode = wintypes.DWORD()
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)

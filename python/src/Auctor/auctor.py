@@ -12,6 +12,7 @@ from . import Scriptor, Stylus
 from .Carmen.Cicero import Cicero
 from .Carmen.Herodotus import Herodotus, OperationHistory
 from .Carmen.Ovid import Ovid
+from .environment import EnvironmentValue
 from .Livy import Failure, Livy
 from .Runtime import Runtime
 from .Carmen._contract import validate_root
@@ -28,7 +29,7 @@ class Auctor:
         root=None,
         log_path=None,
         name: str = "Auctor",
-        environment_overrides: Mapping[str, object] | None = None,
+        environment_overrides: Mapping[str, EnvironmentValue] | None = None,
         livy: Livy | None = None,
         history: OperationHistory | None = None,
         enable_logging: bool = True,
@@ -50,7 +51,8 @@ class Auctor:
 
         self._owns_livy = livy is None
         self._livy = livy if livy is not None else Livy(name=name, path=log_path)
-        self._livy.set_logging_enabled(enable_logging)
+        if self._owns_livy:
+            self._livy.set_logging_enabled(enable_logging)
 
         history_environment = self._runtime.get_auctor_environment("Carmen.Herodotus")
         self._history = (
@@ -61,9 +63,9 @@ class Auctor:
 
         self._enable_logging = enable_logging
         self._started = False
-        self._cicero = None
-        self._ovid = None
-        self._herodotus = None
+        self._cicero: Cicero | None = None
+        self._ovid: Ovid | None = None
+        self._herodotus: Herodotus | None = None
 
     ## @brief Return this object's Runtime coordinator.
     ## @ingroup python_auctor
@@ -164,7 +166,8 @@ class Auctor:
             if not self._livy.initialize():
                 return False
         else:
-            self._livy.set_logging_enabled(False)
+            if self._owns_livy:
+                self._livy.set_logging_enabled(False)
         self._started = True
         return True
 

@@ -63,7 +63,7 @@ def _object_members(content: str) -> tuple[list[tuple[str, int, int]], int]:
 		raise TypeError("JSON configuration content must contain an object")
 
 	position = _skip_whitespace(content, 0) + 1
-	members = []
+	members: list[tuple[str, int, int]] = []
 	while True:
 		position = _skip_whitespace(content, position)
 		if content[position] == "}":

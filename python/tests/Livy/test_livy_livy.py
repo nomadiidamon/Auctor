@@ -128,14 +128,40 @@ def test_shutdown_all_flushes_an_active_livy(tmp_path):
 
 
 def test_process_exit_shutdown_all_flushes_unstopped_livy(tmp_path):
+    import os
+    from pathlib import Path
+
+    source_dir = str(Path(livy_module.__file__).resolve().parents[2])
+    env = {**os.environ, "PYTHONPATH": source_dir}
     script = (
         "from Auctor.Livy import Livy; "
         f"livy = Livy('Exit', path={str(tmp_path / 'exit.log')!r}); "
         "livy.initialize(); livy.info('atexit flush')"
     )
-    subprocess.run([sys.executable, "-c", script], check=True, cwd=tmp_path)
+    subprocess.run([sys.executable, "-c", script], check=True, cwd=tmp_path, env=env)
 
     assert "atexit flush" in (tmp_path / "exit.log").read_text(encoding="utf-8")
+
+
+def test_concurrent_errors_keep_failure_state_consistent(tmp_path):
+    import threading
+
+    livy = Livy(path=tmp_path)
+    livy.initialize()
+
+    def work(index):
+        for step in range(50):
+            livy.error(f"e{index}-{step}")
+            livy.exception(ValueError("v"), f"x{index}-{step}")
+
+    threads = [threading.Thread(target=work, args=(i,)) for i in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert livy.get_last_failure().level in {"ERROR", "EXCEPTION"}
+    livy.shutdown()
 
 
 def test_implicit_initialization_warns_once(tmp_path, monkeypatch):

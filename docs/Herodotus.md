@@ -183,7 +183,7 @@ left in place after release because deleting one can race with waiters.
 - **`copy` of a file with `overwrite`** copies to a temporary file in the destination directory and replaces the destination only after copying succeeds.
 - **`copy` of a directory** (`recursive=True`) has no rollback. A failure part-way leaves what was already copied.
 - **`make_dir`, `remove_*`** are single OS calls. `remove_file` first reads the entry type so it can refuse a directory, which leaves a small window before the removal.
-- History is protected by a thread lock. Filesystem operations are coordinated only when the relevant advisory sidecar lock is enabled and all writers participate.
+- History is protected by a thread lock, and a shared `Livy` serializes its own log writes and last-failure updates. Filesystem operations are coordinated only when the relevant advisory sidecar lock is enabled and all writers participate.
 
 ### Destinations and directories
 

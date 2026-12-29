@@ -194,6 +194,8 @@ class Spinner:
                 return
             self._stop_event.set()
             thread.join(_JOIN_TIMEOUT)
+            if thread.is_alive():  # worker blocked in a stream write; leave the line alone
+                return
             self._thread = None
 
             with self._state:
@@ -217,9 +219,8 @@ class Spinner:
         self.start()
         return self
 
-    def __exit__(self, exc_type, exc, tb) -> bool:
+    def __exit__(self, exc_type, exc, tb) -> None:
         self.stop()
-        return False
 
     # -- internals -----------------------------------------------------
 
