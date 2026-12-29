@@ -48,6 +48,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - `Spinner.stop()` leaves the line untouched and keeps the worker registered when the worker does not stop within the join timeout.
 - A Livy process-exit test supplies `PYTHONPATH` to its subprocess so it passes without an editable install.
 - `FileLock` and `Spinner` context-manager `__exit__` methods are annotated as returning `None`, and `Livy` path parameters accept any `os.PathLike[str]`.
+- The config-editing guide example no longer passes `newline` to `Path.read_text`, which only exists on Python 3.13 and newer.
+- Tests and examples that need PyYAML are skipped when it is not installed instead of failing.
+- The Windows terminal helper returns `False` immediately on other platforms, so it type-checks on Linux and macOS.
 
 ## [0.4.5] - 2026-12-10
 

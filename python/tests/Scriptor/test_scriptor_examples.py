@@ -1,3 +1,4 @@
+import importlib.util
 import os
 import re
 import subprocess
@@ -19,6 +20,13 @@ def test_examples_are_discovered():
     assert len(EXAMPLES) >= 80
 
 
+def _needs_missing_pyyaml(example: Path, stderr: str) -> bool:
+    if importlib.util.find_spec("yaml") is not None:
+        return False
+    # Without PyYAML, detection skips YAML, so these fail with a detection error instead.
+    return example.parent.name == "yaml" or "YAML support requires PyYAML" in stderr
+
+
 @pytest.mark.parametrize("example", EXAMPLES, ids=lambda path: f"{path.parent.name}/{path.name}")
 def test_example_runs_cleanly(example, tmp_path):
     env = {**os.environ, "PYTHONPATH": str(SRC_DIR)}
@@ -31,6 +39,8 @@ def test_example_runs_cleanly(example, tmp_path):
         text=True,
         timeout=60,
     )
+    if result.returncode != 0 and _needs_missing_pyyaml(example, result.stderr):
+        pytest.skip("example needs PyYAML")
     assert result.returncode == 0, result.stderr
     assert result.stderr == ""
     assert result.stdout.strip() != ""

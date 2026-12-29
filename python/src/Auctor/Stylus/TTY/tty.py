@@ -24,6 +24,8 @@ def _is_windows() -> bool:
 
 
 def _enable_windows_vt(stream: TextIO) -> bool:
+    if sys.platform != "win32":
+        return False
     try:
         import ctypes
         import msvcrt

@@ -70,15 +70,18 @@ def test_env_comments_and_export_are_read():
 
 
 def test_format_names_are_case_insensitive():
+	pytest.importorskip("yaml")
 	assert convert_content('{"a": 1}', "YAML") == "a: 1\n"
 	assert convert_content("a: 1\n", "Json", source="YAML") == '{\n  "a": 1\n}\n'
 
 
 def test_convert_fences_keeps_a_missing_final_newline():
+	pytest.importorskip("yaml")
 	assert convert_fences('```json\n{"a": 1}\n```', FenceFormat.YAML) == "```yaml\na: 1\n```"
 
 
 def test_convert_fences_leaves_code_and_prose_fences_alone():
+	pytest.importorskip("yaml")
 	doc = '```python\nimport os\n```\n```text\nplain words\n```\n```json\n{"a": 1}\n```\n'
 	assert convert_fences(doc, FenceFormat.YAML) == (
 		"```python\nimport os\n```\n```text\nplain words\n```\n```yaml\na: 1\n```\n"
@@ -102,6 +105,7 @@ def test_env_output_rejects_name_collisions_and_carriage_returns():
 
 
 def test_dates_convert_as_iso_text():
+	pytest.importorskip("yaml")
 	assert convert_content("d: 2024-01-01\n", FenceFormat.ENV, source=FenceFormat.YAML) == "d=2024-01-01\n"
 	assert convert_content("d: 2024-01-01\n", FenceFormat.INI, source=FenceFormat.YAML, typed=True) == (
 		"[DEFAULT]\nd = 2024-01-01\n"

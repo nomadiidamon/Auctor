@@ -22,4 +22,4 @@ with tempfile.TemporaryDirectory() as directory:
         print("updated:", auctor.ovid.set_config_value(
             "settings.ini", "retries", "5", section="server"
         ))
-        print((root / "settings.ini").read_text(encoding="utf-8", newline=""))
+        print((root / "settings.ini").read_bytes().decode("utf-8"))
