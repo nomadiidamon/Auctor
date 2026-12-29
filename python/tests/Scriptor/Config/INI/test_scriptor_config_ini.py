@@ -73,3 +73,31 @@ def test_ini_config_rejects_injection_through_names_and_values():
 	with pytest.raises(ValueError):
 		add_entry(content, "s", " padded ", "1")
 	assert get_value(content, "service", "enabled") is None
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+def test_ini_config_edits_every_line_ending(newline):
+	content = f"[s]{newline}a = 1{newline}b = 2{newline}"
+
+	assert get_value(content, "s", "b") == "2"
+	assert set_value(content, "s", "b", "9") == f"[s]{newline}a = 1{newline}b = 9{newline}"
+	assert add_entry(content, "s", "c", "3") == f"[s]{newline}a = 1{newline}b = 2{newline}c = 3{newline}"
+	assert remove_entry(content, "s", "a") == f"[s]{newline}b = 2{newline}"
+
+
+def test_ini_config_keeps_a_final_carriage_return_in_mixed_endings():
+	assert set_value("[s]\r\na = 1\nb = 2\r", "s", "b", "9") == "[s]\r\na = 1\nb = 9\r"
+
+
+@pytest.mark.parametrize("value", ["a # b", "a ; b", "  lead", "trail  ", "#start", ";start"])
+def test_ini_config_rejects_values_that_would_not_read_back(value):
+	with pytest.raises(ValueError):
+		add_entry("[s]\n", "s", "k", value)
+	with pytest.raises(ValueError):
+		set_value("[s]\nk = 1\n", "s", "k", value)
+
+
+@pytest.mark.parametrize("value", ["", "'q'", '"q"', "x=y", "[s]", "a: b", "a#b", "%(x)s", "caf\u00e9 \U0001F600"])
+def test_ini_config_values_round_trip(value):
+	assert get_value(add_entry("[s]\n", "s", "k", value), "s", "k") == value
+	assert get_value(set_value("[s]\nk = 1\n", "s", "k", value), "s", "k") == value

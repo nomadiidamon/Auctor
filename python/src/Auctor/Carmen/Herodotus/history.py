@@ -53,6 +53,10 @@ class OperationOutcome(Enum):
     ## @var NAME_TOO_LONG
     ## @ingroup python_herodotus
     NAME_TOO_LONG = "name_too_long"
+    ## @brief Path resolution followed too many symbolic links.
+    ## @var SYMLINK_LOOP
+    ## @ingroup python_herodotus
+    SYMLINK_LOOP = "symlink_loop"
     ## @brief Text could not be decoded or encoded.
     ## @var ENCODING_ERROR
     ## @ingroup python_herodotus

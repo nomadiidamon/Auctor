@@ -8,18 +8,20 @@ import configparser
 import re
 
 
-_SECTION = re.compile(r"^[ \t]*\[([^]]+)\][ \t]*(?:[#;].*)?(?:\r?\n)?$")
+_SECTION = re.compile(r"^[ \t]*\[([^]]+)\][ \t]*(?:[#;][^\r\n]*)?(?:\r\n|\r|\n)?$")
 _OPTION = re.compile(
-	r"^(?P<indent>[ \t]*)(?P<key>[^#;=:\s][^=:]*?)(?P<before>[ \t]*)(?P<delimiter>[=:])(?P<after>[ \t]*)(?P<value>.*?)(?P<newline>\r?\n)?$"
+	r"^(?P<indent>[ \t]*)(?P<key>[^#;=:\s][^=:]*?)(?P<before>[ \t]*)(?P<delimiter>[=:])(?P<after>[ \t]*)(?P<value>[^\r\n]*?)(?P<newline>\r\n|\r|\n)?$"
 )
-_LINE = re.compile(r"[^\n]*\n|[^\n]+")
+_LINE = re.compile(r"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+")
+_UNREADABLE_VALUE = re.compile(r"^[#;]|\s[#;]")
 
 
 def _parse(content: str) -> configparser.ConfigParser:
 	if not isinstance(content, str):
 		raise TypeError("INI content must be a string")
 	parser = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=("#", ";"))
-	parser.read_string(content)
+	# configparser only splits lines on \n, so a lone \r would hide every option.
+	parser.read_string(content.replace("\r\n", "\n").replace("\r", "\n"))
 	return parser
 
 
@@ -41,6 +43,8 @@ def _validate_value(value: str) -> None:
 		raise TypeError("INI values must be strings")
 	if "\n" in value or "\r" in value:
 		raise ValueError("INI values cannot contain line breaks")
+	if value != value.strip() or _UNREADABLE_VALUE.search(value):
+		raise ValueError("INI values cannot have surrounding whitespace or contain a comment marker")
 
 
 ## @ingroup python_scriptor_config
@@ -136,7 +140,7 @@ def add_entry(content: str, section: str, key: str, value: str) -> str:
 	parser = _parse(content)
 	if parser.has_option(section, key):
 		raise KeyError((section, key))
-	newline = "\r\n" if "\r\n" in content else "\n"
+	newline = "\r\n" if "\r\n" in content else "\r" if "\r" in content and "\n" not in content else "\n"
 	section_ranges = _section_ranges(content)
 	for name, _, end in section_ranges:
 		if name == section:

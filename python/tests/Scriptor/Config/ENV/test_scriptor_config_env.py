@@ -96,3 +96,17 @@ def test_env_config_ignores_form_feed_as_line_break():
 	assert get_value(content, "B") is None
 	assert get_value(content, "A") == "1\x0cB=2"
 	assert get_value(content, "MODE") is None
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+def test_env_config_edits_every_line_ending(newline):
+	content = f"A=1{newline}B=2{newline}"
+
+	assert get_value(content, "B") == "2"
+	assert set_value(content, "B", "9") == f"A=1{newline}B=9{newline}"
+	assert add_entry(content, "C", "3") == f"A=1{newline}B=2{newline}C=3{newline}"
+	assert remove_entry(content, "A") == f"B=2{newline}"
+
+
+def test_env_config_keeps_a_final_carriage_return_in_mixed_endings():
+	assert set_value("A=1\r\nB=2\r", "B", "9") == "A=1\r\nB=9\r"

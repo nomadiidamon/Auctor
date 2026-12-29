@@ -59,11 +59,15 @@ def classify(exc: BaseException) -> OperationOutcome:
             return OperationOutcome.NAME_TOO_LONG
         if exc.errno == errno.ENOTEMPTY:
             return OperationOutcome.NOT_EMPTY
+        if exc.errno == errno.ELOOP:
+            return OperationOutcome.SYMLINK_LOOP
         winerror = getattr(exc, "winerror", None)
         if winerror == 206:  # ERROR_FILENAME_EXCED_RANGE
             return OperationOutcome.NAME_TOO_LONG
         if winerror == 145:  # ERROR_DIR_NOT_EMPTY
             return OperationOutcome.NOT_EMPTY
+        if winerror == 1921:  # ERROR_CANT_RESOLVE_FILENAME
+            return OperationOutcome.SYMLINK_LOOP
     if isinstance(exc, FileNotFoundError):
         return OperationOutcome.NOT_FOUND
     if isinstance(exc, FileExistsError):

@@ -51,6 +51,7 @@ An unknown encoding or error-handler name raises `LookupError`, a wrong type rai
 | File larger than `max_bytes` | `TOO_LARGE` | `error` |
 | FIFO, device, or other non-regular file | `WRONG_TYPE` | `error` |
 | A filesystem name or path is too long | `NAME_TOO_LONG` | `error` |
+| A path that loops through symbolic links | `SYMLINK_LOOP` | `error` |
 | Any other `OSError` | `OTHER_ERROR` | `error` |
 | Scriptor parse failure in a wrapper | `INVALID_CONTENT` | `error` |
 
@@ -94,6 +95,6 @@ if text is not None:
 - Whole-file reads only. Memory use equals file size, and `max_bytes` bounds it. Streaming very large files is not implemented.
 - FIFO, socket and device files are rejected before reading; symlinks to regular files are allowed. Only regular files are read.
 - Reads are not locked. A file that changes during a read can give a mixed result.
-- Tested on Windows with Python 3.11 and 3.14 and on Linux with Python 3.14; the full platform and version matrix remains unverified.
+- Tested in CI on the latest Ubuntu, Windows and macOS with Python 3.10 to 3.14.
 
 Examples: [examples/python/carmen/cicero](https://github.com/nomadiidamon/Auctor/tree/main/examples/python/carmen/cicero).

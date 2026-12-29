@@ -107,6 +107,7 @@ Every history record carries an `OperationOutcome`. `succeeded` is true only for
 | `WRONG_TYPE` | A file was expected and a directory found, or the reverse (`IsADirectoryError`, `NotADirectoryError`) | `error` |
 | `NAME_TOO_LONG` | A filesystem name or path component exceeds the platform limit (`ENAMETOOLONG`, or Windows filename-exceeds-range errors) | `error` |
 | `NOT_EMPTY` | A directory passed to `remove_dir` contains entries and `recursive=False` | `error` |
+| `SYMLINK_LOOP` | Resolving a path followed too many symbolic links (`ELOOP`, or the Windows cannot-resolve-name error) | `error` |
 | `LOCKED` | An advisory sidecar lock could not be acquired within the timeout | `warning` |
 | `INVALID_CONTENT` | A Scriptor parse or serialization wrapper could not interpret or represent content | `error` |
 | `OTHER_ERROR` | Any other `OSError`, for example a directory copied into itself or a refused symlink | `error` |
@@ -220,7 +221,7 @@ left in place after release because deleting one can race with waiters.
 
 ### Platforms
 
-- Tested on Windows with Python 3.11 and 3.14 and on Linux with Python 3.14. POSIX permission tests are skipped on Windows and when run as root; the full platform and version matrix remains unverified.
+- Tested in CI on the latest Ubuntu, Windows and macOS with Python 3.10 to 3.14. POSIX permission tests are skipped on Windows and when run as root.
 - On Windows, removing, moving or replacing a file that is open elsewhere usually raises `PermissionError` and is recorded as `DENIED`.
 
 ## Examples

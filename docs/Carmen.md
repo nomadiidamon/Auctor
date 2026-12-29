@@ -66,8 +66,8 @@ These are current properties of the Python implementation. [Herodotus](https://n
 - `root` gives no containment. This is intended and will not change.
 - History is in memory, bounded, and per instance unless shared. It is not persisted.
 - Invalid-argument errors are not recorded in history.
-- A filesystem name that is too long is `NAME_TOO_LONG`.
-- The suite has been run on Windows with Python 3.11 and 3.14 and on Linux with Python 3.14. The complete supported-version and platform matrix remains unverified.
+- A filesystem name that is too long is `NAME_TOO_LONG`, and a path that loops through symbolic links is `SYMLINK_LOOP`.
+- The suite runs in CI on the latest Ubuntu, Windows and macOS with Python 3.10 to 3.14.
 
 ## Outside the Python finalization scope
 

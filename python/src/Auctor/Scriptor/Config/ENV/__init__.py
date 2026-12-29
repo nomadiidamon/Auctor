@@ -8,12 +8,12 @@ import re
 
 
 _ASSIGNMENT = re.compile(
-	r"(?P<prefix>^[ \t]*(?:export[ \t]+)?)(?P<key>[A-Za-z_][A-Za-z0-9_]*)(?P<before>[ \t]*)=(?P<after>[ \t]*)(?P<value>.*?)(?P<newline>\r?\n)?$"
+	r"(?P<prefix>^[ \t]*(?:export[ \t]+)?)(?P<key>[A-Za-z_][A-Za-z0-9_]*)(?P<before>[ \t]*)=(?P<after>[ \t]*)(?P<value>[^\r\n]*?)(?P<newline>\r\n|\r|\n)?"
 )
 _TRAILING_COMMENT = re.compile(r"(?P<value>.*?)(?P<comment>[ \t]+[#;].*)$")
 _COMMENT_TAIL = re.compile(r"[ \t]+[#;].*")
 _QUOTES = "\"'"
-_LINE = re.compile(r"[^\n]*\n|[^\n]+")
+_LINE = re.compile(r"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+")
 
 
 def _validate(content: str, key: str) -> None:
@@ -113,8 +113,8 @@ def add_entry(content: str, key: str, value: str) -> str:
 	_validate_value(value)
 	if any(match.group("key") == key for _, _, match in _lines(content)):
 		raise KeyError(key)
-	newline = "\r\n" if "\r\n" in content else "\n"
-	separator = "" if not content or content.endswith("\n") else newline
+	newline = "\r\n" if "\r\n" in content else "\r" if "\r" in content and "\n" not in content else "\n"
+	separator = "" if not content or content.endswith(("\n", "\r")) else newline
 	return content + separator + f"{key}={_encode(value)}" + newline
 
 

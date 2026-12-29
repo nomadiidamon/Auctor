@@ -94,6 +94,7 @@ if not ovid.replace_text("notes.txt", "old", "new", report=report):
 | Permission error | `DENIED` | `error` |
 | A directory as the destination, or a path through a file | `WRONG_TYPE` (or `DENIED` on Windows) | `error` |
 | A filesystem name or path is too long | `NAME_TOO_LONG` | `error` |
+| A path that loops through symbolic links | `SYMLINK_LOOP` | `error` |
 | Text that does not encode (or an edit target that does not decode) | `ENCODING_ERROR` | `error` |
 | Any other `OSError`, such as a full disk | `OTHER_ERROR` | `error` |
 
@@ -134,6 +135,6 @@ if text is not None:
 - Locking is optional and advisory. Enable `lock=True` for appends, truncation, text edits, and config edits; ordinary writes do not acquire a lock. The sidecar (`<target>.lock`) remains after use to avoid races with waiters. Processes that ignore it are not stopped, and locking may be unreliable on network filesystems.
 - Appends and `truncate` are not atomic, and `atomic=False` can leave a partial file.
 - An atomic write needs permission to create files in the destination directory, not only to write the file.
-- Tested on Windows with Python 3.11 and 3.14 and on Linux with Python 3.14; the full platform and version matrix remains unverified.
+- Tested in CI on the latest Ubuntu, Windows and macOS with Python 3.10 to 3.14.
 
 Examples: [examples/python/carmen/ovid](https://github.com/nomadiidamon/Auctor/tree/main/examples/python/carmen/ovid).

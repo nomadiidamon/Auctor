@@ -8,7 +8,7 @@ Versioning: the current release is 0.4.5. Finishing this plan takes the package 
 
 ## Where things stand
 
-Verified on Windows with Python 3.14: 1,165 tests pass (11 POSIX-only skips), all examples run, and `mypy` reports no findings.
+CI passes on the latest Ubuntu, Windows and macOS with Python 3.10 to 3.14, including a run without PyYAML and a `mypy` job. Locally on Windows with Python 3.14, 1,239 tests pass (13 skips for POSIX-only behavior) and all examples run. The built wheel and sdist install into a clean environment and run the quickstart.
 
 | Area | What is there |
 |---|---|
@@ -20,33 +20,11 @@ Verified on Windows with Python 3.14: 1,165 tests pass (11 POSIX-only skips), al
 | Stylus | Colors, TTY detection, prompts, spinners. |
 | Packaging and CI | `auctor-utils`, Python 3.10 or newer, no required dependencies, optional `yaml` extra, a `py.typed` marker, and `mypy` in the `dev` extra. `.github/workflows/tests.yml` runs the suite on every push and pull request (latest Ubuntu, Windows and macOS, Python 3.10 to 3.14, a run without PyYAML, a `mypy` job, and a C++ job that starts once `cpp/premake5.lua` exists). The publish workflow runs on tags and manual dispatch only. |
 
-## A. Highest priority: verify correctness and platforms
+## A. Highest priority: lock in the verified state
 
-These decide whether 0.5.0 can be trusted. Each new test should fail first, then be fixed or documented as an explicit decision.
+### A1. Require the CI result
 
-### A1. Run CI and fix what it finds
-
-- Push the branch and read the first `tests.yml` run. Nothing in the workflow has run on GitHub yet, so its results, the C++ skip path and the `All tests passed` job are unverified.
-- Platform results so far: Windows (Python 3.11 and 3.14) and Ubuntu under WSL (Python 3.14) pass locally. macOS and Python 3.10, 3.12 and 3.13 are untested.
-- Re-check the POSIX-only permission and symlink tests and Ovid's hard-link `overwrite=False` path on Linux and macOS. Fix what fails.
-- Make the `All tests passed` job a required check.
-
-### A2. Release edge-case sweep
-
-One test per item:
-
-- Empty and whitespace-only inputs for every Scriptor `parse_*` and `Config` function.
-- CRLF, CR-only and mixed line endings through `Config`, `LineReader`, `Cicero.open_lines` and `Ovid.write_lines`.
-- Unicode: BOM files with `utf-8` and `utf-8-sig`, non-BMP characters, and a file with invalid bytes under `strict`, `replace` and `surrogateescape`.
-- Paths: relative with `root`, absolute with `root`, `..`, symlink loops, dangling symlinks, spaces and non-ASCII names.
-- Large inputs: a file just under and just over `max_bytes`, and a history at `MAX_HISTORY`.
-- Concurrency: two `Auctor` objects running at once, and concurrent use of a shared `OperationHistory`.
-- INI and JSON `Config` edits: a value written by `set_value` or `add_entry` reads back unchanged, including `#`, `;`, quotes and leading whitespace. ENV already does.
-
-### A3. Optional dependency and package check
-
-- Confirm the `yaml` extra's error message is clear when PyYAML is missing, and that the base import never needs it. The no-PyYAML CI job covers the second half once it has run.
-- Build the sdist and wheel, install them into a clean environment, import `Auctor`, and run the quickstart example. Confirm `py.typed` is in the wheel.
+- Make the `All tests passed` job a required check in the repository's branch protection settings, so a failing platform or version blocks a merge. This is a GitHub setting, not a code change.
 
 ## B. High priority: finish the documentation
 
@@ -55,8 +33,6 @@ The reference pages should be approachable without prior knowledge of the design
 ### B1. Reference clean-up
 
 - Every public function and class has a docstring that says what it returns on success, what it returns on failure, and what it raises. Audit Carmen, Livy, Runtime and Stylus for gaps first, then Scriptor.
-- Where a page says "planned" or "not yet implemented", either the item is finished by this plan or the sentence says plainly that it will not be done in the Python library.
-- Keep the Windows and Python-version caveats in one place until the platform results in A1 remove them.
 
 ### B2. Documentation checks
 
@@ -78,9 +54,7 @@ Do these last, ending with the version bump.
 
 - Version is 0.5.0 in `Auctor.__version__` and the Doxyfile, `CHANGELOG.md` has a 0.5.0 section, and the tag `v0.5.0` is created.
 - Full test suite and every example pass in CI on Linux, Windows and macOS for Python 3.10 to 3.14, and the `mypy` job is green.
-- The release edge-case sweep (A2) is covered by tests.
-- The package builds, installs in a clean environment, and ships type information.
 - Documentation passes the Doxygen run with no warnings, and a first-time reader can complete the README quickstart.
-- No page describes a Python feature as planned unless it says plainly that it is outside this library.
+- Every public function and class documents its return values, failure values and exceptions.
 
 Out of scope for this plan: the C++ implementation, streaming reads of very large files, directory watching, encoding detection, history persistence, and any sandboxing or authorization in `root`.

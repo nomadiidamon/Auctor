@@ -1,7 +1,7 @@
 @addtogroup python_runtime
 @anchor runtime_readme
 
-Runtime currently aggregates package environment defaults into an Auctor-owned in-memory mapping. The broader runtime lifecycle for other Auctor services remains planned.
+Runtime aggregates package environment defaults into an Auctor-owned in-memory mapping. It does not own other services; the `Auctor` object owns the lifecycle of Livy, the shared history and the Carmen components.
 
 ## Quick start
 

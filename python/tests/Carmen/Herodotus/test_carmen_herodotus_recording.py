@@ -17,6 +17,7 @@ from Auctor.Livy import Livy
         (UnicodeDecodeError("utf-8", b"\xff", 0, 1, "bad"), OperationOutcome.ENCODING_ERROR),
         (UnicodeEncodeError("ascii", "é", 0, 1, "bad"), OperationOutcome.ENCODING_ERROR),
         (OSError(errno.ENAMETOOLONG, "name too long"), OperationOutcome.NAME_TOO_LONG),
+        (OSError(errno.ELOOP, "too many levels of symbolic links"), OperationOutcome.SYMLINK_LOOP),
         (OSError("other"), OperationOutcome.OTHER_ERROR),
     ],
 )

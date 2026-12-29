@@ -69,7 +69,7 @@ EMBEDDED_TEXT = {
 PACKAGE_READMES = {
     "python_carmen": ("carmen_readme", "Expected failures return"),
     "python_livy": ("livy_readme", "Livy explains what went wrong"),
-    "python_runtime": ("runtime_readme", "Runtime currently aggregates package environment defaults"),
+    "python_runtime": ("runtime_readme", "Runtime aggregates package environment defaults"),
     "python_stylus": ("stylus_readme", "Each subsection is its own subpackage"),
 }
 STYLUS_TEXT = {

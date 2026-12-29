@@ -39,6 +39,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - `Ovid` rejects destination paths ending in `/` or `\` with `ValueError`.
 - Livy process-exit shutdown now documents and verifies that registered active loggers are flushed and closed.
 - Carmen maps filesystem name-too-long errors to the clear `NAME_TOO_LONG` operation outcome.
+- Carmen maps symbolic-link loops to the new `SYMLINK_LOOP` operation outcome instead of `OTHER_ERROR`.
+- `Config` ENV and INI edits handle content that uses lone `\r` line endings. Before, INI options were not found and `ENV.remove_entry` removed the whole content.
+- `Config` ENV and INI edits keep a final `\r` line ending in mixed-ending content.
+- INI `set_value` and `add_entry` raise `ValueError` for values that would not read back unchanged (surrounding whitespace, or a `#` or `;` comment marker).
 - Sidecar locking propagates unexpected OS errors instead of reporting them as lock contention; Carmen records and logs the actual failure.
 - Carmen references now describe advisory locking, format helpers, JSON `null`, and atomic copy and cross-device move behavior.
 - `Auctor` no longer changes the logging setting of a `livy` passed in by the caller, so several objects can share one Livy.

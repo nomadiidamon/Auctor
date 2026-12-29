@@ -237,10 +237,9 @@ package defaults < file overrides < in-memory overrides
 
 Keys are package-qualified dotted paths, such as `Stylus.TTY.FORCE_COLOR`. Runtime exposes namespace-scoped snapshots for consumers. Updating Runtime settings affects snapshots requested afterward; existing snapshots remain unchanged.
 
-The environment file is future work. Runtime will use Scriptor.Config for file access once that subsystem is implemented. Runtime and TTY do not read or write process-global environment variables as shared storage.
+The environment file is not provided by the Python library; Runtime settings are in-memory only. Runtime and TTY do not read or write process-global environment variables as shared storage.
 
-The Python implementation currently provides `EnvironmentDefaults`, Runtime's in-memory aggregation and override API, and the Stylus TTY defaults provider. Full lifecycle coordination for other services and environment-file persistence remain planned.
-The Python implementation currently provides `EnvironmentDefaults`, Runtime's in-memory aggregation and override API, and the Stylus TTY defaults provider. The explicit Python wrappers are `initialize_auctor()`, `shutdown_auctor()`, and `is_auctor_initialized()`. Full lifecycle coordination for other services and environment-file persistence remain planned.
+The Python implementation provides `EnvironmentDefaults`, Runtime's in-memory aggregation and override API, and the Stylus TTY defaults provider. The explicit Python wrappers are `initialize_auctor()`, `shutdown_auctor()`, and `is_auctor_initialized()`. Lifecycle coordination of other services belongs to the top-level `Auctor` object, not Runtime, and environment-file persistence is not provided by the Python library.
 
 Environment-default examples live under `examples/python/auctor/`; Runtime lifecycle and settings examples live under `examples/python/runtime/`. Root contract tests live under `python/tests/Auctor/`, separate from `python/tests/Runtime/`.
 
