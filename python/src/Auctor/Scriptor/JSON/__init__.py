@@ -19,7 +19,12 @@ def _reject_json_constant(constant: str) -> None:
 
 ## @ingroup python_scriptor_json
 def parse_json(content: str | bytes | bytearray, *, strict: bool = False) -> Any:
-	"""Parse a JSON document; strict mode rejects NaN and infinity constants."""
+	"""Return the value parsed from one JSON document.
+
+	Strict mode rejects NaN and infinity constants. Raise `json.JSONDecodeError`
+	for malformed JSON, `ValueError` for strict named constants, and `TypeError`
+	for unsupported input types.
+	"""
 	if strict:
 		return json.loads(content, parse_constant=_reject_json_constant)
 	return json.loads(content)
@@ -33,13 +38,23 @@ def serialize_json(
 	sort_keys: bool = False,
 	strict: bool = False,
 ) -> str:
-	"""Serialize a value; strict mode rejects NaN and infinity values."""
+	"""Return a JSON string for value.
+
+	Strict mode rejects NaN and infinity values. Raise `TypeError` for
+	unsupported values or non-integer `indent`, and `ValueError` for circular
+	references or other invalid serialization state.
+	"""
 	return json.dumps(value, indent=indent, sort_keys=sort_keys, allow_nan=not strict)
 
 
 ## @ingroup python_scriptor_json
 def parse_json_lines(content: str | bytes | bytearray, *, strict: bool = False) -> list[Any]:
-	"""Parse non-empty JSON Lines records into a list."""
+	"""Return parsed non-empty JSON Lines records as a list.
+
+	Blank lines are ignored. Raise `json.JSONDecodeError` or `ValueError` for
+	malformed records, including strict NaN/infinity constants, and `TypeError`
+	for unsupported input types.
+	"""
 	# Only \n ends a record; splitlines would also break on U+2028 and similar inside strings.
 	if isinstance(content, (bytes, bytearray)):
 		lines: list[Any] = content.split(b"\n")
@@ -50,7 +65,11 @@ def parse_json_lines(content: str | bytes | bytearray, *, strict: bool = False) 
 
 ## @ingroup python_scriptor_json
 def serialize_json_lines(values: Iterable[Any], *, strict: bool = False) -> str:
-	"""Serialize values as JSON Lines, with a final newline when non-empty."""
+	"""Return values serialized as JSON Lines, with a final newline when non-empty.
+
+	Raise `TypeError` or `ValueError` for unsupported or invalid values and
+	strict NaN/infinity values.
+	"""
 	lines = [serialize_json(value, strict=strict) for value in values]
 	return "\n".join(lines) + ("\n" if lines else "")
 
@@ -315,7 +334,11 @@ def remove_pointer(document: Any, pointer: str) -> Any:
 
 ## @ingroup python_scriptor_json
 def merge_patch(target: Any, patch: Any) -> Any:
-	"""Return a new value with an RFC 7396 JSON Merge Patch applied."""
+	"""Return a new value with an RFC 7396 JSON Merge Patch applied.
+
+	When `patch` is not an object, return a deep copy of it. Raise `TypeError`
+	if an object patch contains a non-string key.
+	"""
 	if not isinstance(patch, Mapping):
 		return deepcopy(patch)
 

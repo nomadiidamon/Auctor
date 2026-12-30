@@ -82,7 +82,8 @@ class EnvironmentDefaults:
     ) -> Mapping[str, EnvironmentValue]:
         """Combine providers into a read-only mapping of qualified defaults.
 
-        Raise TypeError for a non-provider and ValueError for duplicate keys.
+        Return a read-only mapping. Raise `TypeError` for a non-provider and
+        `ValueError` for duplicate qualified keys.
         """
         result: dict[str, EnvironmentValue] = {}
         for provider in providers:

@@ -156,7 +156,7 @@ class Fence:
 	## @ingroup python_scriptor_fences
 	@property
 	def language(self) -> str:
-		"""First word of the info string, or an empty string."""
+		"""Return the first word of the fence info string, or an empty string."""
 		return self.info.split(None, 1)[0] if self.info.strip() else ""
 
 	## @ingroup python_scriptor_fences
@@ -182,7 +182,11 @@ class Fence:
 
 ## @ingroup python_scriptor_fences
 def find_fences(text: str) -> list[Fence]:
-	"""Locate backtick and tilde fenced blocks; an unclosed fence runs to the end."""
+	"""Return backtick and tilde fenced blocks found in text.
+
+	An unclosed opening fence is returned as a block that runs to the end.
+	Raise `TypeError` if `text` is not a string.
+	"""
 	if not isinstance(text, str):
 		raise TypeError("text must be a string")
 

@@ -70,7 +70,9 @@ def detect_format(
 
 	Hints take precedence over filenames, which take precedence over content
 	inspection. Assignment-only INI and ENV content is reported as ambiguous.
-	No filesystem operations are performed.
+	No filesystem operations are performed. Return a `FormatDetection` result.
+	Raise `TypeError` if `content` or `filename` has the wrong type and
+	`ValueError` if a string `format_hint` is unsupported.
 	"""
 	if content is not None and not isinstance(content, str):
 		raise TypeError("content must be a string or None")

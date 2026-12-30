@@ -173,7 +173,11 @@ class Herodotus:
 
     ## @ingroup python_herodotus
     def list_dir(self, path: PathLike) -> list[Path]:
-        """Sorted entries of a directory, non-recursive; empty on failure."""
+        """Return sorted direct entries of a directory.
+
+        Return an empty list after expected filesystem failures. Invalid path
+        types raise `TypeError` and empty paths raise `ValueError`.
+        """
         resolved = resolve_path(self._root, path)
 
         def action() -> list[Path]:
@@ -183,7 +187,12 @@ class Herodotus:
 
     ## @ingroup python_herodotus
     def find(self, path: PathLike, pattern: str = "*", recursive: bool = True) -> list[Path]:
-        """Sorted glob matches under a directory; empty on failure."""
+        """Return sorted glob matches beneath a directory.
+
+        Return an empty list after expected discovery failures. Raise
+        `TypeError` for a non-string `pattern`, `ValueError` for an empty or
+        absolute pattern, or path validation errors documented by Herodotus.
+        """
         resolved = resolve_path(self._root, path)
         if not isinstance(pattern, str):
             raise TypeError("pattern must be a str")
@@ -242,7 +251,12 @@ class Herodotus:
 
     ## @ingroup python_herodotus
     def remove_file(self, path: PathLike) -> bool:
-        """Remove a file or symlink; never removes a directory."""
+        """Remove a file or symlink and return whether removal succeeded.
+
+        Directories are never removed. Expected filesystem failures return
+        `False`; invalid path types raise `TypeError` and empty paths raise
+        `ValueError`.
+        """
         resolved = resolve_path(self._root, path)
 
         def action() -> bool:
@@ -255,7 +269,13 @@ class Herodotus:
 
     ## @ingroup python_herodotus
     def remove_dir(self, path: PathLike, recursive: bool = False) -> bool:
-        """Remove an empty directory, or a whole tree when `recursive` is true."""
+        """Remove a directory and return whether removal succeeded.
+
+        With `recursive=False`, only an empty directory is removed. With
+        `recursive=True`, remove it and all contents. Expected filesystem
+        failures return `False`; invalid arguments raise `TypeError` or
+        `ValueError` as documented by Herodotus.
+        """
         resolved = resolve_path(self._root, path)
 
         def action() -> bool:
@@ -275,7 +295,12 @@ class Herodotus:
         overwrite: bool = False,
         recursive: bool = False,
     ) -> bool:
-        """Copy a file, or a directory tree when `recursive` is true."""
+        """Copy a file or, with `recursive=True`, a directory tree.
+
+        Return `True` on success and `False` after an expected filesystem
+        failure. Invalid source or destination types raise `TypeError`;
+        invalid source/destination paths raise `ValueError`.
+        """
         src = resolve_path(self._root, source)
         dst = resolve_path(self._root, destination)
 
@@ -314,7 +339,12 @@ class Herodotus:
 
     ## @ingroup python_herodotus
     def move(self, source: PathLike, destination: PathLike, overwrite: bool = False) -> bool:
-        """Move a file or directory to `destination`, which is never treated as a parent folder."""
+        """Move a source to `destination` and return whether it succeeded.
+
+        Return `True` on success and `False` after an expected filesystem
+        failure. Invalid source/destination types raise `TypeError`; invalid
+        paths raise `ValueError`.
+        """
         src = resolve_path(self._root, source)
         dst = resolve_path(self._root, destination)
 
@@ -350,7 +380,11 @@ class Herodotus:
 
     ## @ingroup python_herodotus
     def is_within(self, root: PathLike, path: PathLike) -> bool:
-        """Return whether a resolved path is beneath `root`; this is not sandboxing."""
+        """Return whether a resolved path is beneath `root`.
+
+        This checks a path relationship; it does not provide sandboxing or
+        authorization. Raise `ValueError` if `root` is `None`.
+        """
         base = validate_root(root)
         candidate = resolve_path(base, path)
         if base is None:

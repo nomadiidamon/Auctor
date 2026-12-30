@@ -37,13 +37,13 @@ class LineReader:
 	## @ingroup python_scriptor_lines
 	@property
 	def line_number(self) -> int:
-		"""Number of lines read so far, which is also the 1-based number of the last line read."""
+		"""Return the number of lines read, also the 1-based number of the last line."""
 		return self._line_number
 
 	## @ingroup python_scriptor_lines
 	@property
 	def is_exhausted(self) -> bool:
-		"""``True`` when no line remains to be read."""
+		"""Return ``True`` when no line remains to be read."""
 		return self._offset >= len(self._text)
 
 	def _next(self) -> tuple[str, int] | None:

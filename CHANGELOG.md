@@ -14,6 +14,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Platform-specific and virtual-environment installation instructions for both READMEs.
 - Documentation generation and removal scripts that keep generated output under `docs/generated/` and preserve templates, unmanaged files, and modified generated files.
 - Doxygen regression tests for Python API groups, embedded documentation, redirects, guides, and documentation tools.
+- Public Python API docstring regression coverage verifies that classes and functions document their public purpose and, when annotated, return and exception behavior.
 - Tests that execute the Python quickstart and failure examples shown in both READMEs.
 - A `py.typed` marker, a `mypy` configuration, and `mypy` in the `dev` extra.
 - A `tests.yml` workflow that runs the suite and examples on the latest Ubuntu, Windows and macOS images with Python 3.10 to 3.14, once without PyYAML, plus a `mypy` job, on every push and pull request. It annotates failures, writes a job summary through `tools/ci_report.py`, and has a C++ job that starts running once `cpp/premake5.lua` exists.
@@ -21,6 +22,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 ### Changed
 - Clarified the classical and Latin-inspired component names and how they relate to each component's responsibilities.
 - Expanded Python API docstrings and linked illustrative snippets to runnable examples, including clarification that diagnostic errors can contain source excerpts.
+- Completed the A1 public-reference docstring audit: return values and success/failure sentinels are explicit across the facade, Runtime, Carmen, Scriptor, Livy, and Stylus APIs.
 - Release builds run the tests and documentation workflows for the same ref; PyPI publishing requires both checks and a successful package build. Manual builds do not publish.
 - Documentation verification runs separately from GitHub Pages deployment, allowing release builds to verify the documentation without deploying it.
 - Python build metadata now comes from `project.ini`, which is included in source distributions.

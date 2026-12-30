@@ -224,7 +224,10 @@ class OperationHistory:
 
     ## @ingroup python_herodotus
     def entries(self) -> tuple[OperationRecord, ...]:
-        """Snapshot, oldest first."""
+        """Return a snapshot of retained records from oldest to newest.
+
+        The returned tuple is independent of later history updates.
+        """
         with self._lock:
             return tuple(self._records)
 

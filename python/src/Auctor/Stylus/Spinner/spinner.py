@@ -28,7 +28,7 @@ _JOIN_TIMEOUT = 1.0
 
 ## @ingroup python_stylus_spinner
 def format_elapsed(seconds: float) -> str:
-    """Render seconds as `12.3s`, or `1m 05s` from one minute up."""
+    """Return elapsed seconds as `12.3s`, or `1m 05s` from one minute up."""
     if seconds < 60:
         return f"{seconds:.1f}s"
     minutes, rest = divmod(int(seconds), 60)
@@ -161,7 +161,7 @@ class Spinner:
     ## @ingroup python_stylus_spinner
     @property
     def elapsed(self) -> float:
-        """Seconds spun: live while running, frozen after stop, 0.0 before the first start."""
+        """Return seconds spun: live while running, frozen after stop, or 0.0 before start."""
         with self._state:
             if self._started_at is None:
                 return 0.0

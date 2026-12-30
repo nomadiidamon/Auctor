@@ -173,7 +173,13 @@ class Auctor:
 
     ## @ingroup python_auctor
     def start(self) -> bool:
-        """Initialize this object's Livy once; safe to repeat."""
+        """Start this facade and return whether Livy is ready.
+
+        The first successful call initializes Livy when logging is enabled.
+        Repeated calls return `True` without restarting it. Initialization
+        failure returns `False`; injected Livy instances are not initialized
+        by this method.
+        """
         if self._started:
             return True
         if self._enable_logging:
