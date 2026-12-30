@@ -38,6 +38,7 @@ class Failure:
     ## @brief Return this failure detail as a plain dictionary.
     ## @ingroup python_livy_failure
     def to_dict(self) -> dict[str, Any]:
+        """Return the failure fields as a dictionary, including optional `None` values."""
         return {
             "level": self.level,
             "message": self.message,

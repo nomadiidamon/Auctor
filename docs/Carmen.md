@@ -1,7 +1,10 @@
 @addtogroup python_carmen
 @anchor carmen
 
-Carmen moves information between the filesystem and memory. Its format-aware helpers delegate parsing and editing to Scriptor, Livy explains failures, and the application decides policy.
+Carmen takes its name from the Latin for "song" or "poem": its components work
+together like parts of a composition. Carmen moves information between the
+filesystem and memory. Its format-aware helpers delegate parsing and editing to
+Scriptor, Livy explains failures, and the application decides policy.
 
 ## Status
 
@@ -22,7 +25,7 @@ These apply to every Carmen component.
 - **Classes, not functions.** Carmen has no module-level convenience functions and no hidden global state. Every instance takes `root`, `history` and `livy` explicitly.
 - **`root` is context, not authorization.** `root / path` is plain `pathlib` composition. An absolute path replaces `root` and `..` is allowed. Carmen never restricts which files can be reached.
 - **Expected failures are values.** A read returns `None`, discovery returns an empty list, a mutation returns `False`, and a predicate answers `False` as a normal answer. Invalid arguments raise `TypeError` or `ValueError`. Unexpected exceptions propagate. See [Semantics](https://nomadiidamon.github.io/Auctor/semantics.html).
-- **Operational attempts are recorded.** A shared `OperationHistory` records the operation, resolved path, outcome, and error text of each attempt, successful or not. Invalid arguments raise without a record. File content is never recorded.
+- **Operational attempts are recorded.** A shared `OperationHistory` records the operation, resolved path, outcome, and error text of each attempt, successful or not. Invalid arguments raise without a record. File contents are not stored as a separate field, but parser errors can include source excerpts.
 - **Herodotus owns the history.** Only Herodotus can clear an `OperationHistory` (`clear_history()`), because the history may be shared. Cicero and Ovid expose `history`, `get_history()` and `get_last_operation()` but no way to clear it; the owner of the history object can call `history.clear()`.
 - **Diagnostics are injected.** Carmen reports failures to a `Livy` or `Category` supplied by the caller, using the category `Carmen.<Component>`. It never creates or initializes a Livy, so without one nothing is logged and no warning is raised.
 - **Scriptor handles formats.** Cicero and Ovid offer convenience wrappers around Scriptor; callers can also compose the text and byte operations directly.
@@ -38,7 +41,7 @@ The simple return value says whether an operation worked. `OperationOutcome` in 
 
 ## Typical flow
 
-Cicero reads and Ovid writes. Herodotus handles the rest. Sharing one history gives one timeline:
+Cicero reads and Ovid writes. Herodotus handles the rest. Sharing one history gives one timeline. This illustrative composition combines patterns shown in @ref ovid_04_history.py "ovid_04_history.py" and @ref herodotus_04_livy.py "herodotus_04_livy.py":
 
 ```python
 from Auctor.Carmen import Cicero, Herodotus, OperationHistory, Ovid

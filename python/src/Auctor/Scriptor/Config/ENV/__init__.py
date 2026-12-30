@@ -74,7 +74,11 @@ def _encode(value: str) -> str:
 
 ## @ingroup python_scriptor_config
 def get_value(content: str, key: str, default: str | None = None) -> str | None:
-	"""Read an assignment value, removing only matching outer quote marks."""
+	"""Return the first assignment value, or ``default`` if the key is absent.
+
+	Matching outer quote marks are removed. Raise ``TypeError`` for non-string
+	content and ``ValueError`` for an invalid assignment name.
+	"""
 	_validate(content, key)
 	for _, _, match in _lines(content):
 		if match.group("key") == key:
@@ -84,7 +88,13 @@ def get_value(content: str, key: str, default: str | None = None) -> str | None:
 
 ## @ingroup python_scriptor_config
 def set_value(content: str, key: str, value: str) -> str:
-	"""Replace an existing assignment value, retaining its line style."""
+	"""Return new content with the first matching assignment value replaced.
+
+	The line style is retained. Raise ``KeyError`` if the key is absent,
+	``TypeError`` for non-string content or value, and ``ValueError`` for an
+	invalid key, a multiline value, or a value that cannot be represented with
+	the existing quotes or encoded without changing its read-back value.
+	"""
 	_validate(content, key)
 	_validate_value(value)
 	for start, end, match in _lines(content):
@@ -108,7 +118,12 @@ def set_value(content: str, key: str, value: str) -> str:
 
 ## @ingroup python_scriptor_config
 def add_entry(content: str, key: str, value: str) -> str:
-	"""Append a new assignment, inferring the document newline convention."""
+	"""Return new content with an assignment appended using inferred newlines.
+
+	Raise ``KeyError`` if the key already exists, ``TypeError`` for non-string
+	content or value, and ``ValueError`` for an invalid key, a multiline value,
+	or a value that cannot be encoded without changing its read-back value.
+	"""
 	_validate(content, key)
 	_validate_value(value)
 	if any(match.group("key") == key for _, _, match in _lines(content)):
@@ -120,7 +135,11 @@ def add_entry(content: str, key: str, value: str) -> str:
 
 ## @ingroup python_scriptor_config
 def remove_entry(content: str, key: str) -> str:
-	"""Remove an assignment line, preserving every other source line."""
+	"""Return new content with the first matching assignment line removed.
+
+	Other lines are preserved. Raise ``KeyError`` if the key is absent,
+	``TypeError`` for non-string content, and ``ValueError`` for an invalid key.
+	"""
 	_validate(content, key)
 	for start, end, match in _lines(content):
 		if match.group("key") == key:

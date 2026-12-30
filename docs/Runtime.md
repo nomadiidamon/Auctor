@@ -7,6 +7,8 @@ Runtime coordinates Auctor-wide settings and, as more services are implemented, 
 
 `Auctor.EnvironmentDefaults` is the root declaration type for subpackage settings. Each package contributes an instance through an exported child class with a namespace and local defaults. Runtime uses an explicit provider catalog, so declarations do not depend on import-time registration.
 
+Illustrative defaults declaration; see @ref auctor_environment_defaults.py "auctor_environment_defaults.py" for a runnable example:
+
 ```python
 from Auctor import EnvironmentDefaults
 
@@ -26,6 +28,8 @@ Defaults are copied and exposed as read-only mappings. Runtime flattens them int
 Sources are in `examples/python/auctor/`.
 
 ## Runtime API
+
+Illustrative Runtime calls; see @ref runtime_environment.py "runtime_environment.py" for a runnable example:
 
 ```python
 from Auctor import initialize_auctor, shutdown_auctor
@@ -69,6 +73,8 @@ settings API. The default providers are `Stylus.TTY`, `Carmen.Herodotus`
 The `Auctor` object provides ready-wired lifecycle ownership. It creates one
 Runtime, one Livy and one shared `OperationHistory`, then lazily creates
 Cicero, Ovid and Herodotus with that shared infrastructure.
+
+Illustrative Auctor usage; see @ref auctor_01_quickstart.py "auctor_01_quickstart.py" for a runnable example:
 
 ```python
 from Auctor import Auctor

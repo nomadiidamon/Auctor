@@ -83,7 +83,7 @@ class OperationOutcome(Enum):
 ## @ingroup python_herodotus
 @dataclass(frozen=True)
 class OperationRecord:
-    """One attempted operation. Content is never stored."""
+    """One attempted operation; diagnostic errors can include source excerpts."""
 
     ## @brief Monotonically increasing operation sequence number.
     ## @var sequence
@@ -110,7 +110,6 @@ class OperationRecord:
     ## @ingroup python_herodotus
     succeeded: bool
     ## @brief Classified outcome of the operation.
-    ## @var outcome
     ## @ingroup python_herodotus
     outcome: OperationOutcome
     ## @brief Optional number of affected items.
@@ -129,6 +128,7 @@ class OperationRecord:
     ## @brief Return this operation record as a plain dictionary.
     ## @ingroup python_herodotus
     def to_dict(self) -> dict[str, Any]:
+        """Return the record as a dictionary with the outcome's string value."""
         return {
             "sequence": self.sequence,
             "operation": self.operation,
@@ -170,6 +170,7 @@ class OperationHistory:
         max_records: Optional[int] = None,
         environment: Optional[Mapping[str, object]] = None,
     ) -> None:
+        """Create a history using the supplied limit or the environment default."""
         if max_records is None:
             settings: Mapping[str, Any] = (
                 dict(environment) if environment is not None else get_auctor_environment("Carmen.Herodotus")
@@ -188,6 +189,7 @@ class OperationHistory:
     ## @ingroup python_herodotus
     @property
     def max_records(self) -> int:
+        """Return the maximum number of retained records."""
         return self._max_records
 
     ## @ingroup python_herodotus
@@ -229,12 +231,14 @@ class OperationHistory:
     ## @brief Return the newest operation record, if one exists.
     ## @ingroup python_herodotus
     def last(self) -> Optional[OperationRecord]:
+        """Return the newest retained record, or None if the history is empty."""
         with self._lock:
             return self._records[-1] if self._records else None
 
     ## @brief Return a snapshot containing failed operation records.
     ## @ingroup python_herodotus
     def failures(self) -> tuple[OperationRecord, ...]:
+        """Return failed records in oldest-first order."""
         return self.filter(succeeded=False)
 
     ## @brief Return records matching the supplied operation criteria.
@@ -245,6 +249,11 @@ class OperationHistory:
         path: Optional[PathLike] = None,
         succeeded: Optional[bool] = None,
     ) -> tuple[OperationRecord, ...]:
+        """Return an oldest-first snapshot matching all supplied criteria.
+
+        The requested path is converted through Path and compared exactly to
+        the stored path string. None leaves the corresponding criterion unset.
+        """
         wanted_path = None if path is None else str(Path(path))
         return tuple(
             entry
@@ -261,5 +270,6 @@ class OperationHistory:
             self._records.clear()
 
     def __len__(self) -> int:
+        """Return the number of retained records."""
         with self._lock:
             return len(self._records)

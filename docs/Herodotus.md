@@ -1,7 +1,11 @@
 @addtogroup python_herodotus
 @anchor herodotus
 
-Herodotus is the part of Carmen that discovers and changes the filesystem and keeps the history of Carmen operations. `Herodotus` is an object: each instance has an optional `root`, an `OperationHistory`, and an optional Livy category.
+Herodotus is the part of Carmen that discovers and changes the filesystem and
+keeps the history of Carmen operations. Its name honors the Greek historian
+Herodotus, author of *The Histories*: the shared `OperationHistory` records
+attempted operations and their outcomes. Each `Herodotus` instance has an
+optional `root`, an `OperationHistory`, and an optional Livy category.
 
 Herodotus is implemented in Python. The C++ implementation is planned. See [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html) for the shared conventions and for [Cicero](https://nomadiidamon.github.io/Auctor/cicero.html) and [Ovid](https://nomadiidamon.github.io/Auctor/ovid.html), which use the same history.
 
@@ -19,6 +23,8 @@ Herodotus is implemented in Python. The C++ implementation is planned. See [Carm
 The public names are importable from `Auctor.Carmen.Herodotus`.
 
 ## Constructing
+
+Illustrative constructor usage; see @ref herodotus_01_discovery.py "herodotus_01_discovery.py" for a runnable example:
 
 ```python
 from Auctor.Carmen.Herodotus import Herodotus, OperationHistory
@@ -120,6 +126,8 @@ Livy only sets its last failure for `error`, so a missing target does not set it
 
 `OperationHistory(max_records=None)` is a bounded, thread-safe timeline of `OperationRecord` objects.
 
+Illustrative history operations; see @ref herodotus_03_history.py "herodotus_03_history.py" for a runnable example:
+
 ```python
 history = herodotus.history
 history.entries()                         # snapshot tuple, oldest first
@@ -144,7 +152,7 @@ len(history)
 | `error` | Exception type and message after a failure, otherwise `None` |
 | `timestamp` | ISO 8601, UTC |
 
-`to_dict()` returns a plain dictionary, with `outcome` as its string value. File contents are never stored.
+`to_dict()` returns a plain dictionary, with `outcome` as its string value. File contents are not stored as a separate field, but parser errors can include source excerpts.
 
 Convenience passthroughs on `Herodotus`: `get_history()`, `get_last_operation()` and `clear_history()`. Herodotus is the historian, so it is the only component with `clear_history()`; Cicero and Ovid cannot clear a history they may share.
 

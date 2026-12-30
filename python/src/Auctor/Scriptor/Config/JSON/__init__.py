@@ -87,7 +87,13 @@ def _validate_key(key: str) -> None:
 
 ## @ingroup python_scriptor_config
 def get_value(content: str, key: str, default: object = None) -> object:
-	"""Read a top-level value from JSON content, returning default if absent."""
+	"""Return a top-level value, or ``default`` if the key is absent.
+
+	For duplicate keys, return the last value. Raise ``TypeError`` for a
+	non-string key or content, or a non-object document; ``json.JSONDecodeError``
+	for malformed JSON; and ``ValueError`` for the ``NaN``, ``Infinity``, or
+	``-Infinity`` constants. A number such as ``1e400`` may parse as infinity.
+	"""
 	_validate_key(key)
 	if not isinstance(content, str):
 		raise TypeError("JSON configuration content must be a string")
@@ -99,9 +105,14 @@ def get_value(content: str, key: str, default: object = None) -> object:
 
 ## @ingroup python_scriptor_config
 def set_value(content: str, key: str, value: object) -> str:
-	"""Replace an existing top-level value without rewriting other source text.
+	"""Return new content with an existing top-level value replaced.
 
-	With duplicate keys the last occurrence is replaced, matching what readers see.
+	With duplicate keys the last occurrence is replaced. Raise ``KeyError`` if
+	the key is absent; ``TypeError`` for a non-string key or content, a
+	non-object document, or a value that cannot be serialized; and ``ValueError``
+	for ``NaN``, ``Infinity``, or ``-Infinity`` constants in the input, a NaN or
+	infinity value being serialized, or a circular value. A number such as
+	``1e400`` may parse as infinity. Malformed JSON raises ``json.JSONDecodeError``.
 	"""
 	_validate_key(key)
 	members, _ = _object_members(content)
@@ -113,7 +124,15 @@ def set_value(content: str, key: str, value: object) -> str:
 
 ## @ingroup python_scriptor_config
 def add_entry(content: str, key: str, value: object) -> str:
-	"""Append a top-level entry, preserving the existing object layout."""
+	"""Return new content with a top-level entry appended, preserving layout.
+
+	Raise ``KeyError`` if the key already exists; ``TypeError`` for a non-string
+	key or content, a non-object document, or a value that cannot be serialized;
+	and ``ValueError`` for ``NaN``, ``Infinity``, or ``-Infinity`` constants in
+	the input, a NaN or infinity value being serialized, or a circular value. A
+	number such as ``1e400`` may parse as infinity. Malformed JSON raises
+	``json.JSONDecodeError``.
+	"""
 	_validate_key(key)
 	members, closing = _object_members(content)
 	if any(member_key == key for member_key, _, _ in members):
@@ -160,7 +179,13 @@ def _remove_member(content: str, members: list[tuple[str, int, int]], closing: i
 
 ## @ingroup python_scriptor_config
 def remove_entry(content: str, key: str) -> str:
-	"""Remove a top-level entry (every duplicate) while leaving other text intact."""
+	"""Return new content with every occurrence of the top-level key removed.
+
+	Raise ``KeyError`` if the key is absent; ``TypeError`` for a non-string key
+	or content, or a non-object document; ``json.JSONDecodeError`` for malformed
+	JSON; and ``ValueError`` for the ``NaN``, ``Infinity``, or ``-Infinity``
+	constants. A number such as ``1e400`` may parse as infinity.
+	"""
 	_validate_key(key)
 	members, _ = _object_members(content)
 	if all(member[0] != key for member in members):

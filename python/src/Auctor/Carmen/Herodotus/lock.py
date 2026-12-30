@@ -19,6 +19,7 @@ class FileLock:
 
     ## @ingroup python_herodotus
     def __init__(self, path: str | os.PathLike[str], timeout: float | None = None) -> None:
+        """Create a lock for the given sidecar path and default timeout in seconds."""
         target = os.fspath(path)
         if not isinstance(target, str):
             raise TypeError("path must be a str or os.PathLike")
@@ -36,17 +37,25 @@ class FileLock:
     ## @ingroup python_herodotus
     @property
     def locked(self) -> bool:
+        """Return whether this instance currently holds the lock."""
         return self._acquired
 
     ## @brief Return whether this lock was acquired and is still held.
     ## @ingroup python_herodotus
     @property
     def acquired(self) -> bool:
+        """Return whether this instance currently holds the lock."""
         return self._acquired
 
     ## @brief Acquire the lock, optionally waiting up to the timeout.
     ## @ingroup python_herodotus
     def acquire(self, timeout: float | None = None) -> bool:
+        """Acquire the lock, returning False if a timed wait expires.
+
+        None uses the instance timeout; if that is also None, wait without a
+        deadline. An already acquired instance returns True immediately.
+        Other locking and filesystem errors propagate.
+        """
         if self._acquired:
             return True
         if timeout is None:
@@ -104,6 +113,7 @@ class FileLock:
     ## @brief Release this lock if it is held.
     ## @ingroup python_herodotus
     def release(self) -> None:
+        """Release a held lock and close any open stream."""
         stream = self._stream
         if not self._acquired or stream is None:
             if stream is not None:
@@ -126,8 +136,10 @@ class FileLock:
             self._acquired = False
 
     def __enter__(self) -> "FileLock":
+        """Attempt acquisition and return this instance, even on timeout."""
         self.acquire()
         return self
 
     def __exit__(self, exc_type, exc, traceback) -> None:
+        """Release the lock when leaving the context without suppressing errors."""
         self.release()

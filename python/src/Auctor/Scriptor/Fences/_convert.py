@@ -258,12 +258,15 @@ def convert_content(
 	source: FenceFormat | str | None = None,
 	typed: bool = False,
 ) -> str:
-	"""Convert content to the target format, detecting the source when omitted.
+	"""Return content converted to the target, detecting the source when omitted.
+
+	Return the original content when the target is TEXT or the source and
+	target are the same; these paths do not parse or validate the content.
 
 	INI and ENV values are strings, so converting typed JSON data to them is
 	lossy by default. Nested JSON is flattened with ``__`` for ENV and limited
 	to two levels for INI; top-level scalars go in an INI ``DEFAULT`` section.
-	Raise ``UnsupportedOperationError`` when data cannot be represented.
+	XML text and attributes also use markers when ``typed=True``.
 
 	With ``typed=True`` INI and ENV values carry a marker prefix (``int:``,
 	``float:``, ``bool:``, ``null:``, ``json:`` for lists, mappings and
@@ -276,6 +279,14 @@ def convert_content(
 	format converts to TEXT, TEXT converts to any code format, and TEXT holding
 	data converts to the other data formats. Code is never translated between
 	languages or into data formats.
+
+	Raise ``TypeError`` for non-string content, ``ValueError`` for an invalid
+	format name or malformed JSON, JSON Lines, YAML, XML, ENV, or typed marker,
+	and ``configparser.Error`` for malformed INI. Raise ``FormatDetectionError``
+	when a needed source format cannot be detected, ``UnsupportedOperationError``
+	for unsupported conversions or unrepresentable output, and ``ImportError``
+	when YAML parsing or serialization requires unavailable PyYAML. No failure
+	sentinel is returned; other underlying parser errors can also propagate.
 	"""
 	if not isinstance(content, str):
 		raise TypeError("content must be a string")
@@ -308,7 +319,13 @@ def convert_fence(
 	source: FenceFormat | str | None = None,
 	typed: bool = False,
 ) -> Fence:
-	"""Return the fence with its content converted and language tag updated."""
+	"""Return a new fence with converted content and the target language tag.
+
+	Raise ``FormatDetectionError`` when the source cannot be detected. Invalid
+	formats, malformed content, unsupported conversions, and missing PyYAML
+	raise the exceptions documented by ``convert_content``; no failure
+	sentinel is returned.
+	"""
 	target = _format(target)
 	if source is None and target is not FenceFormat.TEXT:
 		source = detect_fence_format(fence)
@@ -320,10 +337,16 @@ def convert_fence(
 
 ## @ingroup python_scriptor_fences
 def convert_fences(text: str, target: FenceFormat | str, *, typed: bool = False) -> str:
-	"""Convert every fence with a detectable format in the text; leave others unchanged.
+	"""Return text with convertible fenced blocks converted to the target format.
 
-	Code fences (and text fences that hold no data) are left as they are unless
-	the target is TEXT.
+	Unknown or already-target fences, code fences when the target is not TEXT,
+	and text fences whose content cannot be detected as data are left unchanged.
+	Text outside fences is preserved, including a missing final newline.
+
+	Raise ``TypeError`` for non-string text and ``ValueError`` for an invalid
+	target. Conversion errors documented by ``convert_content`` propagate,
+	except that failed detection of data in a TEXT fence leaves it unchanged.
+	No failure sentinel is returned.
 	"""
 	target = _format(target)
 	pieces = []

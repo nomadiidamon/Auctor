@@ -23,7 +23,12 @@ def _yaml() -> Any:
 
 ## @ingroup python_scriptor_yaml
 def parse_yaml(content: str) -> Any:
-	"""Parse a single YAML document with the safe loader."""
+	"""Return the safe-loaded value of one YAML document, or None for empty input.
+
+	Raise ``ImportError`` if PyYAML is unavailable and ``ValueError`` for YAML
+	loader errors, including malformed or multiple documents. Other underlying
+	errors propagate; no failure sentinel is returned.
+	"""
 	yaml = _yaml()
 	try:
 		return yaml.safe_load(content)
@@ -33,7 +38,12 @@ def parse_yaml(content: str) -> Any:
 
 ## @ingroup python_scriptor_yaml
 def serialize_yaml(value: Any) -> str:
-	"""Serialize a value as block-style YAML, preserving key order."""
+	"""Return block-style YAML with key order preserved.
+
+	Raise ``ImportError`` if PyYAML is unavailable and
+	``UnsupportedOperationError`` for YAML representer errors. Other underlying
+	errors propagate; no failure sentinel is returned.
+	"""
 	yaml = _yaml()
 	try:
 		text = yaml.safe_dump(value, sort_keys=False, allow_unicode=True, default_flow_style=False)
@@ -44,7 +54,11 @@ def serialize_yaml(value: Any) -> str:
 
 ## @ingroup python_scriptor_yaml
 def looks_like(content: str) -> bool:
-	"""Return True when content parses to a non-empty YAML mapping or sequence."""
+	"""Return True for a non-empty YAML mapping or sequence, otherwise False.
+
+	Return False for invalid YAML or unavailable PyYAML as well as empty or scalar
+	values. Other underlying errors, including invalid input types, can propagate.
+	"""
 	try:
 		_yaml()
 		value = parse_yaml(content)

@@ -42,7 +42,13 @@ def get_value(
 	section: str | None = None,
 	default: Any = None,
 ) -> object:
-	"""Read a config value from content, requiring a section for INI."""
+	"""Return the config value, or ``default`` when the entry is absent.
+
+	Raise ``FormatDetectionError`` if the format is unknown or ambiguous,
+	``ValueError`` for an unsupported hint or a missing INI section. Invalid
+	format-specific names or input types may raise ``ValueError`` or ``TypeError``.
+	JSON decoding errors and ``configparser.Error`` parsing failures also propagate.
+	"""
 	format_value = _resolve_format(content, format_hint, filename)
 	if format_value is ContentFormat.INI:
 		if section is None:
@@ -63,7 +69,15 @@ def set_value(
 	filename: str | None = None,
 	section: str | None = None,
 ) -> str:
-	"""Return content with an existing config value updated."""
+	"""Return new content with an existing config value updated.
+
+	Raise ``KeyError`` if the entry is absent, ``FormatDetectionError`` if the
+	format is unknown or ambiguous, and ``ValueError`` for an unsupported hint,
+	a missing INI section, or an unrepresentable value. Invalid format-specific
+	names or input types may raise ``ValueError`` or ``TypeError``; JSON
+	decoding/serialization errors and ``configparser.Error`` parsing failures also
+	propagate.
+	"""
 	format_value = _resolve_format(content, format_hint, filename)
 	if format_value is ContentFormat.INI:
 		if section is None:
@@ -82,7 +96,15 @@ def add_entry(
 	filename: str | None = None,
 	section: str | None = None,
 ) -> str:
-	"""Return content with a new config entry added."""
+	"""Return new content with an entry added; INI may add a new section.
+
+	Raise ``KeyError`` if the entry already exists, ``FormatDetectionError`` if
+	the format is unknown or ambiguous, and ``ValueError`` for an unsupported
+	hint, a missing INI section, or an unrepresentable value. Invalid
+	format-specific names or input types may raise ``ValueError`` or ``TypeError``;
+	JSON decoding/serialization errors and ``configparser.Error`` parsing failures
+	also propagate.
+	"""
 	format_value = _resolve_format(content, format_hint, filename)
 	if format_value is ContentFormat.INI:
 		if section is None:
@@ -100,7 +122,14 @@ def remove_entry(
 	filename: str | None = None,
 	section: str | None = None,
 ) -> str:
-	"""Return content with an existing config entry removed."""
+	"""Return new content with an existing config entry removed.
+
+	Raise ``KeyError`` if the entry is absent, ``FormatDetectionError`` if the
+	format is unknown or ambiguous, and ``ValueError`` for an unsupported hint,
+	or a missing INI section. Invalid format-specific names or input types may
+	raise ``ValueError`` or ``TypeError``; JSON decoding errors and
+	``configparser.Error`` parsing failures also propagate.
+	"""
 	format_value = _resolve_format(content, format_hint, filename)
 	if format_value is ContentFormat.INI:
 		if section is None:

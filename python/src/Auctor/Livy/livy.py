@@ -35,7 +35,11 @@ _implicit_warned = False
 ## @class Livy
 ## @ingroup python_livy
 class Livy:
-    """A logging/accounting context with instance-specific last-failure state."""
+    """A logging/accounting context with instance-specific last-failure state.
+
+    Construction raises `ValueError` for an empty or non-string name and
+    `TypeError` if `enable_logging` is not a bool.
+    """
 
     ## @ingroup python_livy
     def __init__(
@@ -64,7 +68,11 @@ class Livy:
 
     ## @ingroup python_livy
     def initialize(self, path: Optional[PathLike] = None) -> bool:
-        """Open the log output; safe to call repeatedly."""
+        """Open log output, returning `True` on success or when logging is disabled.
+
+        Return `False` and record a failure if opening the log raises `OSError`.
+        Repeated calls leave an existing handler in place.
+        """
         with self._lock:
             if not self._enable_logging:
                 return True
@@ -90,7 +98,7 @@ class Livy:
 
     ## @ingroup python_livy
     def shutdown(self) -> None:
-        """Flush and close log output; safe to call repeatedly."""
+        """Flush and close log output; record `OSError` failures and allow repeated calls."""
         with self._lock:
             handler, self._handler, self._logger = self._handler, None, None
             if handler is not None:
@@ -111,11 +119,15 @@ class Livy:
     ## @ingroup python_livy
     @property
     def logging_enabled(self) -> bool:
+        """Return whether log output is enabled, regardless of initialization state."""
         return self._enable_logging
 
     ## @ingroup python_livy
     def set_logging_enabled(self, enabled: bool) -> None:
-        """Enable or disable Livy output; disabling closes an active handler."""
+        """Enable or disable output; disabling closes an active handler.
+
+        Raise `TypeError` unless `enabled` is a bool; handler errors can propagate.
+        """
         if not isinstance(enabled, bool):
             raise TypeError("enabled must be a bool")
         with self._lock:
@@ -133,29 +145,31 @@ class Livy:
     ## @ingroup python_livy
     @property
     def log_file(self) -> Optional[Path]:
-        """Return the active log path, or `None` when logging is disabled or not initialized."""
+        """Return the last successfully opened log path, or `None` before one is opened."""
         return self._log_file
 
     # Logging
 
     ## @ingroup python_livy
     def info(self, message: str, **context: Any) -> None:
-        """Log an informational message; invalid message types raise `TypeError`."""
+        """Log an informational message with optional context."""
         self._log(logging.INFO, message, None, context)
 
     ## @brief Log a debug message.
     ## @ingroup python_livy
     def debug(self, message: str, **context: Any) -> None:
+        """Log a debug message with optional context."""
         self._log(logging.DEBUG, message, None, context)
 
     ## @brief Log a warning message.
     ## @ingroup python_livy
     def warning(self, message: str, **context: Any) -> None:
+        """Log a warning with optional context."""
         self._log(logging.WARNING, message, None, context)
 
     ## @ingroup python_livy
     def error(self, message: str, **context: Any) -> None:
-        """Log an error and update instance and category failure state."""
+        """Log an error and update this instance's last-failure state."""
         self._log(logging.ERROR, message, None, context)
 
     ## @ingroup python_livy
@@ -168,6 +182,10 @@ class Livy:
     ## @brief Create a named logging category for this Livy instance.
     ## @ingroup python_livy
     def create_category(self, name: str) -> Category:
+        """Return the cached category for `name`, creating it if needed.
+
+        Raise `ValueError` if `name` is empty or not a string.
+        """
         if not isinstance(name, str) or not name:
             raise ValueError("Category name must be a non-empty string")
         with self._lock:
@@ -179,6 +197,7 @@ class Livy:
     ## @brief Return the most recent failure, optionally for one category.
     ## @ingroup python_livy
     def get_last_failure(self, category: Optional[str] = None) -> Optional[Failure]:
+        """Return the last instance or named-category failure, or `None` if absent."""
         with self._lock:
             if category is not None:
                 return self._category_failures.get(category)

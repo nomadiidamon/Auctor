@@ -42,7 +42,6 @@ class Done(NamedTuple):
     """A successful action result that also carries an affected-item count."""
 
     ## @brief Value returned by the completed action.
-    ## @var value
     ## @ingroup python_herodotus
     value: Any
     ## @brief Number of affected items, when available.

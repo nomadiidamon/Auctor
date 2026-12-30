@@ -77,6 +77,7 @@ class FormatDetection:
 	## @ingroup python_scriptor_contract
 	@property
 	def status(self) -> DetectionStatus:
+		"""Return DETECTED for a format, AMBIGUOUS for candidates, or UNKNOWN otherwise."""
 		if self.format is not None:
 			return DetectionStatus.DETECTED
 		if self.candidates:

@@ -6,7 +6,9 @@
 Auctor Utilities is a standalone Python library for diagnostics, filesystem
 operations, data processing, and terminal interaction. Start with the
 ready-wired `Auctor` object for an application, or compose Livy, Carmen,
-Scriptor, and Stylus as separate components.
+Scriptor, and Stylus as separate components. Auctor takes its name from the
+Latin for "author" or "creator", reflecting its role as a foundation for
+applications that create and work with information.
 
 ## Install
 
@@ -97,6 +99,8 @@ with Auctor(root="project", log_path="auctor.log") as auctor:
 Expected read failures return `None`; expected write failures return `False`.
 Invalid arguments raise `TypeError` or `ValueError`. The outcome is also
 recorded in shared history and, when logging is enabled, Livy.
+
+This example continues from the quickstart above and uses its `Auctor` import:
 
 ```python
 with Auctor(root="project") as auctor:

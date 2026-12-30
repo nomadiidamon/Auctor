@@ -66,6 +66,15 @@ EMBEDDED_TEXT = {
     "scriptor": "interprets and transforms content in memory",
     "stylus": "terminal-facing utility group",
 }
+NAME_ORIGINS = {
+    "python_carmen": "song",
+    "python_cicero": "Marcus Tullius Cicero",
+    "python_herodotus": "Greek historian",
+    "python_livy": "Titus Livius",
+    "python_ovid": "Publius Ovidius Naso",
+    "python_scriptor": "scribe",
+    "python_stylus": "writing instrument",
+}
 PACKAGE_READMES = {
     "python_carmen": ("carmen_readme", "Expected failures return"),
     "python_livy": ("livy_readme", "Livy explains what went wrong"),
@@ -215,6 +224,8 @@ def test_python_doxygen_groups_include_each_component(tmp_path):
             }
             assert (f"{group_id}_{page_id}", title) not in pages
             assert EMBEDDED_TEXT[page_id] in " ".join("".join(compound.itertext()).split())
+            if group in NAME_ORIGINS:
+                assert NAME_ORIGINS[group] in " ".join("".join(compound.itertext()).split())
             html = tmp_path / "html"
             group_html = (html / f"{group_id}.html").read_text(encoding="utf-8")
             assert f'id="{page_id}"' in group_html

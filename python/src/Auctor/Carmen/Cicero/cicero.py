@@ -44,12 +44,15 @@ def _check_codec(encoding: object, errors: object) -> None:
 ## @class Cicero
 ## @ingroup python_cicero
 class Cicero:
-    """Read files all-or-nothing, with a history of every attempt.
+    """Read files all-or-nothing, recording completed operations and expected failures.
 
-    A read returns its content, or `None` after an expected failure; an empty
-    file is `""` or `b""`, never `None`. Text is decoded without newline
-    translation. `root` is path context, not authorization. Invalid arguments
-    raise `TypeError` or `ValueError`, and an unknown encoding raises `LookupError`.
+    Expected filesystem and decoding failures are recorded and return `None`
+    or the caller's `default`. Text is decoded without newline translation.
+    `root` is path context, not authorization. Path, count, and codec validation
+    raises `TypeError` or `ValueError` for invalid inputs and `LookupError` for
+    unknown encodings or error handlers, before an operation is recorded.
+    Config-specific validation may instead be recorded as a failure; unexpected
+    exceptions may propagate.
     """
 
     ## @ingroup python_cicero
@@ -62,6 +65,12 @@ class Cicero:
         errors: Optional[str] = None,
         environment: Optional[Mapping[str, object]] = None,
     ) -> None:
+        """Initialize a reader with optional path, history, logging and codec defaults.
+
+        Codec defaults come from `environment` or the Auctor environment.
+        Invalid root, history, logging or codec settings raise `TypeError` or
+        `ValueError`; unknown codecs or error handlers raise `LookupError`.
+        """
         settings: Mapping[str, Any] = (
             dict(environment) if environment is not None else get_auctor_environment("Carmen.Cicero")
         )
@@ -75,16 +84,19 @@ class Cicero:
     ## @ingroup python_cicero
     @property
     def history(self) -> OperationHistory:
+        """Return the `OperationHistory` used to record this reader's operations."""
         return self._recorder.history
 
     ## @brief Return a snapshot of recorded read operations.
     ## @ingroup python_cicero
     def get_history(self) -> tuple[OperationRecord, ...]:
+        """Return a snapshot of recorded operations, empty when none exist."""
         return self.history.entries()
 
     ## @brief Return the most recently recorded read operation, if any.
     ## @ingroup python_cicero
     def get_last_operation(self) -> Optional[OperationRecord]:
+        """Return the latest operation record, or `None` when none exists."""
         return self.history.last()
 
     ## @ingroup python_cicero
@@ -95,7 +107,12 @@ class Cicero:
         errors: Optional[str] = None,
         max_bytes: Optional[int] = None,
     ) -> Optional[str]:
-        """Return the decoded file, or `None`; a file over `max_bytes` is never truncated."""
+        """Return the decoded file, including `""` for an empty file.
+
+        Return `None` after an expected read or decoding failure, including a
+        file exceeding `max_bytes`; oversized content is never truncated.
+        See `Cicero` for argument validation exceptions.
+        """
         resolved = resolve_path(self._root, path)
         _check_limit(max_bytes)
         enc = self._encoding if encoding is None else encoding
@@ -116,10 +133,12 @@ class Cicero:
         max_bytes: Optional[int] = None,
         keepends: bool = True,
     ) -> Optional[LineReader]:
-        """Read the whole file, then return a `LineReader` over its text, or `None` after a failure.
+        """Read the whole file and return a `LineReader`, or `None` after an expected failure.
 
-        Recorded as one `open_lines` operation. The file is read up front, so
-        reading lines never fails; an empty file gives a reader that is already exhausted.
+        The read is recorded as one operation; an empty file gives an exhausted
+        reader. `keepends` controls whether line endings are retained and must
+        be a bool, otherwise `TypeError` is raised. See `Cicero` for other
+        argument validation exceptions.
         """
         resolved = resolve_path(self._root, path)
         _check_limit(max_bytes)
@@ -136,7 +155,12 @@ class Cicero:
 
     ## @ingroup python_cicero
     def read_bytes(self, path: PathLike, max_bytes: Optional[int] = None) -> Optional[bytes]:
-        """Return the file's bytes, or `None`; a file over `max_bytes` is never truncated."""
+        """Return the file's bytes, including `b""` for an empty file.
+
+        Return `None` after an expected read failure, including a file exceeding
+        `max_bytes`; oversized content is never truncated. See `Cicero` for
+        argument validation exceptions.
+        """
         resolved = resolve_path(self._root, path)
         _check_limit(max_bytes)
 
@@ -146,7 +170,11 @@ class Cicero:
 
     ## @ingroup python_cicero
     def read_chunk(self, path: PathLike, offset: int, size: int) -> Optional[bytes]:
-        """Return up to `size` bytes from `offset`; past the end of the file gives `b""`."""
+        """Return up to `size` bytes from `offset`, or `None` after an expected read failure.
+
+        An offset at or past the end, or a zero size, returns `b""`. See
+        `Cicero` for argument validation exceptions.
+        """
         resolved = resolve_path(self._root, path)
         _check_count(offset, "offset")
         _check_count(size, "size")
@@ -169,7 +197,13 @@ class Cicero:
         max_bytes: Optional[int] = None,
         default: Any = None,
     ) -> Any:
-        """Parse a JSON file, returning `default` after a read or parse failure."""
+        """Return the parsed JSON value, or `default` after an expected read or parse failure.
+
+        A successful JSON `null` also returns `None`. Strict mode rejects the
+        named constants `NaN`, `Infinity`, and `-Infinity`, but a numeric
+        exponent may overflow to infinity. A non-bool `strict` raises
+        `TypeError`; see `Cicero` for other validation exceptions.
+        """
         resolved = resolve_path(self._root, path)
         if not isinstance(strict, bool):
             raise TypeError("strict must be a bool")
@@ -203,7 +237,13 @@ class Cicero:
         max_bytes: Optional[int] = None,
         default: Optional[list[Any]] = None,
     ) -> Optional[list[Any]]:
-        """Parse a JSON Lines file, returning `default` after a read or parse failure."""
+        """Return parsed JSON Lines values, or `default` after an expected read or parse failure.
+
+        Blank lines are ignored. Strict mode rejects the named constants `NaN`,
+        `Infinity`, and `-Infinity`, but a numeric exponent may overflow to
+        infinity. A non-bool `strict` raises `TypeError`; see `Cicero` for other
+        validation exceptions.
+        """
         resolved = resolve_path(self._root, path)
         if not isinstance(strict, bool):
             raise TypeError("strict must be a bool")
@@ -235,7 +275,11 @@ class Cicero:
         max_bytes: Optional[int] = None,
         default: Any = None,
     ) -> Any:
-        """Parse YAML, returning `default` when reading or parsing fails."""
+        """Return the parsed YAML value, or `default` after an expected read or parse failure.
+
+        A missing YAML dependency also returns `default`. See `Cicero` for
+        argument validation exceptions.
+        """
         resolved = resolve_path(self._root, path)
         _check_limit(max_bytes)
         enc = self._encoding if encoding is None else encoding
@@ -265,7 +309,10 @@ class Cicero:
         max_bytes: Optional[int] = None,
         default: Any = None,
     ) -> Any:
-        """Parse XML, returning `default` when reading or parsing fails."""
+        """Return the parsed XML value, or `default` after an expected read or parse failure.
+
+        See `Cicero` for argument validation exceptions.
+        """
         resolved = resolve_path(self._root, path)
         _check_limit(max_bytes)
         enc = self._encoding if encoding is None else encoding
@@ -298,7 +345,14 @@ class Cicero:
         errors: Optional[str] = None,
         max_bytes: Optional[int] = None,
     ) -> Any:
-        """Read a JSON, INI or ENV config value while preserving the source."""
+        """Return a JSON, INI or ENV config value without modifying the source.
+
+        Return `default` for a missing key or an expected read or config failure;
+        a missing key is recorded as a success. Config-specific `TypeError` and
+        `ValueError`, including a missing INI `section`, are recorded failures.
+        Malformed INI may raise `configparser.Error`, which propagates. See
+        `Cicero` for path, limit, and codec validation exceptions.
+        """
         resolved = resolve_path(self._root, path)
         _check_limit(max_bytes)
         enc = self._encoding if encoding is None else encoding

@@ -54,6 +54,7 @@ class FileInfo:
     ## @brief Return this filesystem entry as a plain dictionary.
     ## @ingroup python_herodotus
     def to_dict(self) -> dict[str, Any]:
+        """Return the entry's five fields as a new dictionary."""
         return {
             "size": self.size,
             "modified": self.modified,
@@ -95,6 +96,11 @@ class Herodotus:
         lock: Optional[bool] = None,
         environment: Optional[Mapping[str, object]] = None,
     ) -> None:
+        """Initialize path context, history, logging and optional locking.
+
+        Invalid root, history, livy or lock types raise `TypeError`; an empty
+        root string raises `ValueError`.
+        """
         self._root = validate_root(root)
         settings = dict(environment) if environment is not None else get_auctor_environment("Carmen.Herodotus")
         self._lock = settings.get("LOCK", False) if lock is None else lock
@@ -106,43 +112,63 @@ class Herodotus:
     ## @ingroup python_herodotus
     @property
     def history(self) -> OperationHistory:
+        """Return the operation history used by this instance."""
         return self._recorder.history
 
     ## @brief Return a snapshot of recorded filesystem operations.
     ## @ingroup python_herodotus
     def get_history(self) -> tuple[OperationRecord, ...]:
+        """Return a snapshot of retained operations, oldest first."""
         return self.history.entries()
 
     ## @brief Return the most recently recorded filesystem operation, if any.
     ## @ingroup python_herodotus
     def get_last_operation(self) -> Optional[OperationRecord]:
+        """Return the latest retained operation, or `None` if history is empty."""
         return self.history.last()
 
     ## @brief Remove all recorded filesystem operations.
     ## @ingroup python_herodotus
     def clear_history(self) -> None:
+        """Remove retained operations without resetting their sequence numbers."""
         self.history.clear()
 
     # Discovery
 
-    ## @brief Return whether a path exists, including broken symlinks.
+    ## @brief Return whether a path exists, following symlinks.
     ## @ingroup python_herodotus
     def exists(self, path: PathLike) -> bool:
+        """Return whether the path exists; broken symlinks and expected failures return `False`.
+
+        An invalid path type raises `TypeError`; an empty path raises `ValueError`.
+        """
         return self._predicate("exists", path, lambda p: p.exists())
 
     ## @brief Return whether a path refers to a file.
     ## @ingroup python_herodotus
     def is_file(self, path: PathLike) -> bool:
+        """Return whether the path refers to a file; expected failures return `False`.
+
+        An invalid path type raises `TypeError`; an empty path raises `ValueError`.
+        """
         return self._predicate("is_file", path, lambda p: p.is_file())
 
     ## @brief Return whether a path refers to a directory.
     ## @ingroup python_herodotus
     def is_dir(self, path: PathLike) -> bool:
+        """Return whether the path refers to a directory; expected failures return `False`.
+
+        An invalid path type raises `TypeError`; an empty path raises `ValueError`.
+        """
         return self._predicate("is_dir", path, lambda p: p.is_dir())
 
     ## @brief Return whether a path is a symbolic link.
     ## @ingroup python_herodotus
     def is_symlink(self, path: PathLike) -> bool:
+        """Return whether the path is a symlink; expected failures return `False`.
+
+        An invalid path type raises `TypeError`; an empty path raises `ValueError`.
+        """
         return self._predicate("is_symlink", path, lambda p: p.is_symlink())
 
     ## @ingroup python_herodotus
@@ -177,6 +203,11 @@ class Herodotus:
     ## @brief Return file metadata, or None when the operation fails.
     ## @ingroup python_herodotus
     def stat(self, path: PathLike) -> Optional[FileInfo]:
+        """Return metadata for the path, or `None` on an expected failure.
+
+        Metadata follows symlinks, while `is_symlink` describes the path itself.
+        An invalid path type raises `TypeError`; an empty path raises `ValueError`.
+        """
         resolved = resolve_path(self._root, path)
 
         def action() -> FileInfo:
@@ -196,6 +227,11 @@ class Herodotus:
     ## @brief Create a directory, optionally creating missing parents.
     ## @ingroup python_herodotus
     def make_dir(self, path: PathLike, parents: bool = True, exist_ok: bool = True) -> bool:
+        """Create a directory and return `True`, or `False` on an expected failure.
+
+        `parents` permits missing parents; `exist_ok` permits an existing directory.
+        An invalid path type raises `TypeError`; an empty path raises `ValueError`.
+        """
         resolved = resolve_path(self._root, path)
 
         def action() -> bool:

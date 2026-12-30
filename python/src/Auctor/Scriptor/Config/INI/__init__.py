@@ -49,7 +49,12 @@ def _validate_value(value: str) -> None:
 
 ## @ingroup python_scriptor_config
 def get_value(content: str, section: str, key: str, default: str | None = None) -> str | None:
-	"""Read an option value from an INI section."""
+	"""Return an option value, or ``default`` if the section or option is absent.
+
+	The parser's default-section values are considered. Raise ``ValueError`` for
+	an invalid section or key, ``TypeError`` for non-string content, and
+	``configparser.Error`` if the content cannot be parsed.
+	"""
 	_validate_names(section, key)
 	parser = _parse(content)
 	return parser.get(section, key, fallback=default)
@@ -111,7 +116,13 @@ def _find_option(content: str, section: str, key: str) -> tuple[int, int, re.Mat
 
 ## @ingroup python_scriptor_config
 def set_value(content: str, section: str, key: str, value: str) -> str:
-	"""Replace an existing option value while retaining delimiter and comments."""
+	"""Return new content with an existing option value replaced.
+
+	The delimiter and inline comment are retained. Raise ``KeyError`` if the
+	option is not found in the named section, ``ValueError`` for invalid names
+	or an unrepresentable value, ``TypeError`` for non-string content or value,
+	and ``configparser.Error`` if the content cannot be parsed.
+	"""
 	_validate_names(section, key)
 	_validate_value(value)
 	_parse(content)
@@ -134,7 +145,13 @@ def set_value(content: str, section: str, key: str, value: str) -> str:
 
 ## @ingroup python_scriptor_config
 def add_entry(content: str, section: str, key: str, value: str) -> str:
-	"""Add an option to an existing section or append a new section."""
+	"""Return new content with an option added, appending a section if needed.
+
+	Raise ``KeyError`` if the parser finds the option in the section, including
+	through defaults; ``ValueError`` for invalid names or an unrepresentable
+	value; ``TypeError`` for non-string content or value; and
+	``configparser.Error`` if the content cannot be parsed.
+	"""
 	_validate_names(section, key)
 	_validate_value(value)
 	parser = _parse(content)
@@ -157,7 +174,12 @@ def add_entry(content: str, section: str, key: str, value: str) -> str:
 
 ## @ingroup python_scriptor_config
 def remove_entry(content: str, section: str, key: str) -> str:
-	"""Remove an option line without changing unrelated sections or comments."""
+	"""Return new content with an option and its continuation lines removed.
+
+	Raise ``KeyError`` if the option is not found in the named section,
+	``ValueError`` for invalid names, ``TypeError`` for non-string content, and
+	``configparser.Error`` if the content cannot be parsed.
+	"""
 	_validate_names(section, key)
 	_parse(content)
 	found = _find_option(content, section, key)

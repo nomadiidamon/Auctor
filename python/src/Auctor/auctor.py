@@ -34,6 +34,11 @@ class Auctor:
         history: OperationHistory | None = None,
         enable_logging: bool = True,
     ) -> None:
+        """Create a facade with optional root, logging, environment, and shared services.
+
+        Invalid root, name, logging arguments, or shared services raise TypeError
+        or ValueError. Invalid environment overrides raise ValueError.
+        """
         if not isinstance(name, str) or not name:
             raise ValueError("name must be a non-empty string")
         if not isinstance(enable_logging, bool):
@@ -71,42 +76,47 @@ class Auctor:
     ## @ingroup python_auctor
     @property
     def runtime(self) -> Runtime:
+        """Return this facade's runtime coordinator."""
         return self._runtime
 
     ## @brief Return this object's Livy logger.
     ## @ingroup python_auctor
     @property
     def livy(self) -> Livy:
+        """Return the created or injected Livy logger."""
         return self._livy
 
     ## @brief Return the shared operation history.
     ## @ingroup python_auctor
     @property
     def history(self) -> OperationHistory:
+        """Return the created or injected shared operation history."""
         return self._history
 
     ## @ingroup python_auctor
     @property
     def last_failure(self) -> Failure | None:
-        """Return the Livy failure most recently recorded by this object."""
+        """Return the latest failure recorded by Livy, including shared users."""
         return self._livy.get_last_failure()
 
     ## @ingroup python_auctor
     @property
     def log_file(self) -> Path | None:
-        """Return the initialized Livy log path, or None when logging is disabled."""
+        """Return Livy's last initialized log path, or None before initialization."""
         return self._livy.log_file
 
     ## @brief Return a snapshot of the effective environment settings.
     ## @ingroup python_auctor
     @property
     def environment(self) -> Mapping[str, object]:
+        """Return a read-only snapshot of the effective environment."""
         return self._runtime.get_auctor_environment()
 
     ## @brief Return the lazily initialized Cicero reader.
     ## @ingroup python_auctor
     @property
     def cicero(self) -> Cicero:
+        """Return the Cicero reader, creating it on first access."""
         if self._cicero is None:
             settings = self._runtime.get_auctor_environment("Carmen.Cicero")
             self._cicero = Cicero(
@@ -121,6 +131,7 @@ class Auctor:
     ## @ingroup python_auctor
     @property
     def ovid(self) -> Ovid:
+        """Return the Ovid writer, creating it on first access."""
         if self._ovid is None:
             settings = self._runtime.get_auctor_environment("Carmen.Ovid")
             self._ovid = Ovid(
@@ -135,6 +146,7 @@ class Auctor:
     ## @ingroup python_auctor
     @property
     def herodotus(self) -> Herodotus:
+        """Return the Herodotus filesystem utility, creating it on first access."""
         if self._herodotus is None:
             settings = self._runtime.get_auctor_environment("Carmen.Herodotus")
             self._herodotus = Herodotus(
@@ -149,12 +161,14 @@ class Auctor:
     ## @ingroup python_auctor
     @property
     def scriptor(self):
+        """Return the Scriptor utility namespace."""
         return Scriptor
 
     ## @brief Return the Stylus utility namespace.
     ## @ingroup python_auctor
     @property
     def stylus(self):
+        """Return the Stylus utility namespace."""
         return Stylus
 
     ## @ingroup python_auctor
@@ -181,11 +195,14 @@ class Auctor:
     ## @brief Return whether this Auctor object has been started.
     ## @ingroup python_auctor
     def is_started(self) -> bool:
+        """Return whether this facade has been started."""
         return self._started
 
     def __enter__(self) -> "Auctor":
+        """Attempt to start the facade and return it, even if start returns False."""
         self.start()
         return self
 
     def __exit__(self, exc_type, exc_value, traceback) -> None:
+        """Stop the facade without suppressing an exception from the context."""
         self.stop()

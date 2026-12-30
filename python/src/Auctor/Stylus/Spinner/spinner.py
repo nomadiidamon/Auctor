@@ -57,6 +57,9 @@ class Spinner:
 
     Frames, stop frame and final message can be changed at any time; a running spinner
     picks up new frames on its next tick, the others on the next stop.
+    Construction raises `ValueError` for a nonpositive interval, an empty or
+    invalid frame sequence, or a stop frame or final message that is neither a
+    string nor `None`. Non-iterable frames can raise `TypeError`.
     """
 
     ## @ingroup python_stylus_spinner
@@ -99,12 +102,14 @@ class Spinner:
     ## @ingroup python_stylus_spinner
     @property
     def frames(self) -> tuple[str, ...]:
+        """Return the frame tuple; assigning invalid or empty frames raises `ValueError`."""
         return self._frames
 
     ## @brief Get or set the animation frames used by the spinner.
     ## @ingroup python_stylus_spinner
     @frames.setter
     def frames(self, value: Sequence[str]) -> None:
+        """Set a non-empty sequence of strings; invalid frames raise `ValueError`."""
         validated = _validate_frames(value)
         with self._state:
             self._frames = validated
@@ -113,30 +118,35 @@ class Spinner:
     ## @ingroup python_stylus_spinner
     @property
     def stop_frame(self) -> str | None:
+        """Return the optional stop frame; invalid assignments raise `ValueError`."""
         return self._stop_frame
 
     ## @brief Get or set the text displayed when the spinner stops.
     ## @ingroup python_stylus_spinner
     @stop_frame.setter
     def stop_frame(self, value: str | None) -> None:
+        """Set the stop frame to a string or `None`, or raise `ValueError`."""
         self._stop_frame = _validate_optional_text(value, "stop_frame")
 
     ## @brief Get or set the message displayed after the spinner stops.
     ## @ingroup python_stylus_spinner
     @property
     def final_message(self) -> str | None:
+        """Return the optional final message; invalid assignments raise `ValueError`."""
         return self._final_message
 
     ## @brief Get or set the message displayed after the spinner stops.
     ## @ingroup python_stylus_spinner
     @final_message.setter
     def final_message(self, value: str | None) -> None:
+        """Set the final message to a string or `None`, or raise `ValueError`."""
         self._final_message = _validate_optional_text(value, "final_message")
 
     ## @brief Return the current spinner message.
     ## @ingroup python_stylus_spinner
     @property
     def message(self) -> str:
+        """Return the current spinner message."""
         return self._message
 
     # -- state ---------------------------------------------------------
@@ -144,6 +154,7 @@ class Spinner:
     ## @brief Return whether the spinner thread is active.
     ## @ingroup python_stylus_spinner
     def is_running(self) -> bool:
+        """Return `True` while the spinner worker thread is alive."""
         thread = self._thread
         return thread is not None and thread.is_alive()
 
@@ -161,6 +172,7 @@ class Spinner:
     ## @brief Change the spinner message while it is running.
     ## @ingroup python_stylus_spinner
     def update(self, message: str) -> None:
+        """Set the message for subsequent frames, whether running or stopped."""
         with self._state:
             self._message = message
 
@@ -185,7 +197,9 @@ class Spinner:
         """Stop and clear the line, then write the stop frame and final message if any.
 
         `final_message` overrides the configured one for this call; `{elapsed}` in it is
-        replaced by the total time spun. Does nothing if not running.
+        replaced by the total time spun. Does nothing if no worker is registered. If
+        the worker remains blocked past the join timeout, leave it and the line alone.
+        Stream `OSError` and `ValueError` during final output are suppressed.
         """
         with self._lifecycle:
             thread = self._thread

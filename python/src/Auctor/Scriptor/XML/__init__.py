@@ -71,7 +71,13 @@ def parse_xml(content: str, *, decode: Callable[[str], Any] | None = None) -> di
 	"""Parse an XML document into ``{root_tag: value}``.
 
 	DOCTYPE and ENTITY declarations are rejected. ``decode`` converts each text
-	and attribute string; the default keeps strings.
+	and attribute string; the default keeps strings and maps empty leaf elements
+	without attributes to ``None``. With ``decode``, those leaves are passed to it
+	as ``""``.
+
+	Raise ``ValueError`` for rejected declarations or malformed XML, wrapping
+	``xml.etree.ElementTree.ParseError`` for malformed XML. Invalid input types
+	and exceptions from ``decode`` propagate; no failure sentinel is returned.
 	"""
 	if _DECLARATIONS.search(content):
 		raise ValueError("XML DOCTYPE and ENTITY declarations are not supported")
@@ -123,7 +129,14 @@ def serialize_xml(data: Any, *, encode: Callable[[Any], str] | None = None) -> s
 	A mapping with one non-list entry supplies the root element; any other value
 	is wrapped in ``<root>`` (lists become ``<item>`` children). ``encode``
 	converts scalars to text; the default writes ``true``/``false`` and leaves
-	``None`` as an empty element.
+	``None`` as an empty element. Return the XML string with a trailing newline.
+
+	Raise ``UnsupportedOperationError`` for element or attribute names that do
+	not match ``[A-Za-z_][\\w.\\-]*``, unsupported scalar values, nested lists as
+	mapping children, or characters XML cannot represent. This name check is not
+	complete XML name validation and may allow invalid XML names.
+	Exceptions from ``encode`` and invalid callback results propagate; no failure
+	sentinel is returned.
 	"""
 	if isinstance(data, Mapping) and len(data) == 1:
 		((tag, value),) = data.items()
@@ -140,7 +153,11 @@ def serialize_xml(data: Any, *, encode: Callable[[Any], str] | None = None) -> s
 
 ## @ingroup python_scriptor_xml
 def looks_like(content: str) -> bool:
-	"""Return True when content is a well-formed XML document."""
+	"""Return whether content is accepted as XML, or False for invalid XML.
+
+	DOCTYPE and ENTITY declarations are rejected even if otherwise well-formed.
+	Invalid input types can raise instead of returning False.
+	"""
 	if not content.lstrip().startswith("<"):
 		return False
 	try:

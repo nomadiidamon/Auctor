@@ -1,8 +1,9 @@
-@mainpage Auctor
+Auctor, from the Latin for "author" or "creator", is a standalone utility
+library for diagnostics, filesystem operations, data processing, and terminal
+interaction. The name reflects its role as a foundation for applications that
+create and work with information.
 
-Auctor is a standalone utility library for diagnostics, filesystem operations,
-data processing, and terminal interaction. Use one ready-wired `Auctor` object
-for normal applications, or compose its Livy, Carmen, Scriptor, and Stylus
+Use one ready-wired `Auctor` object for normal applications, or compose its Livy, Carmen, Scriptor, and Stylus
 components independently.
 
 Auctor was developed by extracting common logic from [Domus-AI](https://github.com/nomadiidamon/Domus-AI), but it has no dependency on that project or its application-specific policies.

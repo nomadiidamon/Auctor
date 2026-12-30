@@ -62,7 +62,11 @@ class Runtime:
     def initialize_auctor(
         self, environment_overrides: Mapping[str, EnvironmentValue] | None = None
     ) -> None:
-        """Load declared defaults once and apply any supplied in-memory overrides."""
+        """Load defaults once, apply supplied overrides, and return None.
+
+        Invalid override mappings, dotted keys, or non-scalar values raise
+        ValueError. Errors raised by a defaults provider propagate to the caller.
+        """
         with self._lock:
             if not self._initialized:
                 providers = (
@@ -87,12 +91,17 @@ class Runtime:
     ## @brief Return whether this Runtime has initialized its environment.
     ## @ingroup python_runtime
     def is_auctor_initialized(self) -> bool:
+        """Return True if settings are initialized, otherwise False."""
         with self._lock:
             return self._initialized
 
     ## @ingroup python_runtime
     def get_auctor_environment(self, namespace: str | None = None) -> Mapping[str, EnvironmentValue]:
-        """Return a read-only snapshot, optionally with a namespace prefix removed."""
+        """Return a read-only snapshot, initializing defaults if needed.
+
+        A namespace filters matching keys and removes their prefix; an unknown
+        namespace returns an empty mapping. Provider errors propagate.
+        """
         self.initialize_auctor()
         with self._lock:
             if namespace is None:
@@ -108,12 +117,18 @@ class Runtime:
 
     ## @ingroup python_runtime
     def set_auctor_environment_value(self, key: str, value: EnvironmentValue) -> None:
-        """Set or add one Auctor-owned value without changing process environment state."""
+        """Set one in-memory value and return None.
+
+        An invalid dotted key or non-scalar value raises ValueError.
+        """
         self.update_auctor_environment({key: value})
 
     ## @ingroup python_runtime
     def update_auctor_environment(self, values: Mapping[str, EnvironmentValue]) -> None:
-        """Apply in-memory overrides, which take precedence over package defaults."""
+        """Apply overrides over package defaults and return None.
+
+        A non-mapping, invalid dotted key, or non-scalar value raises ValueError.
+        """
         validated = _validate_overrides(values)
         self.initialize_auctor()
         with self._lock:
@@ -129,34 +144,57 @@ _runtime = Runtime()
 def initialize_auctor(
     environment_overrides: Mapping[str, EnvironmentValue] | None = None,
 ) -> None:
+    """Initialize shared defaults and apply overrides, returning None.
+
+    Repeated calls retain existing settings. Invalid override mappings, dotted
+    keys, or non-scalar values raise ValueError.
+    """
     _runtime.initialize_auctor(environment_overrides)
 
 
 ## @brief Clear the shared Auctor environment.
 ## @ingroup python_runtime
 def shutdown_auctor() -> None:
+    """Clear the shared settings and overrides, returning None.
+
+    Repeated calls are safe; the next access initializes defaults again.
+    """
     _runtime.shutdown_auctor()
 
 
 ## @brief Return whether this Runtime has initialized its environment.
 ## @ingroup python_runtime
 def is_auctor_initialized() -> bool:
+    """Return True if the shared Runtime is initialized, otherwise False."""
     return _runtime.is_auctor_initialized()
 
 
 ## @brief Return a snapshot of Auctor environment settings.
 ## @ingroup python_runtime
 def get_auctor_environment(namespace: str | None = None) -> Mapping[str, EnvironmentValue]:
+    """Return a read-only settings snapshot, initializing defaults if needed.
+
+    When namespace is supplied, return matching keys without its prefix; an
+    unknown namespace produces an empty mapping. Existing snapshots do not change.
+    """
     return _runtime.get_auctor_environment(namespace)
 
 
 ## @brief Set one in-memory Auctor environment value.
 ## @ingroup python_runtime
 def set_auctor_environment_value(key: str, value: EnvironmentValue) -> None:
+    """Set one shared override and return None.
+
+    An invalid dotted key or non-scalar value raises ValueError.
+    """
     _runtime.set_auctor_environment_value(key, value)
 
 
 ## @brief Apply multiple in-memory Auctor environment overrides.
 ## @ingroup python_runtime
 def update_auctor_environment(values: Mapping[str, EnvironmentValue]) -> None:
+    """Apply shared overrides and return None.
+
+    A non-mapping, invalid dotted key, or non-scalar value raises ValueError.
+    """
     _runtime.update_auctor_environment(values)

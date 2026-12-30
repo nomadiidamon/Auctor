@@ -57,7 +57,11 @@ def serialize_json_lines(values: Iterable[Any], *, strict: bool = False) -> str:
 
 ## @ingroup python_scriptor_json
 def get_pair(mapping: Mapping[Any, Any], key: Any) -> tuple[Any, Any] | None:
-	"""Return the key/value pair for key, or None when key is absent."""
+	"""Return (key, value), or None when key is absent.
+
+	For a dict, an unhashable key raises TypeError. Exceptions from the
+	underlying mapping propagate.
+	"""
 	if key not in mapping:
 		return None
 	return key, mapping[key]
@@ -65,13 +69,20 @@ def get_pair(mapping: Mapping[Any, Any], key: Any) -> tuple[Any, Any] | None:
 
 ## @ingroup python_scriptor_json
 def get_value(mapping: Mapping[Any, Any], key: Any, default: Any = None) -> Any:
-	"""Return the value for key, or default when key is absent."""
+	"""Return the value for key, or default when key is absent.
+
+	For a dict, an unhashable key raises TypeError. Exceptions from the
+	underlying mapping propagate.
+	"""
 	return mapping.get(key, default)
 
 
 ## @ingroup python_scriptor_json
 def get_key(mapping: Mapping[Any, Any], value: Any, default: Any = None) -> Any:
-	"""Return the first key matching value, or default when none matches."""
+	"""Return the first key whose value equals value, or default if none matches.
+
+	Exceptions from the mapping or value comparisons propagate.
+	"""
 	for key, candidate in mapping.items():
 		if candidate == value:
 			return key
@@ -80,13 +91,22 @@ def get_key(mapping: Mapping[Any, Any], value: Any, default: Any = None) -> Any:
 
 ## @ingroup python_scriptor_json
 def set_value(mapping: MutableMapping[Any, Any], key: Any, value: Any) -> None:
-	"""Set or replace the value associated with key in place."""
+	"""Set or replace key's value in place and return None.
+
+	For a dict, an unhashable key raises TypeError. Exceptions from the
+	underlying mapping propagate.
+	"""
 	mapping[key] = value
 
 
 ## @ingroup python_scriptor_json
 def set_key(mapping: MutableMapping[Any, Any], key: Any, new_key: Any) -> None:
-	"""Rename key in place, raising KeyError if key is absent or new_key exists."""
+	"""Rename key in place and return None; an equal new_key is a no-op.
+
+	Raise KeyError if key is absent or a different new_key already exists.
+	For a dict, an unhashable key raises TypeError. Exceptions from the
+	underlying mapping propagate.
+	"""
 	if key not in mapping:
 		raise KeyError(key)
 	if key == new_key:
@@ -99,7 +119,11 @@ def set_key(mapping: MutableMapping[Any, Any], key: Any, new_key: Any) -> None:
 
 ## @ingroup python_scriptor_json
 def add_entry(mapping: MutableMapping[Any, Any], key: Any, value: Any) -> None:
-	"""Add a key/value pair, raising KeyError rather than replacing an entry."""
+	"""Add a key/value pair in place and return None.
+
+	Raise KeyError if key already exists. For a dict, an unhashable key raises
+	TypeError. Exceptions from the underlying mapping propagate.
+	"""
 	if key in mapping:
 		raise KeyError(key)
 	mapping[key] = value
@@ -107,7 +131,11 @@ def add_entry(mapping: MutableMapping[Any, Any], key: Any, value: Any) -> None:
 
 ## @ingroup python_scriptor_json
 def add_entries(mapping: MutableMapping[Any, Any], entries: Mapping[Any, Any]) -> None:
-	"""Add multiple pairs in place; reject existing keys before modifying mapping."""
+	"""Add entries in place and return None.
+
+	Raise KeyError for a conflicting key before updating the mapping. Exceptions
+	from key-set operations or the underlying mappings propagate.
+	"""
 	duplicates = mapping.keys() & entries.keys()
 	if duplicates:
 		raise KeyError(next(iter(duplicates)))
@@ -116,13 +144,22 @@ def add_entries(mapping: MutableMapping[Any, Any], entries: Mapping[Any, Any]) -
 
 ## @ingroup python_scriptor_json
 def remove_entry(mapping: MutableMapping[Any, Any], key: Any) -> Any:
-	"""Remove and return a value, raising KeyError if key is absent."""
+	"""Remove key in place and return its value.
+
+	Raise KeyError if key is absent. For a dict, an unhashable key raises
+	TypeError. Exceptions from the underlying mapping propagate.
+	"""
 	return mapping.pop(key)
 
 
 ## @ingroup python_scriptor_json
 def remove_entries(mapping: MutableMapping[Any, Any], keys: Iterable[Any]) -> dict[Any, Any]:
-	"""Remove distinct keys and return their values; validate all keys first."""
+	"""Remove distinct keys in place and return a dict of their former values.
+
+	Raise KeyError for the first missing key before removing any entries, or
+	TypeError if a requested key is unhashable. Exceptions from the iterable or
+	underlying mapping propagate.
+	"""
 	keys_to_remove = list(dict.fromkeys(keys))
 	missing = [key for key in keys_to_remove if key not in mapping]
 	if missing:
@@ -186,7 +223,13 @@ def _pointer_parent(document: Any, tokens: list[str]) -> Any:
 
 ## @ingroup python_scriptor_json
 def get_pointer(document: Any, pointer: str) -> Any:
-	"""Return the value addressed by an RFC 6901 JSON Pointer."""
+	"""Return the value addressed by an RFC 6901 JSON Pointer.
+
+	The empty pointer returns document. Raise TypeError for a non-string pointer
+	or traversal through a non-container, ValueError for invalid pointer syntax,
+	escapes or array indices, KeyError for a missing mapping key, and IndexError
+	for an out-of-range array index. Mapping exceptions also propagate.
+	"""
 	value = document
 	for token in _pointer_tokens(pointer):
 		value = _pointer_get_child(value, token)
@@ -195,7 +238,14 @@ def get_pointer(document: Any, pointer: str) -> Any:
 
 ## @ingroup python_scriptor_json
 def set_pointer(document: Any, pointer: str, value: Any) -> Any:
-	"""Replace an existing value at pointer; root replacement returns value."""
+	"""Replace an existing value and return the modified document.
+
+	The empty pointer returns value as the new root without modifying document.
+	Raise TypeError for a non-string pointer, invalid traversal or a non-mutable
+	parent; ValueError for invalid pointer syntax, escapes or array indices;
+	KeyError for a missing mapping key; and IndexError for an out-of-range array
+	index. Exceptions from underlying mappings propagate.
+	"""
 	tokens = _pointer_tokens(pointer)
 	if not tokens:
 		return value
@@ -214,7 +264,15 @@ def set_pointer(document: Any, pointer: str, value: Any) -> Any:
 
 ## @ingroup python_scriptor_json
 def add_pointer(document: Any, pointer: str, value: Any) -> Any:
-	"""Add a value at pointer; root replacement returns value."""
+	"""Add a value and return the modified document.
+
+	The empty pointer returns value as the new root without modifying document.
+	A mapping key is added or replaced; a list index inserts, including at the
+	end, and '-' appends. Raise TypeError for a non-string pointer, invalid
+	traversal or a non-mutable parent; ValueError for invalid pointer syntax,
+	escapes or array indices; KeyError for a missing ancestor mapping key; and
+	IndexError for an out-of-range array index. Mapping exceptions propagate.
+	"""
 	tokens = _pointer_tokens(pointer)
 	if not tokens:
 		return value
@@ -234,7 +292,13 @@ def add_pointer(document: Any, pointer: str, value: Any) -> Any:
 
 ## @ingroup python_scriptor_json
 def remove_pointer(document: Any, pointer: str) -> Any:
-	"""Remove and return the value at pointer; the document root cannot be removed."""
+	"""Remove and return the value at pointer, modifying document in place.
+
+	Raise ValueError for the empty pointer, invalid pointer syntax, escapes or
+	array indices; TypeError for a non-string pointer, invalid traversal or a
+	non-mutable parent; KeyError for a missing mapping key; and IndexError for an
+	out-of-range array index. Exceptions from underlying mappings propagate.
+	"""
 	tokens = _pointer_tokens(pointer)
 	if not tokens:
 		raise ValueError("cannot remove the document root")

@@ -120,15 +120,12 @@ class Fence:
 	"""
 
 	## @brief Character used to open and close the fence.
-	## @var marker
 	## @ingroup python_scriptor_fences
 	marker: str
 	## @brief Number of repeated marker characters.
-	## @var length
 	## @ingroup python_scriptor_fences
 	length: int
 	## @brief Fence info string following the opening marker.
-	## @var info
 	## @ingroup python_scriptor_fences
 	info: str
 	## @brief Fence body with opening indentation removed.
