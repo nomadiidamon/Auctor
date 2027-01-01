@@ -4,12 +4,12 @@
 
 from __future__ import annotations
 
+import contextlib
 import errno
 import os
+import secrets
 import shutil
 import stat as stat_module
-import secrets
-import contextlib
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path

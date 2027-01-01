@@ -1,4 +1,5 @@
 """Clean Python artifacts for every Stylus submodule."""
+
 import subprocess
 import sys
 from pathlib import Path

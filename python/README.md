@@ -15,6 +15,11 @@ applications that create and work with information.
 The distribution is named `auctor-utils`; import it as `Auctor`. Python 3.10 or
 newer is required.
 
+The 0.4.5 release on PyPI predates the ready-wired `Auctor` object used in the
+examples below. Until the next release, install from a clone of the
+[repository](https://github.com/nomadiidamon/Auctor) by running
+`python -m pip install ./python` from its root.
+
 ### Windows
 
 ```powershell
@@ -42,7 +47,7 @@ Create and activate a virtual environment, then install the package inside it.
 
 Windows PowerShell:
 
-```sh
+```powershell
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install auctor-utils
@@ -67,8 +72,6 @@ python -m pip install auctor-utils
 ```python
 from Auctor import __version__
 ```
-
-Python 3.10 or newer is required.
 
 ## Quickstart
 
@@ -105,7 +108,7 @@ This example continues from the quickstart above and uses its `Auctor` import:
 ```python
 with Auctor(root="project") as auctor:
     missing = auctor.cicero.read_text("missing.txt")
-    print(missing)                              # None
+    print(missing)  # None
     print(auctor.history.last().outcome.value)  # not_found
 ```
 

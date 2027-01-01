@@ -1,11 +1,11 @@
 """Check checked-in versions against the project metadata."""
 
 import ast
-from configparser import ConfigParser, Error as ConfigError
-from pathlib import Path
 import re
 import sys
-
+from configparser import ConfigParser
+from configparser import Error as ConfigError
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 

@@ -17,9 +17,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Public Python API docstring regression coverage verifies that classes and functions document their public purpose and, when annotated, return and exception behavior.
 - Tests that execute the Python quickstart and failure examples shown in both READMEs.
 - A `py.typed` marker, a `mypy` configuration, and `mypy` in the `dev` extra.
+- Ruff linting and formatting, configured in `ruff.toml` and included in the `dev` extra. `tools/lint.py` lists the files that need adjustment or fixes them with `--fix`; CI and a new pre-commit hook run the check.
+- `tools/tasks.py`, the shared commands for the build, documentation and test workflows and the pre-commit hooks.
+- CI tests that run the README virtual-environment install commands against the checkout, and tests for every README Python block.
 - A `tests.yml` workflow that runs the suite and examples on the latest Ubuntu, Windows and macOS images with Python 3.10 to 3.14, once without PyYAML, plus a `mypy` job, on every push and pull request. It annotates failures, writes a job summary through `tools/ci_report.py`, and has a C++ job that starts running once `cpp/premake5.lua` exists.
 
 ### Changed
+- Documentation generation removes Doxygen's repeated section anchors, clearing the duplicate-reference warnings from the PDF build.
+- All Python files are formatted with Ruff using space indentation and a 120 character line limit.
+- Pre-commit hooks pick one Python 3.10+ interpreter, preferring an activated virtual environment, and run the tests when documentation, workflow, hook or tool files are staged too. Reinstall the hooks to pick up the changes.
+- The encoding check also covers `.dox`, `.pyw` and `.markdown` files and the root documentation files, and is the same locally and in CI.
+- The READMEs state that the PyPI 0.4.5 release predates the `Auctor` object and explain how to install from a clone.
 - Clarified the classical and Latin-inspired component names and how they relate to each component's responsibilities.
 - Expanded Python API docstrings and linked illustrative snippets to runnable examples, including clarification that diagnostic errors can contain source excerpts.
 - Completed the A1 public-reference docstring audit: return values and success/failure sentinels are explicit across the facade, Runtime, Carmen, Scriptor, Livy, and Stylus APIs.

@@ -1,4 +1,8 @@
-"""Run every Auctor Python example (Auctor, Runtime, Livy, Carmen, Scriptor, Stylus); the exit code is nonzero if any module fails."""
+"""Run every Auctor Python example (Auctor, Runtime, Livy, Carmen, Scriptor, Stylus).
+
+The exit code is nonzero if any module fails.
+"""
+
 import subprocess
 import sys
 from pathlib import Path

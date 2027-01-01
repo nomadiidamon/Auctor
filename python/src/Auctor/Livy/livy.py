@@ -222,8 +222,7 @@ class Livy:
                 _implicit_warned = True
             if first:
                 warnings.warn(
-                    "Livy used without explicit initialization; call initialize() "
-                    "for deterministic lifecycle control.",
+                    "Livy used without explicit initialization; call initialize() for deterministic lifecycle control.",
                     RuntimeWarning,
                     stacklevel=4,
                 )

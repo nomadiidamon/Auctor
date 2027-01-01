@@ -1,4 +1,5 @@
 """Uninstall the editable Auctor package, then clean artifacts; then delegate to each component's clean tool."""
+
 import argparse
 import subprocess
 import sys
@@ -11,8 +12,9 @@ CLEAN_TOOLS = ["Auctor", "Runtime", "Livy", "Carmen", "Scriptor", "Stylus"]
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dry-run", action="store_true",
-                        help="only list what would be removed; no uninstall, no prompt")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="only list what would be removed; no uninstall, no prompt"
+    )
     parser.add_argument("-y", "--yes", action="store_true", help="skip the confirmation prompt")
     args = parser.parse_args()
 

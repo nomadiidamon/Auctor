@@ -18,11 +18,13 @@ from .history import EditReport, OperationHistory, OperationOutcome
 ## @ingroup python_herodotus
 T = TypeVar("T")
 
-_WARNING_OUTCOMES = frozenset({
-    OperationOutcome.NOT_FOUND,
-    OperationOutcome.NO_MATCH,
-    OperationOutcome.LOCKED,
-})
+_WARNING_OUTCOMES = frozenset(
+    {
+        OperationOutcome.NOT_FOUND,
+        OperationOutcome.NO_MATCH,
+        OperationOutcome.LOCKED,
+    }
+)
 
 
 ## @class OperationFailed
@@ -147,21 +149,15 @@ class Recorder:
             count = None
             if isinstance(result, Done):
                 result, count = result
-            self.history.record(
-                operation, self.component, path, OperationOutcome.SUCCEEDED, target=target, count=count
-            )
+            self.history.record(operation, self.component, path, OperationOutcome.SUCCEEDED, target=target, count=count)
             if report is not None:
                 report.outcome, report.count = OperationOutcome.SUCCEEDED, count
             return result
 
-        self.history.record(
-            operation, self.component, path, outcome, target=target, error=error
-        )
+        self.history.record(operation, self.component, path, outcome, target=target, error=error)
         if report is not None:
             report.outcome, report.count = outcome, None
         if log and self._category is not None:
-            log_method = (
-                self._category.warning if outcome in _WARNING_OUTCOMES else self._category.error
-            )
+            log_method = self._category.warning if outcome in _WARNING_OUTCOMES else self._category.error
             log_method(f"{operation} failed ({outcome.value}): {error}", path=str(path))
         return failure

@@ -9,13 +9,13 @@ from pathlib import Path
 from typing import Mapping
 
 from . import Scriptor, Stylus
+from .Carmen._contract import validate_root
 from .Carmen.Cicero import Cicero
 from .Carmen.Herodotus import Herodotus, OperationHistory
 from .Carmen.Ovid import Ovid
 from .environment import EnvironmentValue
 from .Livy import Failure, Livy
 from .Runtime import Runtime
-from .Carmen._contract import validate_root
 
 
 ## @class Auctor
@@ -60,11 +60,7 @@ class Auctor:
             self._livy.set_logging_enabled(enable_logging)
 
         history_environment = self._runtime.get_auctor_environment("Carmen.Herodotus")
-        self._history = (
-            history
-            if history is not None
-            else OperationHistory(environment=history_environment)
-        )
+        self._history = history if history is not None else OperationHistory(environment=history_environment)
 
         self._enable_logging = enable_logging
         self._started = False

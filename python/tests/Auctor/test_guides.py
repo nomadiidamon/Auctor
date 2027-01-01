@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pytest
 
-
 REPO_ROOT = Path(__file__).resolve().parents[3]
 GUIDES = REPO_ROOT / "examples" / "python" / "guides"
 SRC_DIR = REPO_ROOT / "python" / "src"

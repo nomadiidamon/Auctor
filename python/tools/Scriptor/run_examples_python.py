@@ -1,4 +1,5 @@
 """Run the Scriptor Python-recognition examples."""
+
 import sys
 from pathlib import Path
 

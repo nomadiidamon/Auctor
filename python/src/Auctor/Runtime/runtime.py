@@ -30,11 +30,7 @@ def _validate_overrides(values: Mapping[str, EnvironmentValue]) -> dict[str, Env
         raise ValueError("environment overrides must be a mapping")
     result: dict[str, EnvironmentValue] = {}
     for key, value in values.items():
-        if (
-            not isinstance(key, str)
-            or key.count(".") < 1
-            or any(not part for part in key.split("."))
-        ):
+        if not isinstance(key, str) or key.count(".") < 1 or any(not part for part in key.split(".")):
             raise ValueError("environment override keys must be non-empty dotted names")
         if not isinstance(value, (str, int, float, bool, type(None))):
             raise ValueError(f"environment override for {key!r} must be a scalar")
@@ -59,9 +55,7 @@ class Runtime:
         self._overrides: dict[str, EnvironmentValue] = {}
 
     ## @ingroup python_runtime
-    def initialize_auctor(
-        self, environment_overrides: Mapping[str, EnvironmentValue] | None = None
-    ) -> None:
+    def initialize_auctor(self, environment_overrides: Mapping[str, EnvironmentValue] | None = None) -> None:
         """Load defaults once, apply supplied overrides, and return None.
 
         Invalid override mappings, dotted keys, or non-scalar values raise
@@ -69,11 +63,7 @@ class Runtime:
         """
         with self._lock:
             if not self._initialized:
-                providers = (
-                    self._providers
-                    if self._providers is not None
-                    else _default_providers()
-                )
+                providers = self._providers if self._providers is not None else _default_providers()
                 defaults = EnvironmentDefaults.aggregate(provider() for provider in providers)
                 self._values = dict(defaults)
                 self._initialized = True
@@ -108,11 +98,7 @@ class Runtime:
                 snapshot = dict(self._values)
             else:
                 prefix = f"{namespace}."
-                snapshot = {
-                    key[len(prefix):]: value
-                    for key, value in self._values.items()
-                    if key.startswith(prefix)
-                }
+                snapshot = {key[len(prefix) :]: value for key, value in self._values.items() if key.startswith(prefix)}
             return MappingProxyType(snapshot)
 
     ## @ingroup python_runtime

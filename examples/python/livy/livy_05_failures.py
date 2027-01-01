@@ -33,8 +33,10 @@ with tempfile.TemporaryDirectory() as tmp:
     # Per category: each keeps its own last failure.
     print("filesystem:", filesystem.get_last_failure().message)
     print("importer:", importer.get_last_failure().level)
-    print("same as app.get_last_failure('Filesystem'):",
-          app.get_last_failure("Filesystem") is filesystem.get_last_failure())
+    print(
+        "same as app.get_last_failure('Filesystem'):",
+        app.get_last_failure("Filesystem") is filesystem.get_last_failure(),
+    )
 
     # Failure is a frozen record; to_dict() gives a plain dictionary.
     print(last.to_dict()["category"])

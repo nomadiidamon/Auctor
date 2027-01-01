@@ -1,4 +1,5 @@
 """Run the Auctor root environment tests; extra arguments are passed to pytest."""
+
 import os
 import subprocess
 import sys

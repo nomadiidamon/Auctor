@@ -6,9 +6,30 @@ The language tag is trusted first, case-insensitively, and wins over what the co
 from Auctor.Scriptor.Fences import detect_fence_format, find_fences
 
 tags = [
-    "json", "jsonl", "ndjson", "ini", "cfg", "env", "dotenv", "yaml", "yml", "xml",
-    "text", "txt", "plain", "plaintext", "python", "py", "python3", "cpp", "c++", "h", "lua",
-    "JSON", "Python", "unknowntag",
+    "json",
+    "jsonl",
+    "ndjson",
+    "ini",
+    "cfg",
+    "env",
+    "dotenv",
+    "yaml",
+    "yml",
+    "xml",
+    "text",
+    "txt",
+    "plain",
+    "plaintext",
+    "python",
+    "py",
+    "python3",
+    "cpp",
+    "c++",
+    "h",
+    "lua",
+    "JSON",
+    "Python",
+    "unknowntag",
 ]
 
 for tag in tags:

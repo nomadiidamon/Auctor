@@ -18,7 +18,7 @@ CI passes on the latest Ubuntu, Windows and macOS with Python 3.10 to 3.14, incl
 | Carmen | `Herodotus` (discovery, mutation, history), `Cicero` (reads), `Ovid` (atomic writes and edits), with advisory locking and Scriptor-backed helpers. Each takes `root`, `history` and `livy` separately. |
 | Scriptor | In-memory JSON, JSON Lines, JSON pointer and patch helpers, YAML (needs PyYAML), XML, `Config` get/set/add/remove for JSON, INI and ENV text, format detection, fenced-block conversion, and `LineReader`. Lua, Python and C++ are recognition only (`looks_like`). |
 | Stylus | Colors, TTY detection, prompts, spinners. |
-| Packaging and CI | `auctor-utils`, Python 3.10 or newer, no required dependencies, optional `yaml` extra, a `py.typed` marker, and `mypy` in the `dev` extra. `.github/workflows/tests.yml` runs the suite on every push and pull request (latest Ubuntu, Windows and macOS, Python 3.10 to 3.14, a run without PyYAML, a `mypy` job, and a C++ job that starts once `cpp/premake5.lua` exists). The publish workflow runs on tags and manual dispatch only. |
+| Packaging and CI | `auctor-utils`, Python 3.10 or newer, no required dependencies, optional `yaml` extra, a `py.typed` marker, and `mypy` in the `dev` extra. `.github/workflows/tests.yml` runs the suite on every push and pull request (latest Ubuntu, Windows and macOS, Python 3.10 to 3.14, a run without PyYAML, `mypy` and Ruff jobs, and a C++ job that starts once `cpp/premake5.lua` exists). The publish workflow runs on tags and manual dispatch only. |
 
 ## A. Highest priority: finish the documentation
 
@@ -30,18 +30,15 @@ The reference pages should be approachable without prior knowledge of the design
 
 ### A2. Documentation checks
 
-- Resolve the duplicate-reference warnings reported by the local LaTeX build and verify PDF compilation and the updated deployment workflow in GitHub Actions.
-- Verify the remaining standalone README and platform-specific installation code blocks against runnable example tests, or clearly identify partial snippets as excerpts. The Python quickstart and failure snippets in both READMEs have executable tests.
+- Verify PDF compilation and the updated deployment workflow in GitHub Actions. The local PDF builds without duplicate-reference warnings.
 - Have someone who has not seen the project follow the README and report where they got stuck.
 
 ## B. Lower priority: release polish
 
 Do these last, ending with the version bump.
 
-- **Lint and format:** choose one formatter and linter, add its configuration, and run it in CI.
-- **Hooks:** confirm the pre-commit hooks in `scripts/hooks/` still match the final layout.
 - **Versioning:** bump `__version__` and the Doxyfile `PROJECT_NUMBER` from 0.4.5 to 0.5.0, and move the `[Unreleased]` entries in `CHANGELOG.md` under 0.5.0. `tools/check_versions.py` verifies they match.
-- **Release:** create the `v0.5.0` tag.
+- **Release:** create the `v0.5.0` tag. PyPI already has 0.4.5, without the `Auctor` object, so the next publish needs a new version.
 
 ## Definition of done
 

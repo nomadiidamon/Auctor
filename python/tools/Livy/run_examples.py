@@ -1,4 +1,5 @@
 """Run the Livy examples."""
+
 import sys
 from pathlib import Path
 

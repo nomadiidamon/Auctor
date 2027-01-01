@@ -15,9 +15,9 @@ from typing import Any, Iterable, Mapping, Optional, Union
 
 from Auctor.Carmen._contract import PathLike, resolve_path, validate_root
 from Auctor.Carmen.Herodotus import EditReport, OperationHistory, OperationRecord
-from Auctor.Carmen.Herodotus.lock import FileLock
 from Auctor.Carmen.Herodotus._recording import Done, OperationFailed, Recorder
 from Auctor.Carmen.Herodotus.history import OperationOutcome
+from Auctor.Carmen.Herodotus.lock import FileLock
 from Auctor.Livy import Category, Livy
 from Auctor.Runtime import get_auctor_environment
 
@@ -162,21 +162,15 @@ class Ovid:
         self._encoding = settings.get("ENCODING", "utf-8") if encoding is None else encoding
         self._errors = settings.get("ERRORS", "strict") if errors is None else errors
         self._atomic = settings.get("ATOMIC", True) if atomic is None else atomic
-        self._create_parents = (
-            settings.get("CREATE_PARENTS", False) if create_parents is None else create_parents
-        )
+        self._create_parents = settings.get("CREATE_PARENTS", False) if create_parents is None else create_parents
         self._lock = settings.get("LOCK", False) if lock is None else lock
-        self._lock_timeout = (
-            settings.get("LOCK_TIMEOUT", 5.0) if lock_timeout is None else lock_timeout
-        )
+        self._lock_timeout = settings.get("LOCK_TIMEOUT", 5.0) if lock_timeout is None else lock_timeout
         _check_codec(self._encoding, self._errors)
         _check_bool(self._atomic, "atomic")
         _check_bool(self._create_parents, "create_parents")
         _check_bool(self._lock, "lock")
         if self._lock_timeout is not None:
-            if isinstance(self._lock_timeout, bool) or not isinstance(
-                self._lock_timeout, (int, float)
-            ):
+            if isinstance(self._lock_timeout, bool) or not isinstance(self._lock_timeout, (int, float)):
                 raise TypeError("lock_timeout must be a number or None")
             if self._lock_timeout < 0:
                 raise ValueError("lock_timeout must not be negative")
@@ -386,6 +380,7 @@ class Ovid:
         def action() -> bool:
             try:
                 from Auctor.Scriptor.JSON import serialize_json
+
                 text = serialize_json(value, indent=indent, sort_keys=sort_keys, strict=strict)
             except (TypeError, ValueError) as exc:
                 raise OperationFailed(
@@ -429,6 +424,7 @@ class Ovid:
         def action() -> bool:
             try:
                 from Auctor.Scriptor.JSON import serialize_json_lines
+
                 text = serialize_json_lines(items, strict=strict)
             except (TypeError, ValueError) as exc:
                 raise OperationFailed(
@@ -466,8 +462,10 @@ class Ovid:
 
         def action() -> bool:
             from Auctor.Scriptor import ScriptorError
+
             try:
                 from Auctor.Scriptor.YAML import serialize_yaml
+
                 text = serialize_yaml(value)
             except (ImportError, ScriptorError, TypeError, ValueError) as exc:
                 raise OperationFailed(
@@ -504,8 +502,10 @@ class Ovid:
 
         def action() -> bool:
             from Auctor.Scriptor import ScriptorError
+
             try:
                 from Auctor.Scriptor.XML import serialize_xml
+
                 text = serialize_xml(value)
             except (ScriptorError, TypeError, ValueError) as exc:
                 raise OperationFailed(
@@ -678,6 +678,7 @@ class Ovid:
             raise TypeError("section must be a str or None")
         if format_hint is not None and not isinstance(format_hint, str):
             from Auctor.Scriptor import ContentFormat
+
             if not isinstance(format_hint, ContentFormat):
                 raise TypeError("format_hint must be a str or ContentFormat")
         enc, err = self._codec(None, None)
@@ -688,19 +689,31 @@ class Ovid:
                 try:
                     from Auctor.Scriptor import ScriptorError
                     from Auctor.Scriptor.Config import add_entry, remove_entry, set_value
+
                     if action_name == "set":
                         edited = set_value(
-                            text, key, value, section=section, format_hint=format_hint,
+                            text,
+                            key,
+                            value,
+                            section=section,
+                            format_hint=format_hint,
                             filename=str(resolved),
                         )
                     elif action_name == "add":
                         edited = add_entry(
-                            text, key, value, section=section, format_hint=format_hint,
+                            text,
+                            key,
+                            value,
+                            section=section,
+                            format_hint=format_hint,
                             filename=str(resolved),
                         )
                     else:
                         edited = remove_entry(
-                            text, key, section=section, format_hint=format_hint,
+                            text,
+                            key,
+                            section=section,
+                            format_hint=format_hint,
                             filename=str(resolved),
                         )
                 except KeyError as exc:
@@ -735,9 +748,7 @@ class Ovid:
         return enc, err
 
     def _store(self, path: Path, data: bytes, overwrite: bool) -> None:
-        _write_file(
-            path, data, overwrite=overwrite, atomic=self._atomic, create_parents=self._create_parents
-        )
+        _write_file(path, data, overwrite=overwrite, atomic=self._atomic, create_parents=self._create_parents)
 
     def _append(self, path: Path, data: bytes) -> None:
         if self._create_parents:

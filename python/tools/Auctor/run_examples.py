@@ -1,4 +1,5 @@
 """Run the Auctor examples."""
+
 import sys
 from pathlib import Path
 

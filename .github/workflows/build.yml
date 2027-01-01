@@ -40,53 +40,23 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      - name: Verify project, package, and Doxygen versions
-        run: python tools/check_versions.py
+      # A release tag must match the version embedded in the package.
+      - name: Verify versions
+        env:
+          RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+        run: |
+          set -euo pipefail
+          if [ -n "$RELEASE_TAG" ]; then
+            python tools/tasks.py versions --tag "$RELEASE_TAG"
+          else
+            python tools/tasks.py versions
+          fi
 
       - name: Install package and test dependencies
-        run: |
-          set -euo pipefail
-          echo "Installing auctor-utils and its development dependencies..."
-          python -m pip install ".[dev]"
-        working-directory: python
-
-      - name: Read package version
-        id: package_version
-        working-directory: python
-        run: |
-          set -euo pipefail
-          echo "Reading __version__ from Auctor..."
-          PACKAGE_VERSION="$(python -c 'from Auctor import __version__; print(__version__)')"
-          if [ -z "$PACKAGE_VERSION" ]; then
-            echo "::error::Could not determine package version from Auctor.__version__."
-            exit 1
-          fi
-          echo "::notice title=Package version::$PACKAGE_VERSION"
-          echo "version=$PACKAGE_VERSION" >> "$GITHUB_OUTPUT"
-
-      # A release tag must match the version embedded in the package.
-      - name: Verify version matches Git tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          PACKAGE_VERSION: ${{ steps.package_version.outputs.version }}
-        run: |
-          set -euo pipefail
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
-          echo "Package version: $PACKAGE_VERSION"
-          echo "Git tag version: $TAG_VERSION"
-          if [ "$PACKAGE_VERSION" != "$TAG_VERSION" ]; then
-            echo "::error title=Version mismatch::Package $PACKAGE_VERSION does not match tag $TAG_VERSION."
-            exit 1
-          fi
-          echo "Package version matches the release tag."
+        run: python tools/tasks.py install
 
       - name: Run tests
-        run: |
-          set -euo pipefail
-          echo "Running the full Python test suite..."
-          python -m pytest -ra
-          echo "All Python tests passed."
-        working-directory: python
+        run: python tools/tasks.py test
 
   build:
     name: Build Python distributions

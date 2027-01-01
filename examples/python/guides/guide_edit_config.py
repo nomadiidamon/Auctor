@@ -16,10 +16,6 @@ with tempfile.TemporaryDirectory() as directory:
         newline="",
     )
     with Auctor(root=root, enable_logging=False) as auctor:
-        print("before:", auctor.cicero.read_config_value(
-            "settings.ini", "retries", section="server"
-        ))
-        print("updated:", auctor.ovid.set_config_value(
-            "settings.ini", "retries", "5", section="server"
-        ))
+        print("before:", auctor.cicero.read_config_value("settings.ini", "retries", section="server"))
+        print("updated:", auctor.ovid.set_config_value("settings.ini", "retries", "5", section="server"))
         print((root / "settings.ini").read_bytes().decode("utf-8"))

@@ -1,4 +1,5 @@
 """Run the Scriptor Lua-recognition examples."""
+
 import sys
 from pathlib import Path
 

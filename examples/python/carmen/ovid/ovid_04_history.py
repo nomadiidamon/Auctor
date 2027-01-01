@@ -5,7 +5,7 @@ One shared history across Herodotus, Cicero, and Ovid, printed as a timeline.
 
 import tempfile
 
-from Auctor.Carmen import Cicero, Herodotus, Ovid, OperationHistory
+from Auctor.Carmen import Cicero, Herodotus, OperationHistory, Ovid
 
 with tempfile.TemporaryDirectory() as tmp:
     history = OperationHistory()

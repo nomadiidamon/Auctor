@@ -5,9 +5,9 @@
 from __future__ import annotations
 
 import codecs
+import json
 import os
 import stat
-import json
 from pathlib import Path
 from typing import Any, Mapping, Optional
 
@@ -164,9 +164,7 @@ class Cicero:
         resolved = resolve_path(self._root, path)
         _check_limit(max_bytes)
 
-        return self._recorder.run(
-            "read_bytes", resolved, lambda: _read_all(resolved, max_bytes), None
-        )
+        return self._recorder.run("read_bytes", resolved, lambda: _read_all(resolved, max_bytes), None)
 
     ## @ingroup python_cicero
     def read_chunk(self, path: PathLike, offset: int, size: int) -> Optional[bytes]:
@@ -216,6 +214,7 @@ class Cicero:
             text = _read_all(resolved, max_bytes).decode(enc, err)
             try:
                 from Auctor.Scriptor.JSON import parse_json
+
                 return parse_json(text, strict=strict)
             except (json.JSONDecodeError, ValueError) as exc:
                 raise OperationFailed(
@@ -256,6 +255,7 @@ class Cicero:
             text = _read_all(resolved, max_bytes).decode(enc, err)
             try:
                 from Auctor.Scriptor.JSON import parse_json_lines
+
                 return parse_json_lines(text, strict=strict)
             except (json.JSONDecodeError, ValueError) as exc:
                 raise OperationFailed(
@@ -290,6 +290,7 @@ class Cicero:
             text = _read_all(resolved, max_bytes).decode(enc, err)
             try:
                 from Auctor.Scriptor.YAML import parse_yaml
+
                 return parse_yaml(text)
             except (ImportError, ValueError) as exc:
                 raise OperationFailed(
@@ -323,6 +324,7 @@ class Cicero:
             text = _read_all(resolved, max_bytes).decode(enc, err)
             try:
                 from Auctor.Scriptor.XML import parse_xml
+
                 return parse_xml(text)
             except ValueError as exc:
                 raise OperationFailed(
@@ -362,8 +364,9 @@ class Cicero:
         def action() -> Any:
             text = _read_all(resolved, max_bytes).decode(enc, err)
             try:
-                from Auctor.Scriptor.Config import get_value
                 from Auctor.Scriptor import ScriptorError
+                from Auctor.Scriptor.Config import get_value
+
                 return get_value(
                     text,
                     key,
@@ -388,9 +391,7 @@ def _read_all(path: Path, max_bytes: Optional[int]) -> bytes:
         # One extra byte detects an oversize file without trusting stat.
         data = stream.read(max_bytes + 1)
     if len(data) > max_bytes:
-        raise OperationFailed(
-            OperationOutcome.TOO_LARGE, f"file is larger than max_bytes ({max_bytes})"
-        )
+        raise OperationFailed(OperationOutcome.TOO_LARGE, f"file is larger than max_bytes ({max_bytes})")
     return data
 
 

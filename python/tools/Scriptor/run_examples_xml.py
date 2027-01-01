@@ -1,4 +1,5 @@
 """Run the Scriptor XML examples."""
+
 import sys
 from pathlib import Path
 

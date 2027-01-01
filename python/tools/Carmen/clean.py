@@ -1,4 +1,5 @@
 """Find and remove all Python artifacts in the repository, previewing them first."""
+
 import argparse
 import shutil
 import sys
@@ -38,11 +39,7 @@ def find_artifacts() -> list[Path]:
                     found.append(entry)
                 else:
                     walk(entry)
-            elif (
-                entry.name.endswith(FILE_SUFFIXES)
-                or entry.name in FILE_NAMES
-                or entry in PYTHON_ROOT_FILES
-            ):
+            elif entry.name.endswith(FILE_SUFFIXES) or entry.name in FILE_NAMES or entry in PYTHON_ROOT_FILES:
                 found.append(entry)
 
     walk(REPO_ROOT)

@@ -7,10 +7,10 @@ from Auctor.Scriptor import UnsupportedOperationError
 from Auctor.Scriptor.Fences import FenceFormat, convert_content
 
 cases = {
-    "list to ENV": ('[1, 2]', FenceFormat.ENV),
+    "list to ENV": ("[1, 2]", FenceFormat.ENV),
     "nested list to ENV": ('{"a": [1]}', FenceFormat.ENV),
     "three levels to INI": ('{"a": {"b": {"c": 1}}}', FenceFormat.INI),
-    "list to INI": ('[1, 2]', FenceFormat.INI),
+    "list to INI": ("[1, 2]", FenceFormat.INI),
     "multiline value to ENV": ('{"a": "line\\nbreak"}', FenceFormat.ENV),
     "value with both quote kinds to ENV": ('{"a": "it\'s \\"both\\""}', FenceFormat.ENV),
     "carriage return to ENV": ('{"a": "x\\ry"}', FenceFormat.ENV),

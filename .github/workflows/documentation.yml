@@ -20,6 +20,9 @@ on:
       - 'python/tests/Auctor/test_documentation_tools.py'
       - 'tools/GenerateDocumentation.py'
       - 'tools/RemoveGeneratedDocumentation.py'
+      - 'tools/tasks.py'
+      - 'tools/check_versions.py'
+      - 'tools/fix_encoding.py'
       - '.github/workflows/documentation.yml'
   workflow_dispatch:
   workflow_call:
@@ -46,60 +49,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+
       - name: Validate source encoding
-        shell: bash
-        run: |
-          set -euo pipefail
-          roots=(python/src docs examples)
-          if [ -d cpp/src ]; then
-            roots+=(cpp/src)
-          fi
-          find "${roots[@]}" \
-            -path docs/generated -prune -o \
-            -type f \( -name '*.py' -o -name '*.pyw' -o -name '*.md' -o -name '*.markdown' \
-              -o -name '*.dox' -o -name '*.c' -o -name '*.cc' -o -name '*.cxx' \
-              -o -name '*.cpp' -o -name '*.h' -o -name '*.hh' -o -name '*.hxx' \
-              -o -name '*.hpp' -o -name '*.html' -o -name '*.css' \) -print0 \
-            > "$RUNNER_TEMP/documentation-inputs"
-          printf '%s\0' README.md python/README.md CONTRIBUTING.md CODE_OF_CONDUCT.md Doxyfile \
-            >> "$RUNNER_TEMP/documentation-inputs"
-          invalid=0
-          while IFS= read -r -d '' source; do
-            if ! iconv -f UTF-8 -t UTF-8 "$source" > /dev/null; then
-              echo "::error file=$source::File is not valid UTF-8 or could not be read."
-              invalid=1
-            fi
-          done < "$RUNNER_TEMP/documentation-inputs"
-          exit "$invalid"
+        run: python tools/tasks.py encoding
 
-      - name: Get project metadata
+      - name: Verify versions and get project metadata
         id: project
-        shell: bash
-        run: |
-          PROJECT_NAME=$(grep "^PROJECT_NAME" Doxyfile | cut -d= -f2- | xargs)
-          PROJECT_VERSION=$(grep "^PROJECT_NUMBER" Doxyfile | cut -d= -f2- | xargs)
-
-          if [ -z "$PROJECT_NAME" ]; then
-            PROJECT_NAME="${{ github.event.repository.name }}"
-            echo "PROJECT_NAME missing from Doxyfile. Using repository name: $PROJECT_NAME"
-          fi
-
-          SAFE_PROJECT_NAME=$(echo "$PROJECT_NAME" | sed 's/[^a-zA-Z0-9._-]/_/g')
-
-          if [ -z "$PROJECT_VERSION" ]; then
-            PDF_NAME="${SAFE_PROJECT_NAME}.pdf"
-          else
-            PDF_NAME="${SAFE_PROJECT_NAME}-v${PROJECT_VERSION}.pdf"
-          fi
-
-          echo "name=$SAFE_PROJECT_NAME" >> "$GITHUB_OUTPUT"
-          echo "version=$PROJECT_VERSION" >> "$GITHUB_OUTPUT"
-          echo "pdf_name=$PDF_NAME" >> "$GITHUB_OUTPUT"
-
-          echo "Doxygen Project: $PROJECT_NAME"
-          echo "Filename Project: $SAFE_PROJECT_NAME"
-          echo "Version: $PROJECT_VERSION"
-          echo "PDF: $PDF_NAME"
+        run: python tools/tasks.py versions --github-output
 
       - name: Install Doxygen
         run: |
@@ -140,18 +100,13 @@ jobs:
             exit "$status"
           fi
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.10"
-
       - name: Install documentation test dependencies
-        working-directory: python
-        run: python -m pip install -e ".[dev]"
+        run: python tools/tasks.py install --editable
 
       - name: Run documentation tests
-        working-directory: python
-        run: python -m pytest tests/Auctor/test_documentation_groups.py tests/Auctor/test_documentation_tools.py -q -ra
+        run: >-
+          python tools/tasks.py test -q
+          tests/Auctor/test_documentation_groups.py tests/Auctor/test_documentation_tools.py
 
       - name: Check generated LaTeX encoding
         shell: bash
@@ -164,6 +119,9 @@ jobs:
               exit "$status"
             fi
           fi
+
+      - name: Remove duplicate LaTeX anchors
+        run: python tools/tasks.py latex-anchors docs/latex
 
       - name: Build PDF documentation
         run: |

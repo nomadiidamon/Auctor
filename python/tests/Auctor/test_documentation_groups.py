@@ -1,22 +1,36 @@
 import re
 import shutil
 import subprocess
-from pathlib import Path
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import pytest
 
-
 ROOT = Path(__file__).resolve().parents[3]
 GROUPS = {
-    "python_api": {"python_auctor", "python_environment", "python_carmen", "python_scriptor", "python_stylus", "python_livy", "python_runtime"},
+    "python_api": {
+        "python_auctor",
+        "python_environment",
+        "python_carmen",
+        "python_scriptor",
+        "python_stylus",
+        "python_livy",
+        "python_runtime",
+    },
     "python_auctor": set(),
     "python_environment": set(),
     "python_carmen": {"python_carmen_contract", "python_cicero", "python_ovid", "python_herodotus"},
     "python_scriptor": {
-        "python_scriptor_contract", "python_scriptor_config", "python_scriptor_cpp", "python_scriptor_fences",
-        "python_scriptor_json", "python_scriptor_lines", "python_scriptor_lua",
-        "python_scriptor_parsing", "python_scriptor_python", "python_scriptor_xml",
+        "python_scriptor_contract",
+        "python_scriptor_config",
+        "python_scriptor_cpp",
+        "python_scriptor_fences",
+        "python_scriptor_json",
+        "python_scriptor_lines",
+        "python_scriptor_lua",
+        "python_scriptor_parsing",
+        "python_scriptor_python",
+        "python_scriptor_xml",
         "python_scriptor_yaml",
     },
     "python_carmen_contract": set(),
@@ -160,14 +174,11 @@ def test_python_doxygen_groups_include_each_component(tmp_path):
         "EXCLUDE += docs/generated\n"
         "GENERATE_HTML = YES\nGENERATE_LATEX = NO\nGENERATE_XML = YES\nQUIET = YES\n"
     )
-    subprocess.run(
-        ["doxygen", "-"], input=config, text=True, cwd=ROOT, check=True, stdout=subprocess.DEVNULL
-    )
+    subprocess.run(["doxygen", "-"], input=config, text=True, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     xml = tmp_path / "xml"
     index = ET.parse(xml / "index.xml").getroot()
     assert not any(
-        node.get("refid") in EMBEDDED_TEXT
-        or (node.findtext("name") or "").lower() in EMBEDDED_TEXT
+        node.get("refid") in EMBEDDED_TEXT or (node.findtext("name") or "").lower() in EMBEDDED_TEXT
         for node in index.findall("./compound[@kind='page']")
     )
     page_ids = {node.get("refid") for node in index.findall("./compound[@kind='page']")}
@@ -184,7 +195,9 @@ def test_python_doxygen_groups_include_each_component(tmp_path):
     for page_id, anchor in GUIDE_REDIRECTS.items():
         assert f'id="{anchor}"' in guide_html
         redirect = (tmp_path / "html" / f"{page_id}.html").read_text(encoding="utf-8")
-        assert f'location.replace("read_write_guide.html" + location.search + (location.hash || "#{anchor}"))' in redirect
+        assert (
+            f'location.replace("read_write_guide.html" + location.search + (location.hash || "#{anchor}"))' in redirect
+        )
     observed_files = {}
     observed_classes = set()
     observed_functions = set()
@@ -204,7 +217,9 @@ def test_python_doxygen_groups_include_each_component(tmp_path):
         if group == "python_livy_failure":
             assert "Failure is a frozen dataclass" in " ".join("".join(compound.itertext()).split())
         if group == "python_livy_category":
-            assert "create_category with the same name returns the same Category" in " ".join("".join(compound.itertext()).split())
+            assert "create_category with the same name returns the same Category" in " ".join(
+                "".join(compound.itertext()).split()
+            )
         if group == "python_scriptor":
             text = " ".join("".join(compound.itertext()).split())
             assert "reads and edits top-level entries in standard JSON object content" in text
@@ -219,9 +234,7 @@ def test_python_doxygen_groups_include_each_component(tmp_path):
                 assert group_html.count(f'href="{child_id}.html"') >= 2
         if group in PAGES:
             page_id, title = PAGES[group]
-            pages = {
-                (node.get("refid"), node.text) for node in compound.findall("innerpage")
-            }
+            pages = {(node.get("refid"), node.text) for node in compound.findall("innerpage")}
             assert (f"{group_id}_{page_id}", title) not in pages
             assert EMBEDDED_TEXT[page_id] in " ".join("".join(compound.itertext()).split())
             if group in NAME_ORIGINS:
@@ -231,16 +244,20 @@ def test_python_doxygen_groups_include_each_component(tmp_path):
             assert f'id="{page_id}"' in group_html
             redirect = (html / f"{page_id}.html").read_text(encoding="utf-8")
             assert redirect == (ROOT / "docs" / "redirects" / f"{page_id}.html").read_text(encoding="utf-8")
-            assert f'location.replace("{group_id}.html" + location.search + (location.hash || "#{page_id}"))' in redirect
+            assert (
+                f'location.replace("{group_id}.html" + location.search + (location.hash || "#{page_id}"))' in redirect
+            )
         if group in PACKAGE_READMES:
             page_id, excerpt = PACKAGE_READMES[group]
             assert excerpt in " ".join("".join(compound.itertext()).split())
             group_html = (tmp_path / "html" / f"{group_id}.html").read_text(encoding="utf-8")
             assert f'id="{page_id}"' in group_html
             redirect = (tmp_path / "html" / f"{page_id}.html").read_text(encoding="utf-8")
-            assert f'location.replace("{group_id}.html" + location.search + (location.hash || "#{page_id}"))' in redirect
+            assert (
+                f'location.replace("{group_id}.html" + location.search + (location.hash || "#{page_id}"))' in redirect
+            )
         for node in compound.findall("innerfile"):
-            file_xml = ET.parse(xml / f'{node.get("refid")}.xml')
+            file_xml = ET.parse(xml / f"{node.get('refid')}.xml")
             location = file_xml.find("./compounddef/location")
             assert location is not None
             path = (ROOT / location.get("file")).resolve()

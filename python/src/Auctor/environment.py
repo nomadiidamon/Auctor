@@ -70,16 +70,12 @@ class EnvironmentDefaults:
     ## @ingroup python_environment
     def qualified_values(self) -> Mapping[str, EnvironmentValue]:
         """Return a read-only mapping with namespace-qualified keys."""
-        return MappingProxyType(
-            {f"{self._namespace}.{key}": value for key, value in self._values.items()}
-        )
+        return MappingProxyType({f"{self._namespace}.{key}": value for key, value in self._values.items()})
 
     ## @brief Combine package defaults into one namespaced mapping.
     ## @ingroup python_environment
     @classmethod
-    def aggregate(
-        cls, providers: Iterable["EnvironmentDefaults"]
-    ) -> Mapping[str, EnvironmentValue]:
+    def aggregate(cls, providers: Iterable["EnvironmentDefaults"]) -> Mapping[str, EnvironmentValue]:
         """Combine providers into a read-only mapping of qualified defaults.
 
         Return a read-only mapping. Raise `TypeError` for a non-provider and

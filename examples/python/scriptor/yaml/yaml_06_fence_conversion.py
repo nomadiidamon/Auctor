@@ -19,7 +19,7 @@ print("YAML -> XML:")
 print(convert_content("config:\n  key: value\n", FenceFormat.XML, source=FenceFormat.YAML), end="")
 
 # Both yaml and yml tags are recognized, and a block already in YAML is untouched.
-document = "```yml\na:   1\n```\n```json\n{\"b\": 2}\n```\n"
+document = '```yml\na:   1\n```\n```json\n{"b": 2}\n```\n'
 print("document to YAML:")
 print(convert_fences(document, FenceFormat.YAML), end="")
 

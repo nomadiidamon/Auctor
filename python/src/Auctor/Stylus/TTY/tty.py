@@ -46,11 +46,7 @@ def _enable_windows_vt(stream: TextIO) -> bool:
         enable_virtual_terminal_processing = 0x0004
         if mode.value & enable_virtual_terminal_processing:
             return True
-        return bool(
-            kernel32.SetConsoleMode(
-                handle, mode.value | enable_virtual_terminal_processing
-            )
-        )
+        return bool(kernel32.SetConsoleMode(handle, mode.value | enable_virtual_terminal_processing))
     except (AttributeError, OSError, TypeError, ValueError, ctypes.ArgumentError):
         return False
 
@@ -67,11 +63,7 @@ class TTY:
         environment: Mapping[str, object] | None = None,
     ) -> None:
         self._stream = stream
-        self._settings = (
-            dict(environment)
-            if environment is not None
-            else dict(get_auctor_environment("Stylus.TTY"))
-        )
+        self._settings = dict(environment) if environment is not None else dict(get_auctor_environment("Stylus.TTY"))
 
     ## @brief Return whether standard output is attached to a terminal.
     ## @ingroup python_stylus_tty

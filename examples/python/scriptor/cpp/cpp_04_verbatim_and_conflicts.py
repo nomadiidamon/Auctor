@@ -6,7 +6,7 @@ C++ is carried verbatim; content that is both C++ and another language is report
 from Auctor.Scriptor import UnsupportedOperationError
 from Auctor.Scriptor.Fences import FenceFormat, convert_content, convert_fences, detect_fence_format
 
-source = '#include <vector>\n\nint main() {\n    std::vector<int> v;\n}\n'
+source = "#include <vector>\n\nint main() {\n    std::vector<int> v;\n}\n"
 
 print("detected:", detect_fence_format(source).value)
 print("to TEXT verbatim:", convert_content(source, FenceFormat.TEXT) == source)

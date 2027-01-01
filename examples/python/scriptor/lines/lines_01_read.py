@@ -9,7 +9,7 @@ reader = LineReader("alpha\nbeta\n\ngamma")
 print("exhausted at start:", reader.is_exhausted)
 
 while (line := reader.read_next_line()) is not None:
-	print(f"line {reader.line_number}:", repr(line))
+    print(f"line {reader.line_number}:", repr(line))
 
 print("exhausted at end:", reader.is_exhausted)
 print("next read:", reader.read_next_line())

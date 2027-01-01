@@ -3,7 +3,6 @@ from pathlib import Path
 
 import pytest
 
-
 ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -24,11 +23,13 @@ def tools(tmp_path, monkeypatch):
         assert "PROJECT_NAME = Auctor" in input
         assert "INPUT = README.md python/README.md CONTRIBUTING.md CODE_OF_CONDUCT.md docs python/src" in input
         assert "EXCLUDE += docs/generated" in input
-        staging = Path(next(
-            line.split("=", 1)[1].strip().strip('"')
-            for line in input.splitlines()
-            if line.startswith("OUTPUT_DIRECTORY =")
-        ))
+        staging = Path(
+            next(
+                line.split("=", 1)[1].strip().strip('"')
+                for line in input.splitlines()
+                if line.startswith("OUTPUT_DIRECTORY =")
+            )
+        )
         (staging / "html").mkdir()
         (staging / "html" / "index.html").write_text("generated", encoding="utf-8")
         (staging / "latex").mkdir()
@@ -56,8 +57,10 @@ def test_generate_and_remove_preserve_unmanaged_files_and_templates(tools):
     assert extra.read_text(encoding="utf-8") == "keep"
     assert not (output / "html" / "index.html").exists()
     assert not (output / "latex" / "refman.tex").exists()
-    assert all((templates / name).read_text(encoding="utf-8") == "template"
-               for name in ("header.html", "footer.html", "stylesheet.css"))
+    assert all(
+        (templates / name).read_text(encoding="utf-8") == "template"
+        for name in ("header.html", "footer.html", "stylesheet.css")
+    )
 
 
 def test_modified_generated_file_blocks_generation_and_removal(tools):
@@ -80,11 +83,13 @@ def test_regeneration_removes_only_obsolete_generated_files(tools, monkeypatch):
 
     def first_build(*args, **kwargs):
         original(*args, **kwargs)
-        staging = Path(next(
-            line.split("=", 1)[1].strip().strip('"')
-            for line in kwargs["input"].splitlines()
-            if line.startswith("OUTPUT_DIRECTORY =")
-        ))
+        staging = Path(
+            next(
+                line.split("=", 1)[1].strip().strip('"')
+                for line in kwargs["input"].splitlines()
+                if line.startswith("OUTPUT_DIRECTORY =")
+            )
+        )
         (staging / "html" / "obsolete.html").write_text("old", encoding="utf-8")
 
     monkeypatch.setattr(generate.subprocess, "run", first_build)
@@ -121,6 +126,20 @@ def test_preexisting_empty_directories_are_preserved(tools):
 
     assert html.is_dir()
     assert not (output / "latex").exists()
+
+
+def test_latex_anchor_cleanup_keeps_one_target_and_other_labels(tools, tmp_path):
+    generate = tools[0]
+    anchor = "\\Hypertarget{group__a_doc-func-members}"
+    page = tmp_path / "group__a.tex"
+    page.write_text(f"\\label{{doc-func-members}}\n{anchor}\n" * 2 + "\\label{group__a_1ga}\n", encoding="utf-8")
+
+    generate.fix_latex_anchors(tmp_path)
+
+    text = page.read_text(encoding="utf-8")
+    assert "\\label{doc-func-members}" not in text
+    assert text.count(anchor) == 1
+    assert "\\label{group__a_1ga}" in text
 
 
 def test_missing_manifest_preserves_unmanaged_output(tools):

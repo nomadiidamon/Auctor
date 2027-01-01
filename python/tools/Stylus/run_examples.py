@@ -1,4 +1,5 @@
 """Run every Stylus example section in order; the exit code is nonzero if any section fails."""
+
 import subprocess
 import sys
 from pathlib import Path

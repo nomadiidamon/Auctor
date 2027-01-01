@@ -3,7 +3,7 @@
 An empty pointer addresses the whole document: replacing returns the new value, removing is refused.
 """
 
-from Auctor.Scriptor.JSON import add_pointer, set_pointer, remove_pointer
+from Auctor.Scriptor.JSON import add_pointer, remove_pointer, set_pointer
 
 document = {"old": True}
 

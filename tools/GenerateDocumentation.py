@@ -3,12 +3,12 @@
 import hashlib
 import json
 import os
-from pathlib import Path, PurePosixPath
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
-
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "docs" / "generated"
@@ -54,14 +54,17 @@ def load_manifest(output: Path) -> tuple[dict[str, str], set[str]]:
         raise ValueError(f"Invalid generated documentation manifest: {manifest}")
     files = data["files"]
     directories = data["directories"]
-    if not isinstance(files, dict) or not all(
-        isinstance(name, str)
-        and isinstance(value, str)
-        and len(value) == 64
-        and all(char in "0123456789abcdef" for char in value)
-        for name, value in files.items()
-    ) or not isinstance(directories, list) or not all(
-        isinstance(name, str) for name in directories
+    if (
+        not isinstance(files, dict)
+        or not all(
+            isinstance(name, str)
+            and isinstance(value, str)
+            and len(value) == 64
+            and all(char in "0123456789abcdef" for char in value)
+            for name, value in files.items()
+        )
+        or not isinstance(directories, list)
+        or not all(isinstance(name, str) for name in directories)
     ):
         raise ValueError(f"Invalid generated documentation manifest: {manifest}")
     for name in files:
@@ -82,9 +85,7 @@ def verify_owned_files(output: Path, files: dict[str, str]) -> None:
 def write_manifest(output: Path, files: dict[str, str], directories: set[str]) -> None:
     temporary_manifest = None
     try:
-        with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=output, delete=False
-        ) as file:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=output, delete=False) as file:
             temporary_manifest = Path(file.name)
             json.dump({"files": files, "directories": sorted(directories)}, file, indent=2, sort_keys=True)
             file.write("\n")
@@ -92,6 +93,28 @@ def write_manifest(output: Path, files: dict[str, str], directories: set[str]) -
     finally:
         if temporary_manifest is not None:
             temporary_manifest.unlink(missing_ok=True)
+
+
+def fix_latex_anchors(latex: Path) -> None:
+    """Drop the repeated section anchors that cause duplicate-reference warnings.
+
+    Doxygen emits the same unreferenced ``doc-*-members`` label for every class
+    inlined into a group page. Remove the labels and keep each hypertarget once.
+    """
+    seen: set[str] = set()
+
+    def keep_first(match: re.Match[str]) -> str:
+        if match[0] in seen:
+            return ""
+        seen.add(match[0])
+        return match[0]
+
+    for path in latex.glob("*.tex"):
+        original = path.read_bytes().decode("utf-8", errors="surrogateescape")
+        text = re.sub(r"\\label\{doc-[a-z-]+\}", "", original)
+        text = re.sub(r"\\Hypertarget\{[^{}]*_doc-[a-z-]+\}", keep_first, text)
+        if text != original:
+            path.write_bytes(text.encode("utf-8", errors="surrogateescape"))
 
 
 def generate() -> None:
@@ -112,13 +135,10 @@ def generate() -> None:
             "MAN_OUTPUT = man\nXML_OUTPUT = xml\nDOCBOOK_OUTPUT = docbook\n"
             "SQLITE3_OUTPUT = sqlite3\n"
         )
-        subprocess.run(
-            [executable, "-"], input=config, text=True, cwd=ROOT, check=True
-        )
+        subprocess.run([executable, "-"], input=config, text=True, cwd=ROOT, check=True)
+        fix_latex_anchors(staging / "latex")
         generated = {
-            path.relative_to(staging).as_posix(): digest(path)
-            for path in staging.rglob("*")
-            if path.is_file()
+            path.relative_to(staging).as_posix(): digest(path) for path in staging.rglob("*") if path.is_file()
         }
         for name in generated:
             destination = output_path(OUTPUT, name)

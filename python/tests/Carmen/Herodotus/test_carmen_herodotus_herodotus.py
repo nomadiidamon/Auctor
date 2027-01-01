@@ -1,5 +1,6 @@
 import os
 import sys
+from dataclasses import FrozenInstanceError
 from pathlib import Path
 
 import pytest
@@ -8,9 +9,7 @@ from Auctor.Carmen.Herodotus import FileInfo, Herodotus, OperationHistory, Opera
 from Auctor.Carmen.Herodotus import herodotus as herodotus_module
 
 posix_only = pytest.mark.skipif(sys.platform == "win32", reason="POSIX behavior")
-not_root = pytest.mark.skipif(
-    hasattr(os, "geteuid") and os.geteuid() == 0, reason="root ignores permission bits"
-)
+not_root = pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root ignores permission bits")
 
 
 @pytest.fixture
@@ -32,6 +31,7 @@ def symlinks(tmp_path):
 
 
 # Predicates
+
 
 def test_predicates_answer_true_and_false(tmp_path, hero):
     (tmp_path / "f.txt").write_text("x")
@@ -70,6 +70,7 @@ def test_predicate_error_returns_false_and_is_recorded(hero, monkeypatch):
 
 
 # list_dir and find
+
 
 def test_list_dir_is_sorted_and_non_recursive(tmp_path, hero):
     for name in ("b.txt", "a.txt"):
@@ -144,6 +145,7 @@ def test_find_validates_pattern(hero):
 
 # stat
 
+
 def test_stat_file(tmp_path, hero):
     (tmp_path / "f.txt").write_text("hello")
 
@@ -173,11 +175,12 @@ def test_stat_follows_symlinks_and_flags_them(tmp_path, hero, symlinks):
 
 def test_frozen_file_info():
     info = FileInfo(1, "t", True, False, False)
-    with pytest.raises(Exception):
+    with pytest.raises(FrozenInstanceError):
         info.size = 2
 
 
 # make_dir
+
 
 def test_make_dir_creates_parents(tmp_path, hero):
     assert hero.make_dir("a/b/c") is True
@@ -235,6 +238,7 @@ def test_make_dir_in_read_only_directory_is_denied(tmp_path, hero):
 
 # remove_file
 
+
 def test_remove_file(tmp_path, hero):
     (tmp_path / "f").touch()
 
@@ -265,6 +269,7 @@ def test_remove_file_removes_a_symlink_not_its_target(tmp_path, hero, symlinks):
 
 
 # remove_dir
+
 
 def test_remove_empty_dir(tmp_path, hero):
     (tmp_path / "d").mkdir()
@@ -311,6 +316,7 @@ def test_remove_dir_recursive_refuses_a_symlink(tmp_path, hero, symlinks):
 
 
 # copy
+
 
 def test_copy_file(tmp_path, hero):
     (tmp_path / "a").write_bytes(b"data")
@@ -421,6 +427,7 @@ def test_failed_exclusive_copy_leaves_no_partial_file(tmp_path, hero, monkeypatc
 
 # move
 
+
 def test_move_file(tmp_path, hero):
     (tmp_path / "a").write_text("x")
 
@@ -494,6 +501,7 @@ def test_move_across_devices_falls_back_to_copy_and_delete(tmp_path, hero, monke
 
 
 # Arguments, root, and history
+
 
 @pytest.mark.parametrize("bad", [1, None, b"a", ["a"]])
 def test_wrong_path_type_raises_type_error(hero, bad):
