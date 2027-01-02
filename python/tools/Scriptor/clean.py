@@ -1,4 +1,5 @@
 """Clean Python artifacts produced by Scriptor tests."""
+
 import subprocess
 import sys
 from pathlib import Path

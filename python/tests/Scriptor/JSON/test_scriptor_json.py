@@ -5,6 +5,7 @@ import pytest
 from Auctor.Scriptor.JSON import (
     add_entries,
     add_entry,
+    add_pointer,
     get_key,
     get_pair,
     get_pointer,
@@ -12,7 +13,6 @@ from Auctor.Scriptor.JSON import (
     merge_patch,
     parse_json,
     parse_json_lines,
-    add_pointer,
     remove_entries,
     remove_entry,
     remove_pointer,
@@ -245,9 +245,7 @@ def test_json_object_editing_workflow_round_trips_serialized_result():
 
 
 def test_partial_update_then_nested_edits_preserve_unmentioned_data():
-    original = parse_json(
-        '{"profile":{"name":"Ada","theme":"light"},"items":[{"id":1},{"id":2}]}'
-    )
+    original = parse_json('{"profile":{"name":"Ada","theme":"light"},"items":[{"id":1},{"id":2}]}')
     updated = merge_patch(original, {"profile": {"theme": "dark"}, "obsolete": None})
     set_pointer(updated, "/items/1/id", 3)
     add_pointer(updated, "/items/1", {"id": 2})

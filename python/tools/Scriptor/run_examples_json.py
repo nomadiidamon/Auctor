@@ -1,4 +1,5 @@
 """Run the Scriptor JSON examples."""
+
 import sys
 from pathlib import Path
 

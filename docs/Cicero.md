@@ -1,11 +1,17 @@
 @addtogroup python_cicero
 @anchor cicero
 
-Cicero is the part of Carmen that reads files. A read is all-or-nothing: it returns the whole content, or `None` after an expected failure. `Cicero` is an object with an optional `root`, a shared `OperationHistory`, an optional Livy category, and default text settings.
+Cicero is the part of Carmen that reads files. Named for the Roman orator and
+philosopher Marcus Tullius Cicero, it "speaks" file contents to the rest of the
+application. A read is all-or-nothing: it returns the whole content, or `None`
+after an expected failure. `Cicero` is an object with an optional `root`, a shared
+`OperationHistory`, an optional Livy category, and default text settings.
 
 Cicero is implemented in Python. The C++ implementation is planned. See [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html) for the conventions shared by all components.
 
 ## Constructing
+
+Illustrative constructor usage; see @ref cicero_01_read_text.py "cicero_01_read_text.py" for a runnable example:
 
 ```python
 from Auctor.Carmen.Cicero import Cicero
@@ -65,7 +71,7 @@ The YAML helper requires the `yaml` extra; a missing dependency is recorded as
 
 ## History
 
-Every read is recorded with the operation name, resolved path, outcome and error text. Content is never recorded. `Cicero` exposes `history`, `get_history()` and `get_last_operation()`. It has no `clear_history()`, because the history can be shared by Herodotus, Ovid and other instances. Herodotus is the historian: clear through `Herodotus.clear_history()` or `history.clear()` on the object you own.
+Every read is recorded with the operation name, resolved path, outcome and error text. File contents are not stored as a separate field, but parser errors can include source excerpts. `Cicero` exposes `history`, `get_history()` and `get_last_operation()`. It has no `clear_history()`, because the history can be shared by Herodotus, Ovid and other instances. Herodotus is the historian: clear through `Herodotus.clear_history()` or `history.clear()` on the object you own.
 
 ## Settings
 
@@ -80,6 +86,8 @@ An instance reads these once when it is created. Constructor arguments override 
 
 Cicero's format-aware helpers delegate to Scriptor. Callers can also compose
 the operations directly:
+
+Illustrative composition; see @ref cicero_03_with_scriptor.py "cicero_03_with_scriptor.py" for a runnable example:
 
 ```python
 from Auctor.Carmen.Cicero import Cicero

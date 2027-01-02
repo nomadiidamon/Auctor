@@ -9,9 +9,7 @@ from Auctor.Carmen.Herodotus import EditReport, Herodotus, OperationHistory, Ope
 from Auctor.Carmen.Ovid import Ovid
 from Auctor.Scriptor.Config.JSON import get_value, set_value
 
-not_root = pytest.mark.skipif(
-    hasattr(os, "geteuid") and os.geteuid() == 0, reason="root ignores permission bits"
-)
+not_root = pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root ignores permission bits")
 posix_only = pytest.mark.skipif(sys.platform == "win32", reason="POSIX behavior")
 
 
@@ -29,6 +27,7 @@ def leftovers(directory):
 
 
 # Round trips
+
 
 def test_text_round_trip_through_cicero(tmp_path, ovid):
     assert ovid.write_text("f.txt", "héllo ☃") is True
@@ -63,11 +62,14 @@ def test_name_too_long_is_a_clear_outcome(tmp_path, ovid):
     assert last(ovid).outcome is OperationOutcome.NAME_TOO_LONG
 
 
-@pytest.mark.parametrize("method,args", [
-    ("write_text", ("hello",)),
-    ("write_bytes", (b"hello",)),
-    ("write_lines", (["hello"],)),
-])
+@pytest.mark.parametrize(
+    "method,args",
+    [
+        ("write_text", ("hello",)),
+        ("write_bytes", (b"hello",)),
+        ("write_lines", (["hello"],)),
+    ],
+)
 def test_write_methods_reject_trailing_separator(tmp_path, ovid, method, args):
     with pytest.raises(ValueError, match="trailing separator"):
         getattr(ovid, method)("dir/", *args)
@@ -109,6 +111,7 @@ def test_encode_error_leaves_the_original_intact(tmp_path, ovid):
 
 
 # overwrite
+
 
 def test_overwrite_replaces_content(tmp_path, ovid):
     ovid.write_text("f", "one")
@@ -157,10 +160,9 @@ def test_overwrite_false_loses_a_race_without_clobbering(tmp_path, ovid, monkeyp
 
 # Atomicity
 
+
 @pytest.mark.parametrize("target", ["replace", "fsync"])
-def test_failure_mid_write_keeps_the_original_and_leaves_no_temp_file(
-    tmp_path, ovid, monkeypatch, target
-):
+def test_failure_mid_write_keeps_the_original_and_leaves_no_temp_file(tmp_path, ovid, monkeypatch, target):
     (tmp_path / "f").write_text("original")
 
     def boom(*args, **kwargs):
@@ -240,6 +242,7 @@ def test_symlink_survives_an_atomic_write(tmp_path, ovid):
 
 # Parents and destination type
 
+
 def test_missing_parent_is_a_failure_by_default(tmp_path, ovid):
     assert ovid.write_text("a/b/f", "x") is False
     assert last(ovid).outcome is OperationOutcome.NOT_FOUND
@@ -289,6 +292,7 @@ def test_a_file_as_a_parent_is_a_failure(tmp_path, ovid):
 
 # write_lines
 
+
 def test_write_lines(tmp_path, ovid):
     assert ovid.write_lines("f", ["a", "b"]) is True
     assert (tmp_path / "f").read_bytes() == b"a\nb\n"
@@ -322,6 +326,7 @@ def test_write_lines_validation(ovid):
 
 
 # Append
+
 
 def test_append_text_creates_then_appends(tmp_path, ovid):
     assert ovid.append_text("f", "a") is True
@@ -358,6 +363,7 @@ def test_append_missing_parent_and_encode_error(tmp_path, ovid):
 
 
 # replace_text
+
 
 def test_replace_text_all_and_counted(tmp_path, ovid):
     (tmp_path / "f").write_text("a-a-a")
@@ -468,6 +474,7 @@ def test_replace_text_failure_during_write_leaves_the_file(tmp_path, ovid, monke
 
 # insert_text
 
+
 def test_insert_text_boundaries(tmp_path, ovid):
     (tmp_path / "f").write_text("abc")
 
@@ -526,6 +533,7 @@ def test_insert_text_missing_file(ovid):
 
 # truncate
 
+
 def test_truncate_shrinks_and_extends(tmp_path, ovid):
     (tmp_path / "f").write_bytes(b"abcdef")
 
@@ -544,6 +552,7 @@ def test_truncate_does_not_create_a_file(tmp_path, ovid):
 
 
 # Invalid arguments
+
 
 def test_invalid_arguments(ovid):
     with pytest.raises(TypeError):
@@ -614,6 +623,7 @@ def test_invalid_arguments_are_not_recorded(ovid):
 
 # Root and history
 
+
 def test_root_resolution_and_absolute_override(tmp_path):
     (tmp_path / "sub").mkdir()
     writer = Ovid(tmp_path / "sub")
@@ -663,6 +673,7 @@ def test_shared_history_gives_one_ordered_timeline(tmp_path):
 
 
 # Composition
+
 
 def test_cicero_scriptor_ovid_round_trip_preserves_unrelated_text(tmp_path):
     original = '{\r\n  "name": "Auctor",   "retries": 3,\r\n  "debug": false\r\n}\r\n'

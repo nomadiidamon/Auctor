@@ -17,6 +17,7 @@ for label, content in {
     except ValueError as error:
         print(f"{label}: ValueError - {str(error).splitlines()[0]}")
 
+
 class Custom:
     pass
 

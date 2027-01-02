@@ -6,12 +6,19 @@
 Auctor Utilities is a standalone Python library for diagnostics, filesystem
 operations, data processing, and terminal interaction. Start with the
 ready-wired `Auctor` object for an application, or compose Livy, Carmen,
-Scriptor, and Stylus as separate components.
+Scriptor, and Stylus as separate components. Auctor takes its name from the
+Latin for "author" or "creator", reflecting its role as a foundation for
+applications that create and work with information.
 
 ## Install
 
 The distribution is named `auctor-utils`; import it as `Auctor`. Python 3.10 or
 newer is required.
+
+The 0.4.5 release on PyPI predates the ready-wired `Auctor` object used in the
+examples below. Until the next release, install from a clone of the
+[repository](https://github.com/nomadiidamon/Auctor) by running
+`python -m pip install ./python` from its root.
 
 ### Windows
 
@@ -40,7 +47,7 @@ Create and activate a virtual environment, then install the package inside it.
 
 Windows PowerShell:
 
-```sh
+```powershell
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install auctor-utils
@@ -65,8 +72,6 @@ python -m pip install auctor-utils
 ```python
 from Auctor import __version__
 ```
-
-Python 3.10 or newer is required.
 
 ## Quickstart
 
@@ -98,10 +103,12 @@ Expected read failures return `None`; expected write failures return `False`.
 Invalid arguments raise `TypeError` or `ValueError`. The outcome is also
 recorded in shared history and, when logging is enabled, Livy.
 
+This example continues from the quickstart above and uses its `Auctor` import:
+
 ```python
 with Auctor(root="project") as auctor:
     missing = auctor.cicero.read_text("missing.txt")
-    print(missing)                              # None
+    print(missing)  # None
     print(auctor.history.last().outcome.value)  # not_found
 ```
 

@@ -1,4 +1,5 @@
 """Run the Stylus Prompt examples."""
+
 import sys
 from pathlib import Path
 

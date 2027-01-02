@@ -6,7 +6,7 @@ C++ is recognized by strong markers: includes, std::, namespaces, templates, acc
 from Auctor.Scriptor.CPP import looks_like
 
 markers = {
-    "#include": '#include <vector>\n',
+    "#include": "#include <vector>\n",
     "#include with quotes": '#include "local.h"\n',
     "#pragma once": "#pragma once\n",
     "std:: name": "std::string name;\n",

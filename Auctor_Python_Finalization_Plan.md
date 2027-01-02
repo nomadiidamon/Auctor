@@ -4,7 +4,7 @@ Goal: turn the current Python library into something an outside project can inst
 
 This plan lists only work that is still open. Finished work is recorded in `CHANGELOG.md` under `[Unreleased]` and is removed from here once it is done.
 
-Versioning: the current release is 0.4.5. Finishing this plan takes the package to 0.5.0, the finalized Python release. Releases between are 0.4.x patches for fixes, and 0.5.0 is cut once sections A and B are complete. Any later minor or patch updates are reserved for finalization before C++ development begins.
+Versioning: the current release is 0.4.5. Finishing this plan takes the package to 0.5.0, the finalized Python release. Releases between are 0.4.x patches for fixes, and 0.5.0 is cut after the remaining work is complete. Any later minor or patch updates are reserved for finalization before C++ development begins.
 
 ## Where things stand
 
@@ -18,37 +18,24 @@ CI passes on the latest Ubuntu, Windows and macOS with Python 3.10 to 3.14, incl
 | Carmen | `Herodotus` (discovery, mutation, history), `Cicero` (reads), `Ovid` (atomic writes and edits), with advisory locking and Scriptor-backed helpers. Each takes `root`, `history` and `livy` separately. |
 | Scriptor | In-memory JSON, JSON Lines, JSON pointer and patch helpers, YAML (needs PyYAML), XML, `Config` get/set/add/remove for JSON, INI and ENV text, format detection, fenced-block conversion, and `LineReader`. Lua, Python and C++ are recognition only (`looks_like`). |
 | Stylus | Colors, TTY detection, prompts, spinners. |
-| Packaging and CI | `auctor-utils`, Python 3.10 or newer, no required dependencies, optional `yaml` extra, a `py.typed` marker, and `mypy` in the `dev` extra. `.github/workflows/tests.yml` runs the suite on every push and pull request (latest Ubuntu, Windows and macOS, Python 3.10 to 3.14, a run without PyYAML, a `mypy` job, and a C++ job that starts once `cpp/premake5.lua` exists). The publish workflow runs on tags and manual dispatch only. |
+| Packaging and CI | `auctor-utils`, Python 3.10 or newer, no required dependencies, optional `yaml` extra, a `py.typed` marker, and `mypy` in the `dev` extra. `.github/workflows/tests.yml` runs the suite on every push and pull request (latest Ubuntu, Windows and macOS, Python 3.10 to 3.14, a run without PyYAML, `mypy` and Ruff jobs, and a C++ job that starts once `cpp/premake5.lua` exists). The publish workflow runs on tags and manual dispatch only. |
 
-## A. Highest priority: lock in the verified state
-
-### A1. Require the CI result
-
-- Make the `All tests passed` job a required check in the repository's branch protection settings, so a failing platform or version blocks a merge. This is a GitHub setting, not a code change.
-
-## B. High priority: finish the documentation
+## A. Highest priority: finish the documentation
 
 The reference pages should be approachable without prior knowledge of the design. The aim is that a new user can succeed from the README alone.
 
-### B1. Reference clean-up
+### A2. Documentation checks
 
-- Every public function and class has a docstring that says what it returns on success, what it returns on failure, and what it raises. Audit Carmen, Livy, Runtime and Stylus for gaps first, then Scriptor.
+- Verify PDF compilation and the updated deployment workflow in GitHub Actions. The local PDF builds without duplicate-reference or undefined-reference warnings.
+- After deployment, check the README documentation links. The Task guides link (`read_write_guide.html`) returns 404 on the currently published site.
+- Have someone who has not seen the project follow the README and report where they got stuck. An AI trial run completed the quickstart, failure, config and logging tasks, but does not replace a human reader.
 
-### B2. Documentation checks
-
-- Run Doxygen and fix every warning. A local run still reports warnings.
-- Verify PDF compilation and the updated deployment workflow in GitHub Actions.
-- Every code block in the docs is covered by an example that runs in the example tests, or is marked as an excerpt.
-- Have someone who has not seen the project follow the README and report where they got stuck.
-
-## C. Lower priority: release polish
+## B. Lower priority: release polish
 
 Do these last, ending with the version bump.
 
-- **Lint and format:** choose one formatter and linter, add its configuration, and run it in CI.
-- **Hooks:** confirm the pre-commit hooks in `scripts/hooks/` still match the final layout.
 - **Versioning:** bump `__version__` and the Doxyfile `PROJECT_NUMBER` from 0.4.5 to 0.5.0, and move the `[Unreleased]` entries in `CHANGELOG.md` under 0.5.0. `tools/check_versions.py` verifies they match.
-- **Release:** create the `v0.5.0` tag.
+- **Release:** create the `v0.5.0` tag. PyPI already has 0.4.5, without the `Auctor` object, so the next publish needs a new version.
 
 ## Definition of done
 

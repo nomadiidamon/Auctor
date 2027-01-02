@@ -6,6 +6,8 @@
 Use `Cicero` to read all-or-nothing and `Ovid` to write atomically.
 `Cicero.read_text()` returns `None` after an expected read failure; `Ovid.write_text()` returns `True` or `False`.
 
+Illustrative snippet; see @ref guide_read_write.py "guide_read_write.py" for the runnable example:
+
 ```python
 from Auctor import Auctor
 
@@ -24,6 +26,8 @@ Use `Auctor.ovid.set_config_value()` or `Scriptor.Config` for source-preserving
 edits. JSON, INI and ENV edits keep unrelated text, comments and line endings
 where the format implementation can preserve them.
 
+Illustrative snippet; see @ref guide_edit_config.py "guide_edit_config.py" for the runnable example:
+
 ```python
 if not auctor.ovid.set_config_value("settings.ini", "retries", "5", section="server"):
     print(auctor.history.last().outcome.value)
@@ -37,6 +41,8 @@ Runnable example: @ref guide_edit_config.py "guide_edit_config.py".
 An operation's simple return value is the public result. `OperationHistory`
 records the outcome and exception text; Livy records log messages and the last
 failure for `error` and `exception` calls.
+
+Illustrative snippet; @ref guide_diagnose_failure.py "guide_diagnose_failure.py" prints the history error instead of querying Livy:
 
 ```python
 missing = auctor.cicero.read_text("missing.txt")
@@ -52,6 +58,8 @@ Runnable example: @ref guide_diagnose_failure.py "guide_diagnose_failure.py".
 
 Pass the same `Livy` and `OperationHistory` to Cicero, Ovid and Herodotus.
 The top-level `Auctor` object creates this shared infrastructure automatically.
+
+Illustrative snippet; see @ref guide_shared_history.py "guide_shared_history.py" for the runnable example:
 
 ```python
 from Auctor import Auctor
@@ -72,6 +80,8 @@ Locking is optional and advisory. Enable Ovid locking for appends and
 read-modify-write edits. A sidecar named `<target>.lock` remains after use.
 Processes that ignore the lock are not stopped.
 
+Illustrative snippet; see @ref guide_file_locking.py "guide_file_locking.py" for the runnable example:
+
 ```python
 with Auctor(root="project", environment_overrides={
     "Carmen.Ovid.LOCK": True,
@@ -88,6 +98,8 @@ Runnable example: @ref guide_file_locking.py "guide_file_locking.py".
 Create one `Auctor` in application startup, use it through the application
 lifetimes, and stop it explicitly or through a context manager. Constructor
 settings are snapshots; components keep the values captured at construction.
+
+Illustrative snippet; see @ref guide_larger_application.py "guide_larger_application.py" for the runnable example:
 
 ```python
 from Auctor import Auctor

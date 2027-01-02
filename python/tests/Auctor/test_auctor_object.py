@@ -105,15 +105,23 @@ def test_objects_keep_environment_overrides_isolated(tmp_path, monkeypatch):
     global_environment = dict(runtime_module.get_auctor_environment())
     assert global_environment["Carmen.Cicero.ENCODING"] == "latin-1"
 
-    first = Auctor(root=tmp_path, enable_logging=False, environment_overrides={
-        "Carmen.Cicero.ENCODING": "utf-8",
-    })
+    first = Auctor(
+        root=tmp_path,
+        enable_logging=False,
+        environment_overrides={
+            "Carmen.Cicero.ENCODING": "utf-8",
+        },
+    )
     assert first.cicero._encoding == "utf-8"
     assert dict(runtime_module.get_auctor_environment()) == global_environment
 
-    second = Auctor(root=tmp_path, enable_logging=False, environment_overrides={
-        "Carmen.Cicero.ENCODING": "ascii",
-    })
+    second = Auctor(
+        root=tmp_path,
+        enable_logging=False,
+        environment_overrides={
+            "Carmen.Cicero.ENCODING": "ascii",
+        },
+    )
 
     assert first.cicero._encoding == "utf-8"
     assert second.cicero._encoding == "ascii"

@@ -5,7 +5,6 @@ from shutil import copyfile
 from setuptools import find_packages, setup
 from setuptools.command.sdist import sdist
 
-
 HERE = Path(__file__).resolve().parent
 # A source distribution carries its own copy; a checkout uses the root file.
 PROJECT_FILE = HERE / "project.ini"
@@ -45,7 +44,7 @@ setup(
     zip_safe=False,
     extras_require={
         "yaml": ["pyyaml>=6.0"],
-        "dev": ["pytest>=7.0", "chardet>=5.2", "pyyaml>=6.0", "mypy>=1.10", "types-PyYAML"],
+        "dev": ["pytest>=7.0", "chardet>=5.2", "pyyaml>=6.0", "mypy>=1.10", "types-PyYAML", "ruff>=0.17,<0.18"],
     },
     project_urls={
         "homepage": homepage,

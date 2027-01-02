@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "Checking for lint and formatting problems..."
+exec ${AUCTOR_PYTHON:?run through the pre-commit hook} "$(git rev-parse --show-toplevel)/tools/tasks.py" lint --if-staged

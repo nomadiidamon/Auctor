@@ -1,4 +1,5 @@
 """Run the Stylus Colors examples."""
+
 import sys
 from pathlib import Path
 

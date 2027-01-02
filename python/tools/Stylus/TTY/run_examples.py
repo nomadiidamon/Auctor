@@ -1,4 +1,5 @@
 """Run the Stylus TTY examples."""
+
 import sys
 from pathlib import Path
 

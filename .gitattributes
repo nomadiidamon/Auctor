@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Shell scripts must keep LF endings, including in Windows checkouts.
+*.sh text eol=lf
+scripts/hooks/** text eol=lf

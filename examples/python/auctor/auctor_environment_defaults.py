@@ -5,7 +5,6 @@ Declare namespaced Auctor settings without changing process environment variable
 
 from Auctor import EnvironmentDefaults
 
-
 defaults = EnvironmentDefaults(
     "Example.Feature",
     {

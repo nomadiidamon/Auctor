@@ -1,7 +1,10 @@
 @addtogroup python_livy
 @anchor livy
 
-Livy is a logging and diagnostics context. It is an object, not a logger factory: each instance has its own log output, categories and last-failure state.
+Livy is a logging and diagnostics context. Named for the Roman historian Titus
+Livius, it records messages and failure details as a historian records events.
+It is an object, not a logger factory: each instance has its own log output,
+categories and last-failure state.
 
 Livy answers "why did this fail, and what was recorded?". Herodotus (Carmen's history) answers "which operation happened and with what outcome?".
 
@@ -16,6 +19,8 @@ Livy answers "why did this fail, and what was recorded?". Herodotus (Carmen's hi
 Everything is importable from `Auctor.Livy`.
 
 ## Lifecycle
+
+Illustrative lifecycle calls; see @ref livy_01_initialize.py "livy_01_initialize.py" for a runnable example:
 
 ```python
 livy = Livy("App", path="logs")
@@ -38,6 +43,8 @@ Logging on an uninitialized instance initializes it with the configured path, an
 
 ## Logging
 
+Illustrative logging calls; see @ref livy_02_usage.py "livy_02_usage.py" for a runnable example:
+
 ```python
 livy.debug("message", key=value)
 livy.info("message")
@@ -48,7 +55,7 @@ livy.exception(exc, "optional message")
 
 Keyword arguments are appended to the message as `key=repr(value)`. `exception()` writes the traceback and uses `Type: message` when no message is given.
 
-Log line format:
+Example format:
 
 ```text
 <timestamp> [LEVEL] [category] message
@@ -59,6 +66,8 @@ The category field is `-` for messages logged directly on the instance. Instance
 @addtogroup python_livy_category
 
 ## Categories
+
+Illustrative category usage; see @ref livy_04_categories.py "livy_04_categories.py" for a runnable example:
 
 ```python
 importer = livy.create_category("Importer")

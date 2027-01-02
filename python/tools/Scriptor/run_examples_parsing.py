@@ -1,4 +1,5 @@
 """Run the Scriptor parsing examples."""
+
 import sys
 from pathlib import Path
 

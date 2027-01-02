@@ -1,7 +1,7 @@
 """Remove only documentation files recorded by GenerateDocumentation.py."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 from GenerateDocumentation import MANIFEST, OUTPUT, load_manifest, output_path, verify_owned_files
 

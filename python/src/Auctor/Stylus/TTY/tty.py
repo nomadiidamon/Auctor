@@ -46,11 +46,7 @@ def _enable_windows_vt(stream: TextIO) -> bool:
         enable_virtual_terminal_processing = 0x0004
         if mode.value & enable_virtual_terminal_processing:
             return True
-        return bool(
-            kernel32.SetConsoleMode(
-                handle, mode.value | enable_virtual_terminal_processing
-            )
-        )
+        return bool(kernel32.SetConsoleMode(handle, mode.value | enable_virtual_terminal_processing))
     except (AttributeError, OSError, TypeError, ValueError, ctypes.ArgumentError):
         return False
 
@@ -66,16 +62,18 @@ class TTY:
         stream: TextIO | None = None,
         environment: Mapping[str, object] | None = None,
     ) -> None:
+        """Inspect `stream`, or the current `sys.stdout`, using a copy of the settings.
+
+        Settings default to the shared Stylus.TTY environment. An `environment`
+        that cannot be converted to a dict raises TypeError or ValueError.
+        """
         self._stream = stream
-        self._settings = (
-            dict(environment)
-            if environment is not None
-            else dict(get_auctor_environment("Stylus.TTY"))
-        )
+        self._settings = dict(environment) if environment is not None else dict(get_auctor_environment("Stylus.TTY"))
 
     ## @brief Return whether standard output is attached to a terminal.
     ## @ingroup python_stylus_tty
     def is_tty(self) -> bool:
+        """Return whether the configured stream is a terminal; failed checks return `False`."""
         stream = self._out()
         try:
             return bool(stream.isatty())
@@ -85,6 +83,11 @@ class TTY:
     ## @brief Return whether the terminal supports colored output.
     ## @ingroup python_stylus_tty
     def supports_color(self) -> bool:
+        """Return whether color is enabled for the stream and configured settings.
+
+        `FORCE_COLOR` takes precedence over `NO_COLOR` and `TERM=dumb`. On a
+        Windows terminal, enabling virtual terminal processing must also succeed.
+        """
         stream = self._out()
         force_color = _enabled(self._settings.get("FORCE_COLOR", False))
         no_color = _enabled(self._settings.get("NO_COLOR", False))
@@ -104,6 +107,7 @@ class TTY:
     ## @brief Return the terminal width and height in columns and rows.
     ## @ingroup python_stylus_tty
     def get_size(self) -> os.terminal_size | None:
+        """Return terminal dimensions, or `None` for a non-terminal or failed lookup."""
         if not self.is_tty():
             return None
         try:

@@ -2,6 +2,23 @@
 
 HOOK_DIR="$(dirname "$0")/pre-commit.d"
 
+# Every child hook uses this interpreter. Run each candidate, because the Windows
+# Store python3 stub passes `command -v` but fails to execute. `python` comes first
+# so that an activated virtual environment wins.
+AUCTOR_PYTHON=""
+for candidate in python python3 "py -3"; do
+    if $candidate -c "import sys; sys.exit(sys.version_info < (3, 10))" >/dev/null 2>&1; then
+        AUCTOR_PYTHON="$candidate"
+        break
+    fi
+done
+
+if [ -z "$AUCTOR_PYTHON" ]; then
+    echo "ERROR: no working Python 3.10+ found (tried python, python3, py -3)."
+    exit 1
+fi
+export AUCTOR_PYTHON
+
 echo "Running pre-commit hooks..."
 echo
 

@@ -28,6 +28,7 @@ def reset_runtime(monkeypatch):
     yield
     shutdown_auctor()
 
+
 def set_tty_settings(**values):
     update_auctor_environment({f"Stylus.TTY.{key}": value for key, value in values.items()})
 

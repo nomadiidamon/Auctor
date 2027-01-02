@@ -1,9 +1,10 @@
 @addtogroup python_scriptor
 @anchor scriptor
 
-Scriptor interprets and transforms content in memory. It does not read or write
- files. Carmen or another caller owns filesystem access and can decide whether
-to replace an external source with content returned by Scriptor.
+Scriptor interprets and transforms content in memory. Its name comes from the
+Latin for "writer" or "scribe", reflecting its work with structured content.
+It is independent of Carmen and does not read or write files; Carmen or another
+caller owns filesystem access and decides whether to persist returned content.
 
 @addtogroup python_scriptor_contract
 
@@ -33,6 +34,8 @@ paths, read files, or persist results.
 read JSON text into Python values, inspect and edit objects, work with nested
 objects and lists, apply a group of changes, and turn the result back into
 JSON text. It does not read or write files; Carmen owns that responsibility.
+
+Illustrative JSON operations; see @ref json_01_parse_serialize.py "json_01_parse_serialize.py" for a runnable example:
 
 ```python
 from Auctor.Scriptor.JSON import (
@@ -159,6 +162,8 @@ keys, `set_value` changes the last occurrence (the one readers see) and
 It is built from text that is already in memory, so reading cannot fail: the
 end of the text is reported with `None`. A typical flow is a Carmen read that
 returns text, then a `LineReader` over it; `Cicero.open_lines` does both steps.
+
+Illustrative line reading; see @ref lines_01_read.py "lines_01_read.py" for a runnable example:
 
 ```python
 from Auctor.Scriptor.Lines import LineReader

@@ -67,11 +67,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Verify project, package, and Doxygen versions
-        run: python tools/check_versions.py
+        run: python tools/tasks.py versions
 
       - name: Install package and test dependencies
-        run: python -m pip install ".[dev]"
-        working-directory: python
+        run: python tools/tasks.py install
 
       - name: Show environment
         run: |
@@ -82,8 +81,7 @@ jobs:
         working-directory: python
 
       - name: Run tests and examples
-        run: python -m pytest -ra --tb=short -p no:cacheprovider --junitxml=test-results.xml
-        working-directory: python
+        run: python tools/tasks.py test --ci
 
       - name: Summarize results
         if: ${{ !cancelled() }}
@@ -113,15 +111,13 @@ jobs:
           python-version: "3.14"
 
       - name: Install package without the yaml extra
-        run: python -m pip install . pytest chardet
-        working-directory: python
+        run: python tools/tasks.py install --without-yaml
 
       - name: Confirm PyYAML is absent
         run: python -c "import importlib.util, sys; sys.exit(1 if importlib.util.find_spec('yaml') else 0)"
 
       - name: Run tests
-        run: python -m pytest -ra --tb=short -p no:cacheprovider --junitxml=test-results.xml
-        working-directory: python
+        run: python tools/tasks.py test --ci
 
       - name: Summarize results
         if: ${{ !cancelled() }}
@@ -144,8 +140,7 @@ jobs:
           python-version: "3.14"
 
       - name: Install package and type checker
-        run: python -m pip install ".[dev]"
-        working-directory: python
+        run: python tools/tasks.py install
 
       - name: Run mypy
         shell: bash
@@ -155,6 +150,31 @@ jobs:
       - name: Summarize results
         if: ${{ !cancelled() }}
         run: python tools/ci_report.py mypy python/mypy-output.txt "Python type check" python/
+
+  python-lint:
+    name: Lint, format and encoding
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out workflow ref
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Install package and linter
+        run: python tools/tasks.py install
+
+      - name: Check UTF-8 encoding
+        run: python tools/tasks.py encoding
+
+      - name: Check lint and formatting
+        run: python tools/tasks.py lint
 
   cpp-tests:
     name: C++ on ${{ matrix.os }}
@@ -184,7 +204,7 @@ jobs:
   tests-passed:
     name: All tests passed
     if: ${{ always() }}
-    needs: [detect, python-tests, python-tests-without-yaml, python-typecheck, cpp-tests]
+    needs: [detect, python-tests, python-tests-without-yaml, python-typecheck, python-lint, cpp-tests]
     runs-on: ubuntu-latest
 
     steps:

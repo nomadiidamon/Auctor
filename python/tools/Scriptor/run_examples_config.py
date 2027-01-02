@@ -1,4 +1,5 @@
 """Run the Scriptor config examples (facade, JSON, INI, and ENV)."""
+
 import sys
 from pathlib import Path
 

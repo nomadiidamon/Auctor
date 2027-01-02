@@ -10,7 +10,7 @@ text = "before\n```env\nA=1\nB=2\n"
 
 print("closed:", fence.closed)
 print("content:", repr(fence.content))
-print("covers the rest of the text:", text[fence.start:fence.end] == "```env\nA=1\nB=2\n")
+print("covers the rest of the text:", text[fence.start : fence.end] == "```env\nA=1\nB=2\n")
 
 # Rendering an unclosed fence does not invent a closing line.
 print("render:", repr(fence.render()))
