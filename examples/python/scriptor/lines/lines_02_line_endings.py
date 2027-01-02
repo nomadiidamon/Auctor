@@ -7,10 +7,10 @@ from Auctor.Scriptor.Lines import LineReader
 
 
 def read_all(reader):
-	lines = []
-	while (line := reader.read_next_line()) is not None:
-		lines.append(line)
-	return lines
+    lines = []
+    while (line := reader.read_next_line()) is not None:
+        lines.append(line)
+    return lines
 
 
 mixed = "unix\nwindows\r\nold mac\rlast"

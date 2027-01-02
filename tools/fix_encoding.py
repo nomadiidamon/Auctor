@@ -1,6 +1,6 @@
-from pathlib import Path
 import argparse
 import sys
+from pathlib import Path
 
 try:
     import chardet
@@ -18,11 +18,14 @@ EXTENSIONS = {
     ".c",
     ".css",
     ".csv",
+    ".dox",
     ".html",
     ".js",
     ".json",
+    ".markdown",
     ".md",
     ".py",
+    ".pyw",
     ".rst",
     ".sh",
     ".svg",
@@ -34,24 +37,32 @@ EXTENSIONS = {
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ROOT_FOLDERS = ("examples", "docs", "cpp/src", "python/src")
+ROOT_FILES = ("README.md", "python/README.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "Doxyfile")
+GENERATED_FOLDERS = ("docs/generated", "docs/latex")
 
 REPLACEMENTS = {
-    "\u2018": "'",   # left single quote
-    "\u2019": "'",   # right single quote
-    "\u201c": '"',   # left double quote
-    "\u201d": '"',   # right double quote
-    "\u2013": "-",   # en dash
-    "\u2014": "-",   # em dash
-    "\u00b1": "+/-", # plus/minus
+    "\u2018": "'",  # left single quote
+    "\u2019": "'",  # right single quote
+    "\u201c": '"',  # left double quote
+    "\u201d": '"',  # right double quote
+    "\u2013": "-",  # en dash
+    "\u2014": "-",  # em dash
+    "\u00b1": "+/-",  # plus/minus
 }
 
+
 def find_files():
-    return sorted(
+    generated = tuple(REPO_ROOT / folder for folder in GENERATED_FOLDERS)
+    found = [
         file
         for folder in ROOT_FOLDERS
         for file in (REPO_ROOT / folder).rglob("*")
-        if file.is_file() and file.suffix.lower() in EXTENSIONS
-    )
+        if file.is_file()
+        and file.suffix.lower() in EXTENSIONS
+        and not any(file.is_relative_to(skipped) for skipped in generated)
+    ]
+    found += [REPO_ROOT / name for name in ROOT_FILES if (REPO_ROOT / name).is_file()]
+    return sorted(found)
 
 
 def convert_file(path):
@@ -102,9 +113,7 @@ def check_file(path):
 
 def main():
 
-    parser = argparse.ArgumentParser(
-        description="Check or fix repository text file encodings"
-    )
+    parser = argparse.ArgumentParser(description="Check or fix repository text file encodings")
 
     mode_group = parser.add_mutually_exclusive_group()
     mode_group.add_argument("--fix", action="store_true", help="Convert files to UTF-8")

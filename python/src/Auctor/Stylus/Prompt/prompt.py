@@ -43,7 +43,7 @@ class Prompt:
 
     ## @ingroup python_stylus_prompt
     def ask(self, message: str, default: str | None = None) -> str | None:
-        """Read one line. An empty answer returns `default`, or `""` without one."""
+        """Return a stripped answer, `default` (or `""`) for empty input, or `None` on cancellation."""
         suffix = f" [{default}]" if default else ""
         answer = self._read_line(f"{self._styled(message)}{suffix}: ")
         if answer is None:
@@ -54,7 +54,10 @@ class Prompt:
 
     ## @ingroup python_stylus_prompt
     def confirm(self, message: str, default: bool = False) -> bool:
-        """Ask a yes/no question; an empty answer returns `default`, invalid ones re-prompt."""
+        """Return a yes/no answer; empty input returns `default`, cancellation returns `False`.
+
+        Invalid answers re-prompt.
+        """
         hint = "[Y/n]" if default else "[y/N]"
         text = f"{self._styled(message)} {hint}: "
         while True:
@@ -72,9 +75,12 @@ class Prompt:
 
     ## @ingroup python_stylus_prompt
     def select(self, message: str, options: Sequence[str], default: str | None = None) -> str | None:
-        """Choose one option by number or by its text; invalid answers re-prompt.
+        """Choose one option by number or by its text; unrecognized answers re-prompt.
 
-        An empty answer returns `default` when given, otherwise re-prompts.
+        Return the selected option, `default` for empty input when given, or
+        `None` on cancellation. Raise `ValueError` for invalid or empty options,
+        a default not in the options, or a digit that cannot convert to an int.
+        Non-iterable options can raise `TypeError`.
         """
         choices = _validate_options(options)
         if default is not None and default not in choices:

@@ -1,4 +1,4 @@
-﻿## @file python/src/Auctor/Livy/__init__.py
+## @file python/src/Auctor/Livy/__init__.py
 ## @ingroup python_livy
 ## @brief Livy: logging, diagnostics, categories, and last-failure tracking.
 

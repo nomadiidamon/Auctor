@@ -41,9 +41,11 @@ def test_lock_timeout_and_context_manager_releases_after_exception(tmp_path):
 def test_lock_propagates_unexpected_os_error_and_can_be_reused(tmp_path, monkeypatch, livy):
     if sys.platform == "win32":
         import msvcrt as backend
+
         method = "locking"
     else:
         import fcntl as backend
+
         method = "flock"
 
     def fail(*args):
@@ -160,9 +162,7 @@ def test_scriptor_read_and_write_helpers_round_trip(tmp_path):
         ("read_config_value", "data.json", ("name",), '{"name": "ok"}', "ok", "{"),
     ],
 )
-def test_read_helpers_report_read_and_parse_failures(
-    tmp_path, livy, method, filename, args, valid, expected, invalid
-):
+def test_read_helpers_report_read_and_parse_failures(tmp_path, livy, method, filename, args, valid, expected, invalid):
     if method == "read_yaml":
         pytest.importorskip("yaml")
     reader = Cicero(tmp_path, livy=livy)
@@ -208,9 +208,7 @@ def test_read_json_null_is_a_success_even_with_a_default(tmp_path):
         ("write_xml", "data.xml", {"name": "ok"}, {"bad tag": "ok"}),
     ],
 )
-def test_write_helpers_report_write_and_serialization_failures(
-    tmp_path, livy, method, filename, valid, invalid
-):
+def test_write_helpers_report_write_and_serialization_failures(tmp_path, livy, method, filename, valid, invalid):
     if method == "write_yaml":
         pytest.importorskip("yaml")
     writer = Ovid(tmp_path, livy=livy)

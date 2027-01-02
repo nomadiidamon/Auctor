@@ -1,7 +1,10 @@
 @addtogroup python_stylus
 @anchor stylus
 
-Stylus is Auctor's terminal-facing utility group: colors, TTY state, prompting and the spinner. It does not depend on Livy.
+Stylus is Auctor's terminal-facing utility group: colors, TTY state, prompting
+and the spinner. Its name refers to the writing instrument used by ancient
+scribes, reflecting how the component presents information and accepts input.
+It does not depend on Livy.
 
 | Subsection | Purpose | Status |
 |---|---|---|
@@ -46,6 +49,8 @@ The values are plain strings and can be concatenated directly.
 
 ### Style
 
+Illustrative styling calls; see @ref colors_02_style.py "colors_02_style.py" for a runnable example:
+
 ```python
 from Auctor.Stylus.Colors import Colors, Style
 
@@ -89,6 +94,8 @@ Tests live in `python/tests/Stylus/Colors/`. Run them with `python/scripts/Stylu
 
 ### Construction
 
+Illustrative constructor signature; see @ref spinner_01_basic.py "spinner_01_basic.py" for a runnable example:
+
 ```python
 Spinner(message="", *, interval=0.08, color="", endc="", frames=None,
         stop_frame=None, final_message=None, stream=None)
@@ -107,6 +114,8 @@ Spinner(message="", *, interval=0.08, color="", endc="", frames=None,
 An empty `frames` sequence, a plain string, non-string entries or a non-positive `interval` raise `ValueError`.
 
 ### Lifecycle
+
+Illustrative lifecycle calls; see @ref spinner_01_basic.py "spinner_01_basic.py" for a runnable example:
 
 ```python
 spinner.start()      # safe to call while running
@@ -167,6 +176,8 @@ Tests live in `python/tests/Stylus/Spinner/`. Run them with `python/scripts/Styl
 `Prompt` is the class and `Auctor.Stylus.Prompt` is the subpackage. Import the class with `from Auctor.Stylus.Prompt import Prompt`.
 
 ### Construction
+
+Illustrative constructor signature; see @ref prompt_01_ask.py "prompt_01_ask.py" for a runnable example:
 
 ```python
 Prompt(*, color="", endc="", stream=None, input_stream=None)
@@ -243,6 +254,8 @@ Python Runtime scope. A TTY instance takes a settings snapshot at construction;
 later Runtime changes apply to new instances.
 
 ### Operations
+
+Illustrative terminal queries; see @ref tty_01_terminal.py "tty_01_terminal.py" for a runnable example:
 
 ```python
 from Auctor.Stylus.TTY import TTY

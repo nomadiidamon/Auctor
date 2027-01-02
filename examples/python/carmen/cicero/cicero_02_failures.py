@@ -28,4 +28,3 @@ with tempfile.TemporaryDirectory() as tmp:
 
         # A missing file is only a warning, so the last failure is the decode error.
         print("last failure:", livy.get_last_failure("Carmen.Cicero").message.split(":")[0])
-

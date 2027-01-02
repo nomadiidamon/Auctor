@@ -73,9 +73,7 @@ def test_create_parents_setting(tmp_path):
 
 
 def test_constructor_overrides_the_settings(tmp_path):
-    update_auctor_environment(
-        {"Carmen.Ovid.ENCODING": "latin-1", "Carmen.Ovid.CREATE_PARENTS": True}
-    )
+    update_auctor_environment({"Carmen.Ovid.ENCODING": "latin-1", "Carmen.Ovid.CREATE_PARENTS": True})
     writer = Ovid(tmp_path, encoding="utf-8", create_parents=False)
 
     assert writer.write_text("a/f", "x") is False

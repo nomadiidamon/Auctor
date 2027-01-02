@@ -9,9 +9,9 @@ reader = LineReader("[server]\r\nhost=localhost\r\nport=8080\r\n", keepends=Fals
 
 # Peek to decide what to do without consuming the line.
 while (upcoming := reader.peek_line()) is not None:
-	if upcoming.startswith("["):
-		print(f"line {reader.line_number + 1} starts a section:", upcoming)
-	reader.read_next_line()
+    if upcoming.startswith("["):
+        print(f"line {reader.line_number + 1} starts a section:", upcoming)
+    reader.read_next_line()
 
 print("lines read:", reader.line_number)
 print("exhausted:", reader.is_exhausted)

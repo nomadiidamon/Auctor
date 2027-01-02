@@ -10,7 +10,7 @@ document = "# Title\n\n```text\nold\n```\n\nFooter\n"
 
 # with_content returns a new Fence; the original is frozen.
 changed = fence.with_content("new text\nsecond line\n")
-rewritten = document[:fence.start] + changed.render() + document[fence.end:]
+rewritten = document[: fence.start] + changed.render() + document[fence.end :]
 
 print("original:")
 print(document)

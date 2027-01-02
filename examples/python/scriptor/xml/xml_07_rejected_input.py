@@ -1,6 +1,7 @@
 """
 @example xml_07_rejected_input.py
-DOCTYPE and ENTITY declarations are refused, which closes the door on entity-expansion tricks; malformed XML is rejected.
+DOCTYPE and ENTITY declarations are refused, which closes the door on entity-expansion tricks;
+malformed XML is rejected.
 """
 
 from Auctor.Scriptor.XML import parse_xml

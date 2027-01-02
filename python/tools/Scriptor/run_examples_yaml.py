@@ -1,4 +1,5 @@
 """Run the Scriptor YAML examples."""
+
 import sys
 from pathlib import Path
 

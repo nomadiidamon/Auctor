@@ -27,6 +27,11 @@ class EnvironmentDefaults:
 
     ## @ingroup python_environment
     def __init__(self, namespace: str, values: Mapping[str, EnvironmentValue]) -> None:
+        """Copy defaults for a dotted namespace of Python identifiers.
+
+        Keys must be identifiers and values must be str, int, float, bool, or
+        None. Invalid namespaces, mappings, keys, or values raise ValueError.
+        """
         if (
             not isinstance(namespace, str)
             or not namespace
@@ -51,27 +56,31 @@ class EnvironmentDefaults:
     ## @ingroup python_environment
     @property
     def namespace(self) -> str:
+        """Return the namespace used to qualify these defaults."""
         return self._namespace
 
     ## @brief Return the immutable values declared by this provider.
     ## @ingroup python_environment
     @property
     def values(self) -> Mapping[str, EnvironmentValue]:
+        """Return the read-only copy of the declared defaults."""
         return self._values
 
     ## @brief Return values keyed by their fully qualified names.
     ## @ingroup python_environment
     def qualified_values(self) -> Mapping[str, EnvironmentValue]:
-        return MappingProxyType(
-            {f"{self._namespace}.{key}": value for key, value in self._values.items()}
-        )
+        """Return a read-only mapping with namespace-qualified keys."""
+        return MappingProxyType({f"{self._namespace}.{key}": value for key, value in self._values.items()})
 
     ## @brief Combine package defaults into one namespaced mapping.
     ## @ingroup python_environment
     @classmethod
-    def aggregate(
-        cls, providers: Iterable["EnvironmentDefaults"]
-    ) -> Mapping[str, EnvironmentValue]:
+    def aggregate(cls, providers: Iterable["EnvironmentDefaults"]) -> Mapping[str, EnvironmentValue]:
+        """Combine providers into a read-only mapping of qualified defaults.
+
+        Return a read-only mapping. Raise `TypeError` for a non-provider and
+        `ValueError` for duplicate qualified keys.
+        """
         result: dict[str, EnvironmentValue] = {}
         for provider in providers:
             if not isinstance(provider, EnvironmentDefaults):

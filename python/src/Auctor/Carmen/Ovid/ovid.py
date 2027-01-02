@@ -15,9 +15,9 @@ from typing import Any, Iterable, Mapping, Optional, Union
 
 from Auctor.Carmen._contract import PathLike, resolve_path, validate_root
 from Auctor.Carmen.Herodotus import EditReport, OperationHistory, OperationRecord
-from Auctor.Carmen.Herodotus.lock import FileLock
 from Auctor.Carmen.Herodotus._recording import Done, OperationFailed, Recorder
 from Auctor.Carmen.Herodotus.history import OperationOutcome
+from Auctor.Carmen.Herodotus.lock import FileLock
 from Auctor.Livy import Category, Livy
 from Auctor.Runtime import get_auctor_environment
 
@@ -115,17 +115,25 @@ def _read_bytes(path: Path) -> bytes:
 ## @class Ovid
 ## @ingroup python_ovid
 class Ovid:
-    """Write and edit files, with a history of every attempt.
+    """Write and edit files, recording completed operations and expected failures.
 
-    Every operation returns `True` on success and `False` after an expected
-    failure. By default a write goes through a temporary file in the destination
-    directory and replaces the destination only once fully written, so an
-    existing file is never left half-written. Text is encoded without newline
-    translation. `root` is path context, not authorization. Invalid arguments
-    raise `TypeError` or `ValueError`, and an unknown encoding raises `LookupError`.
+    File operations return `True` on success and `False` on expected filesystem,
+    encoding, or other documented failures; these results are recorded in history.
+    Arguments checked by the wrapper raise `TypeError` or `ValueError` when
+    invalid, and unknown codecs or error handlers raise `LookupError`. Paths
+    must be nonempty strings or path-like objects and destination strings must
+    not end in a separator. Serialization and config processing can instead
+    convert `TypeError` or `ValueError` into recorded failures. Unexpected
+    exceptions may propagate: for example, a path containing a null character
+    raises `ValueError`, and data nested beyond Python's recursion limit raises
+    `RecursionError`. By default a write goes through a temporary file
+    in the destination directory and replaces the destination only once fully
+    written, so an existing file is never left half-written. Text is encoded
+    without newline translation. `root` is path context, not authorization.
 
     Appends and `truncate` work in place and are not atomic. Optional advisory
-    sidecar locking coordinates participating writers.
+    sidecar locking covers appends, truncation, and read-modify-write edits;
+    ordinary writes do not acquire that lock.
     Permission bits of an existing file are kept on replace; ownership is not.
     """
 
@@ -143,6 +151,12 @@ class Ovid:
         lock_timeout: Optional[float] = None,
         environment: Optional[Mapping[str, object]] = None,
     ) -> None:
+        """Initialize a writer, using explicit options over environment defaults.
+
+        Returns `None`. Invalid root, history, logger, codec, boolean, or timeout
+        types raise `TypeError`; an empty root or negative timeout raises
+        `ValueError`; an unknown codec or error handler raises `LookupError`.
+        """
         settings: Mapping[str, Any] = (
             dict(environment) if environment is not None else get_auctor_environment("Carmen.Ovid")
         )
@@ -150,21 +164,15 @@ class Ovid:
         self._encoding = settings.get("ENCODING", "utf-8") if encoding is None else encoding
         self._errors = settings.get("ERRORS", "strict") if errors is None else errors
         self._atomic = settings.get("ATOMIC", True) if atomic is None else atomic
-        self._create_parents = (
-            settings.get("CREATE_PARENTS", False) if create_parents is None else create_parents
-        )
+        self._create_parents = settings.get("CREATE_PARENTS", False) if create_parents is None else create_parents
         self._lock = settings.get("LOCK", False) if lock is None else lock
-        self._lock_timeout = (
-            settings.get("LOCK_TIMEOUT", 5.0) if lock_timeout is None else lock_timeout
-        )
+        self._lock_timeout = settings.get("LOCK_TIMEOUT", 5.0) if lock_timeout is None else lock_timeout
         _check_codec(self._encoding, self._errors)
         _check_bool(self._atomic, "atomic")
         _check_bool(self._create_parents, "create_parents")
         _check_bool(self._lock, "lock")
         if self._lock_timeout is not None:
-            if isinstance(self._lock_timeout, bool) or not isinstance(
-                self._lock_timeout, (int, float)
-            ):
+            if isinstance(self._lock_timeout, bool) or not isinstance(self._lock_timeout, (int, float)):
                 raise TypeError("lock_timeout must be a number or None")
             if self._lock_timeout < 0:
                 raise ValueError("lock_timeout must not be negative")
@@ -175,16 +183,19 @@ class Ovid:
     ## @ingroup python_ovid
     @property
     def history(self) -> OperationHistory:
+        """Return the shared operation history; there is no failure sentinel."""
         return self._recorder.history
 
     ## @brief Return a snapshot of recorded write operations.
     ## @ingroup python_ovid
     def get_history(self) -> tuple[OperationRecord, ...]:
+        """Return a snapshot of recorded operations, empty when none exist."""
         return self.history.entries()
 
     ## @brief Return the most recently recorded write operation, if any.
     ## @ingroup python_ovid
     def get_last_operation(self) -> Optional[OperationRecord]:
+        """Return the latest operation record, or `None` when history is empty."""
         return self.history.last()
 
     # Writing
@@ -198,7 +209,12 @@ class Ovid:
         errors: Optional[str] = None,
         overwrite: bool = True,
     ) -> bool:
-        """Write `text`; with `overwrite=False` an existing destination is a failure."""
+        """Write `text`, returning `True`, or `False` on an expected failure.
+
+        An existing destination fails when `overwrite=False`. Invalid path,
+        text, codec, or overwrite arguments raise `TypeError` or `ValueError`;
+        unknown codecs or error handlers raise `LookupError`.
+        """
         _check_destination(path)
         resolved = resolve_path(self._root, path)
         _check_text(text, "text")
@@ -214,6 +230,11 @@ class Ovid:
     ## @brief Write bytes to a file, atomically replacing it when allowed.
     ## @ingroup python_ovid
     def write_bytes(self, path: PathLike, data: BytesLike, overwrite: bool = True) -> bool:
+        """Write bytes-like `data`; return `True`, or `False` on expected failure.
+
+        An existing destination fails when `overwrite=False`. Invalid path,
+        data, or overwrite arguments raise `TypeError` or `ValueError`.
+        """
         _check_destination(path)
         resolved = resolve_path(self._root, path)
         payload = _check_data(data)
@@ -235,7 +256,13 @@ class Ovid:
         errors: Optional[str] = None,
         overwrite: bool = True,
     ) -> bool:
-        """Join `lines` with `newline`, adding a final newline only when `lines` is not empty."""
+        """Write joined `lines`, adding a final newline only for nonempty input.
+
+        Return `True`, or `False` on an expected failure, including an existing
+        destination when `overwrite=False`. Invalid arguments raise `TypeError`
+        or `ValueError`; unknown codecs or error handlers raise `LookupError`.
+        `newline` must be LF, CRLF, or CR, and `lines` must not be a string.
+        """
         _check_destination(path)
         resolved = resolve_path(self._root, path)
         if isinstance(lines, str):
@@ -264,7 +291,12 @@ class Ovid:
         encoding: Optional[str] = None,
         errors: Optional[str] = None,
     ) -> bool:
-        """Append `text`, creating the file if it is missing. Not atomic."""
+        """Append `text`, creating a missing file; this operation is not atomic.
+
+        Return `True`, or `False` on an expected failure, including lock failure.
+        Invalid arguments raise `TypeError` or `ValueError`; unknown codecs or
+        error handlers raise `LookupError`.
+        """
         _check_destination(path)
         resolved = resolve_path(self._root, path)
         _check_text(text, "text")
@@ -279,7 +311,11 @@ class Ovid:
 
     ## @ingroup python_ovid
     def append_bytes(self, path: PathLike, data: BytesLike) -> bool:
-        """Append `data`, creating the file if it is missing. Not atomic."""
+        """Append bytes-like `data`, creating a missing file; not atomic.
+
+        Return `True`, or `False` on an expected failure, including lock failure.
+        Invalid path or data arguments raise `TypeError` or `ValueError`.
+        """
         _check_destination(path)
         resolved = resolve_path(self._root, path)
         payload = _check_data(data)
@@ -293,7 +329,12 @@ class Ovid:
 
     ## @ingroup python_ovid
     def truncate(self, path: PathLike, size: int = 0) -> bool:
-        """Shrink an existing file to `size` bytes, or extend it with zero bytes. Not atomic."""
+        """Resize an existing file, extending it with zero bytes if needed; not atomic.
+
+        Return `True`, or `False` on an expected failure, including a missing
+        file or lock failure. Invalid path or size types raise `TypeError`;
+        an invalid path or negative size raises `ValueError`.
+        """
         _check_destination(path)
         resolved = resolve_path(self._root, path)
         _check_int(size, "size")
@@ -321,7 +362,14 @@ class Ovid:
         errors: Optional[str] = None,
         overwrite: bool = True,
     ) -> bool:
-        """Serialize `value` as JSON and write it atomically."""
+        """Serialize `value` as JSON and write it using the configured atomic mode.
+
+        Return `True`, or `False` on an expected serialization, encoding, or
+        filesystem failure, including an existing destination when overwrite is
+        disabled. Invalid wrapper options raise `TypeError` or `ValueError`;
+        unknown codecs or error handlers raise `LookupError`. Serialization
+        `TypeError` and `ValueError` are recorded failures.
+        """
         _check_destination(path)
         resolved = resolve_path(self._root, path)
         if indent is not None and (isinstance(indent, bool) or not isinstance(indent, int)):
@@ -334,6 +382,7 @@ class Ovid:
         def action() -> bool:
             try:
                 from Auctor.Scriptor.JSON import serialize_json
+
                 text = serialize_json(value, indent=indent, sort_keys=sort_keys, strict=strict)
             except (TypeError, ValueError) as exc:
                 raise OperationFailed(
@@ -356,7 +405,15 @@ class Ovid:
         errors: Optional[str] = None,
         overwrite: bool = True,
     ) -> bool:
-        """Serialize values as JSON Lines and write them atomically."""
+        """Serialize `values` as JSON Lines using the configured atomic mode.
+
+        Return `True`, or `False` on an expected serialization, encoding, or
+        filesystem failure, including an existing destination when overwrite is
+        disabled. Invalid wrapper options raise `TypeError` or `ValueError`;
+        unknown codecs or error handlers raise `LookupError`. String and bytes
+        inputs are not accepted as the values iterable. Serialization `TypeError`
+        and `ValueError` are recorded failures.
+        """
         _check_destination(path)
         resolved = resolve_path(self._root, path)
         if isinstance(values, (str, bytes, bytearray)):
@@ -369,6 +426,7 @@ class Ovid:
         def action() -> bool:
             try:
                 from Auctor.Scriptor.JSON import serialize_json_lines
+
                 text = serialize_json_lines(items, strict=strict)
             except (TypeError, ValueError) as exc:
                 raise OperationFailed(
@@ -390,7 +448,15 @@ class Ovid:
         errors: Optional[str] = None,
         overwrite: bool = True,
     ) -> bool:
-        """Serialize YAML and write it atomically."""
+        """Serialize YAML and write it using the configured atomic mode.
+
+        Return `True`, or `False` on an expected serialization, encoding, or
+        filesystem failure, including a missing YAML dependency or an existing
+        destination when overwrite is disabled. Invalid wrapper options raise
+        `TypeError` or `ValueError`; unknown codecs or error handlers raise
+        `LookupError`. Serialization `TypeError` and `ValueError` are recorded
+        failures.
+        """
         _check_destination(path)
         resolved = resolve_path(self._root, path)
         _check_bool(overwrite, "overwrite")
@@ -398,8 +464,10 @@ class Ovid:
 
         def action() -> bool:
             from Auctor.Scriptor import ScriptorError
+
             try:
                 from Auctor.Scriptor.YAML import serialize_yaml
+
                 text = serialize_yaml(value)
             except (ImportError, ScriptorError, TypeError, ValueError) as exc:
                 raise OperationFailed(
@@ -421,7 +489,14 @@ class Ovid:
         errors: Optional[str] = None,
         overwrite: bool = True,
     ) -> bool:
-        """Serialize XML and write it atomically."""
+        """Serialize XML and write it using the configured atomic mode.
+
+        Return `True`, or `False` on an expected serialization, encoding, or
+        filesystem failure, including an existing destination when overwrite is
+        disabled. Invalid wrapper options raise `TypeError` or `ValueError`;
+        unknown codecs or error handlers raise `LookupError`. Serialization
+        `TypeError` and `ValueError` are recorded failures.
+        """
         _check_destination(path)
         resolved = resolve_path(self._root, path)
         _check_bool(overwrite, "overwrite")
@@ -429,8 +504,10 @@ class Ovid:
 
         def action() -> bool:
             from Auctor.Scriptor import ScriptorError
+
             try:
                 from Auctor.Scriptor.XML import serialize_xml
+
                 text = serialize_xml(value)
             except (ScriptorError, TypeError, ValueError) as exc:
                 raise OperationFailed(
@@ -451,7 +528,15 @@ class Ovid:
         section: Optional[str] = None,
         format_hint: Optional[str] = None,
     ) -> bool:
-        """Set an existing config entry without rewriting unrelated text."""
+        """Set an existing config entry without rewriting unrelated text.
+
+        Return `True`, or `False` if the key is missing, content is invalid, or
+        an expected file, encoding, or lock failure occurs. Invalid path, key,
+        section, or format-hint types raise `TypeError`; an invalid path raises
+        `ValueError`. The format hint also accepts `ContentFormat`. Config
+        processing `TypeError` and `ValueError`, including malformed content,
+        are recorded failures.
+        """
         return self._edit_config(path, "set_config_value", "set", key, value, section, format_hint)
 
     ## @ingroup python_ovid
@@ -463,7 +548,15 @@ class Ovid:
         section: Optional[str] = None,
         format_hint: Optional[str] = None,
     ) -> bool:
-        """Add a config entry without rewriting unrelated text."""
+        """Add a config entry without rewriting unrelated text.
+
+        Return `True`, or `False` for an existing key, invalid content, or an
+        expected file, encoding, or lock failure. Invalid path, key, section, or
+        format-hint types raise `TypeError`; an invalid path raises `ValueError`.
+        The format hint also accepts `ContentFormat`. Config processing
+        `TypeError` and `ValueError`, including malformed content, are recorded
+        failures.
+        """
         return self._edit_config(path, "add_config_entry", "add", key, value, section, format_hint)
 
     ## @ingroup python_ovid
@@ -474,7 +567,15 @@ class Ovid:
         section: Optional[str] = None,
         format_hint: Optional[str] = None,
     ) -> bool:
-        """Remove a config entry without rewriting unrelated text."""
+        """Remove a config entry without rewriting unrelated text.
+
+        Return `True`, or `False` if the key is missing, content is invalid, or
+        an expected file, encoding, or lock failure occurs. Invalid path, key,
+        section, or format-hint types raise `TypeError`; an invalid path raises
+        `ValueError`. The format hint also accepts `ContentFormat`. Config
+        processing `TypeError` and `ValueError` are recorded failures; malformed
+        INI may raise `configparser.Error`, which propagates.
+        """
         return self._edit_config(path, "remove_config_entry", "remove", key, None, section, format_hint)
 
     # Editing
@@ -490,9 +591,11 @@ class Ovid:
     ) -> bool:
         """Replace `old` with `new` in an existing file; `count=-1` replaces every match.
 
-        Returns `False` and leaves the file untouched if it cannot be read or
-        `old` is not found (outcome `NO_MATCH`). The history record and `report`
-        carry the number of replacements made.
+        Return `True` on success, or `False` on an expected file, encoding, or
+        lock failure, or when `old` is not found (outcome `NO_MATCH`). History
+        and `report` carry the replacement count on success. Invalid argument
+        types raise `TypeError`; an invalid path, empty `old`, or count other
+        than -1 or a positive integer raises `ValueError`.
         """
         _check_destination(path)
         resolved = resolve_path(self._root, path)
@@ -527,7 +630,11 @@ class Ovid:
     ) -> bool:
         """Insert `text` at a character `offset` in an existing file.
 
-        An offset past the end or inside a CRLF pair raises `ValueError`.
+        Return `True` on success, or `False` on an expected file, encoding, or
+        lock failure. History and `report` carry a count of one on success.
+        Invalid argument types raise `TypeError`; an invalid path, empty text,
+        negative offset, offset past the end, or offset inside a CRLF pair
+        raises `ValueError`.
         """
         _check_destination(path)
         resolved = resolve_path(self._root, path)
@@ -573,6 +680,7 @@ class Ovid:
             raise TypeError("section must be a str or None")
         if format_hint is not None and not isinstance(format_hint, str):
             from Auctor.Scriptor import ContentFormat
+
             if not isinstance(format_hint, ContentFormat):
                 raise TypeError("format_hint must be a str or ContentFormat")
         enc, err = self._codec(None, None)
@@ -583,19 +691,31 @@ class Ovid:
                 try:
                     from Auctor.Scriptor import ScriptorError
                     from Auctor.Scriptor.Config import add_entry, remove_entry, set_value
+
                     if action_name == "set":
                         edited = set_value(
-                            text, key, value, section=section, format_hint=format_hint,
+                            text,
+                            key,
+                            value,
+                            section=section,
+                            format_hint=format_hint,
                             filename=str(resolved),
                         )
                     elif action_name == "add":
                         edited = add_entry(
-                            text, key, value, section=section, format_hint=format_hint,
+                            text,
+                            key,
+                            value,
+                            section=section,
+                            format_hint=format_hint,
                             filename=str(resolved),
                         )
                     else:
                         edited = remove_entry(
-                            text, key, section=section, format_hint=format_hint,
+                            text,
+                            key,
+                            section=section,
+                            format_hint=format_hint,
                             filename=str(resolved),
                         )
                 except KeyError as exc:
@@ -630,9 +750,7 @@ class Ovid:
         return enc, err
 
     def _store(self, path: Path, data: bytes, overwrite: bool) -> None:
-        _write_file(
-            path, data, overwrite=overwrite, atomic=self._atomic, create_parents=self._create_parents
-        )
+        _write_file(path, data, overwrite=overwrite, atomic=self._atomic, create_parents=self._create_parents)
 
     def _append(self, path: Path, data: bytes) -> None:
         if self._create_parents:

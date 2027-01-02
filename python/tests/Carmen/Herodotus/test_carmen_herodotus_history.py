@@ -113,8 +113,16 @@ def test_record_stores_target_count_and_error_but_not_content():
 
     assert (record.target, record.count, record.error) == ("b", 2, "boom")
     assert {field.name for field in dataclasses.fields(OperationRecord)} == {
-        "sequence", "operation", "component", "path", "target",
-        "succeeded", "outcome", "count", "error", "timestamp",
+        "sequence",
+        "operation",
+        "component",
+        "path",
+        "target",
+        "succeeded",
+        "outcome",
+        "count",
+        "error",
+        "timestamp",
     }
 
 

@@ -17,14 +17,18 @@ from pathlib import Path
 # GitHub shows at most ten annotations per step; the summary lists everything.
 MAX_ANNOTATIONS = 10
 MAX_DETAIL = 3000
-_MYPY_LINE = re.compile(r"^(?P<file>.+?):(?P<line>\d+):(?:(?P<col>\d+):)? (?P<kind>error|note|warning): (?P<message>.*)$")
+_MYPY_LINE = re.compile(
+    r"^(?P<file>.+?):(?P<line>\d+):(?:(?P<col>\d+):)? (?P<kind>error|note|warning): (?P<message>.*)$"
+)
 
 
 def _escape(text: str) -> str:
     return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
 
-def _annotate(title: str, message: str, file: str | None = None, line: str | None = None, col: str | None = None) -> None:
+def _annotate(
+    title: str, message: str, file: str | None = None, line: str | None = None, col: str | None = None
+) -> None:
     where = ""
     if file:
         where += f"file={file},"
@@ -46,7 +50,10 @@ def _write_summary(text: str) -> None:
 
 def report_junit(path: Path, label: str) -> None:
     if not path.is_file():
-        _write_summary(f"### {label}\n\nNo test results were written. The run likely crashed before pytest finished; see the step log.")
+        _write_summary(
+            f"### {label}\n\nNo test results were written. "
+            "The run likely crashed before pytest finished; see the step log."
+        )
         return
     cases = ET.parse(path).getroot().iter("testcase")
     total = skipped = 0
@@ -63,7 +70,16 @@ def report_junit(path: Path, label: str) -> None:
     passed = total - skipped - len(failures)
     lines = [f"### {label}", "", f"{passed} passed, {len(failures)} failed, {skipped} skipped."]
     for test_id, message, detail in failures:
-        lines += ["", f"<details><summary><code>{test_id}</code></summary>", "", "```text", detail[:MAX_DETAIL] or message, "```", "", "</details>"]
+        lines += [
+            "",
+            f"<details><summary><code>{test_id}</code></summary>",
+            "",
+            "```text",
+            detail[:MAX_DETAIL] or message,
+            "```",
+            "",
+            "</details>",
+        ]
     _write_summary("\n".join(lines))
     for test_id, message, _ in failures[:MAX_ANNOTATIONS]:
         _annotate(f"Test failed: {test_id}", message.splitlines()[0] if message else "failed")

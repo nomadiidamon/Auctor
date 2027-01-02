@@ -1,4 +1,5 @@
 """Run the Scriptor fences examples."""
+
 import sys
 from pathlib import Path
 

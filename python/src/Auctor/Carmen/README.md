@@ -20,7 +20,7 @@ from Auctor.Livy import Livy
 
 with Livy("App", path="logs") as livy:
     herodotus = Herodotus(root="data", livy=livy)
-    print(herodotus.list_dir("."))        # [] if "data" is missing
+    print(herodotus.list_dir("."))  # [] if "data" is missing
     print(herodotus.get_last_operation().outcome)
 ```
 

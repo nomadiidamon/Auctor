@@ -1,8 +1,9 @@
-@mainpage Auctor
+Auctor, from the Latin for "author" or "creator", is a standalone utility
+library for diagnostics, filesystem operations, data processing, and terminal
+interaction. The name reflects its role as a foundation for applications that
+create and work with information.
 
-Auctor is a standalone utility library for diagnostics, filesystem operations,
-data processing, and terminal interaction. Use one ready-wired `Auctor` object
-for normal applications, or compose its Livy, Carmen, Scriptor, and Stylus
+Use one ready-wired `Auctor` object for normal applications, or compose its Livy, Carmen, Scriptor, and Stylus
 components independently.
 
 Auctor was developed by extracting common logic from [Domus-AI](https://github.com/nomadiidamon/Domus-AI), but it has no dependency on that project or its application-specific policies.
@@ -12,9 +13,13 @@ Auctor was developed by extracting common logic from [Domus-AI](https://github.c
 Python 3.10 or newer is required. The distribution is `auctor-utils`; Python
 imports it as `Auctor`.
 
+The 0.4.5 release on PyPI predates the ready-wired `Auctor` object used in the
+examples below. Until the next release, install from a clone of this repository
+by running `python -m pip install ./python` from its root.
+
 ### Windows
 
-```sh
+```powershell
 py -m pip install --upgrade pip
 py -m pip install auctor-utils
 ```
@@ -36,7 +41,6 @@ python3 -m pip install auctor-utils
 ### Use an environment instead of a system-wide install
 
 Windows PowerShell:
-
 ```powershell
 py -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -122,7 +126,7 @@ component status.
 
 ## Python
 
-The current Python package requires Python 3.10 or newer. It is not yet published on PyPI.
+The current Python package requires Python 3.10 or newer.
 
 Use the ready-wired `Auctor` object for normal applications:
 

@@ -1,15 +1,4 @@
 #!/bin/sh
 
-set -e
-ROOT="$(git rev-parse --show-toplevel)"
-
-if python3 -c "import sys" >/dev/null 2>&1; then
-    python3 "$ROOT/tools/check_versions.py"
-elif python -c "import sys" >/dev/null 2>&1; then
-    python "$ROOT/tools/check_versions.py"
-elif py -3 -c "import sys" >/dev/null 2>&1; then
-    py -3 "$ROOT/tools/check_versions.py"
-else
-    echo "ERROR: No working Python interpreter found."
-    exit 1
-fi
+echo "Checking versions..."
+exec ${AUCTOR_PYTHON:?run through the pre-commit hook} "$(git rev-parse --show-toplevel)/tools/tasks.py" versions

@@ -7,9 +7,7 @@ from Auctor.Carmen.Cicero import Cicero
 from Auctor.Carmen.Herodotus import Herodotus, OperationHistory, OperationOutcome
 from Auctor.Scriptor.Lines import LineReader
 
-not_root = pytest.mark.skipif(
-    hasattr(os, "geteuid") and os.geteuid() == 0, reason="root ignores permission bits"
-)
+not_root = pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root ignores permission bits")
 posix_only = pytest.mark.skipif(sys.platform == "win32", reason="POSIX behavior")
 
 
@@ -23,6 +21,7 @@ def last(cicero):
 
 
 # Success
+
 
 def test_read_text_and_bytes(tmp_path, cicero):
     (tmp_path / "f.txt").write_bytes("héllo ☃".encode("utf-8"))
@@ -72,6 +71,7 @@ def test_bom_is_kept_unless_the_caller_chooses_utf8_sig(tmp_path, cicero):
 
 # max_bytes
 
+
 def test_max_bytes_boundary(tmp_path, cicero):
     (tmp_path / "f").write_bytes(b"abcd")
 
@@ -92,6 +92,7 @@ def test_max_bytes_zero(tmp_path, cicero):
 
 # read_chunk
 
+
 def test_read_chunk_bounds(tmp_path, cicero):
     (tmp_path / "f").write_bytes(b"0123456789")
 
@@ -104,6 +105,7 @@ def test_read_chunk_bounds(tmp_path, cicero):
 
 
 # Expected failures
+
 
 def test_missing_file(cicero):
     assert cicero.read_text("nope") is None
@@ -160,6 +162,7 @@ def test_decode_error_is_an_encoding_error(tmp_path, cicero):
 
 # Invalid arguments
 
+
 def test_invalid_arguments(cicero):
     with pytest.raises(TypeError):
         cicero.read_text(5)
@@ -207,6 +210,7 @@ def test_invalid_arguments_are_not_recorded(cicero):
 
 # Root and history
 
+
 def test_root_resolution_and_absolute_override(tmp_path):
     (tmp_path / "sub").mkdir()
     (tmp_path / "sub" / "a.txt").write_text("a")
@@ -252,6 +256,7 @@ def test_shared_history_gives_one_timeline(tmp_path):
 
 # Composition
 
+
 def test_text_feeds_a_line_reader(tmp_path, cicero):
     (tmp_path / "f").write_bytes(b"a\r\nb\n")
 
@@ -265,6 +270,7 @@ def test_text_feeds_a_line_reader(tmp_path, cicero):
 
 
 # open_lines
+
 
 def test_open_lines_returns_a_reader_that_keeps_line_endings(tmp_path, cicero):
     (tmp_path / "f").write_bytes(b"a\r\nb\rc\n\nd")

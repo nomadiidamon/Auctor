@@ -1,4 +1,5 @@
 """Run the Scriptor lines examples."""
+
 import sys
 from pathlib import Path
 

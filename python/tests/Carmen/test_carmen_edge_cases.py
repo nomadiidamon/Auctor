@@ -19,6 +19,7 @@ def symlinks(tmp_path):
 
 # Unicode
 
+
 def test_utf8_bom_is_kept_by_utf8_and_removed_by_utf8_sig(tmp_path):
     (tmp_path / "f").write_bytes(b"\xef\xbb\xbfhi")
     cicero = Cicero(tmp_path)
@@ -31,7 +32,7 @@ def test_utf8_bom_is_kept_by_utf8_and_removed_by_utf8_sig(tmp_path):
 
 def test_non_bmp_characters_round_trip_and_count_in_bytes(tmp_path):
     ovid, cicero = Ovid(tmp_path), Cicero(tmp_path)
-    text = "a\U0001F600b"
+    text = "a\U0001f600b"
 
     assert ovid.write_text("f", text) is True
     assert (tmp_path / "f").read_bytes() == b"a\xf0\x9f\x98\x80b"
@@ -70,6 +71,7 @@ def test_unencodable_text_fails_without_creating_the_file(tmp_path):
 
 # Line endings
 
+
 def test_cicero_open_lines_handles_cr_only_and_mixed_endings(tmp_path):
     (tmp_path / "cr").write_bytes(b"a\rb\rc")
     (tmp_path / "mixed").write_bytes(b"a\r\nb\nc\rd")
@@ -93,6 +95,7 @@ def test_ovid_write_lines_uses_the_requested_ending(tmp_path, newline):
 
 
 # Paths
+
 
 def test_spaces_and_non_ascii_names_work(tmp_path):
     ovid, cicero = Ovid(tmp_path, create_parents=True), Cicero(tmp_path)
@@ -139,6 +142,7 @@ def test_writing_through_a_dangling_link_creates_its_target(tmp_path, symlinks):
 
 # Limits
 
+
 def test_history_at_its_limit_drops_the_oldest_records(tmp_path):
     (tmp_path / "f").write_text("x", encoding="utf-8")
     history = OperationHistory(5)
@@ -169,6 +173,7 @@ def test_max_bytes_boundary_for_larger_files(tmp_path, size, limit, expected):
 
 
 # Concurrency
+
 
 def test_two_auctor_objects_work_in_parallel_without_sharing_history(tmp_path):
     errors = []

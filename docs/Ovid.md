@@ -1,11 +1,18 @@
 @addtogroup python_ovid
 @anchor ovid
 
-Ovid is the part of Carmen that writes and edits files. Every operation returns `True` on success and `False` after an expected failure. `Ovid` is an object with an optional `root`, a shared `OperationHistory`, an optional Livy category, and default write settings.
+Ovid is the part of Carmen that writes and edits files. Its name recalls the
+Roman poet Publius Ovidius Naso and his *Metamorphoses*, whose transformations
+echo the component's changes to file contents. Every operation returns `True`
+on success and `False` after an expected failure. `Ovid` is an object with an
+optional `root`, a shared `OperationHistory`, an optional Livy category, and
+default write settings.
 
 Ovid is implemented in Python. The C++ implementation is planned. See [Carmen](https://nomadiidamon.github.io/Auctor/carmen.html) for the conventions shared by all components.
 
 ## Constructing
+
+Illustrative constructor usage; see @ref ovid_01_write.py "ovid_01_write.py" for a runnable example:
 
 ```python
 from Auctor.Carmen.Ovid import Ovid
@@ -70,6 +77,8 @@ Appends and `truncate` always work in place and are not atomic. Without locking,
 - `replace_text` with no match returns `False` and writes nothing, so content and modification time are untouched. The outcome is `NO_MATCH`, logged at `warning`, so it does not become Livy's last failure.
 - The return value is a `bool`. The reason and the count (replacements made, or `1` for an insert) are in the history record. An optional `EditReport` argument receives the same `outcome` and `count`, and is filled in even when the history keeps nothing:
 
+Illustrative report usage; see @ref ovid_02_edit.py "ovid_02_edit.py" for a runnable example:
+
 ```python
 from Auctor.Carmen.Herodotus import EditReport
 
@@ -102,7 +111,7 @@ if not ovid.replace_text("notes.txt", "old", "new", report=report):
 
 ## History
 
-Every write and edit is recorded with the operation name, resolved path, outcome, and error text. `target` is always `None`. Content is never recorded. `Ovid` exposes `history`, `get_history()` and `get_last_operation()`. It has no `clear_history()`, because the history can be shared: clear through `Herodotus.clear_history()` or `history.clear()` on the object you own.
+Every write and edit is recorded with the operation name, resolved path, outcome, and error text. `target` is always `None`. File contents are not stored as a separate field, but parser errors can include source excerpts. `Ovid` exposes `history`, `get_history()` and `get_last_operation()`. It has no `clear_history()`, because the history can be shared: clear through `Herodotus.clear_history()` or `history.clear()` on the object you own.
 
 ## Settings
 
@@ -118,6 +127,8 @@ Every write and edit is recorded with the operation name, resolved path, outcome
 An instance reads these once when it is created. Constructor arguments override them, and per-call arguments override both.
 
 ## Composition with Cicero and Scriptor
+
+Illustrative composition; see @ref ovid_03_config_roundtrip.py "ovid_03_config_roundtrip.py" for a runnable example:
 
 ```python
 from Auctor.Carmen.Cicero import Cicero

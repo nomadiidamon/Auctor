@@ -11,7 +11,7 @@ samples = {
     "json lines": '{"a": 1}\n{"a": 2}\n',
     "xml": "<config><key>v</key></config>",
     "python": "import os\n\ndef run():\n    return os.getcwd()\n",
-    "cpp": '#include <vector>\nstd::vector<int> values;\n',
+    "cpp": "#include <vector>\nstd::vector<int> values;\n",
     "lua": "local function run()\n  return 1\nend\n",
     "yaml mapping": "name: Auctor\nitems:\n  - a\n  - b\n",
     "yaml list": "- one\n- two\n",

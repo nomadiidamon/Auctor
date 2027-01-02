@@ -1,4 +1,5 @@
 """Clean Python artifacts for Stylus.TTY; the shared clean tool covers the repository."""
+
 import subprocess
 import sys
 from pathlib import Path

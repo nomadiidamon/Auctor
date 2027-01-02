@@ -55,7 +55,10 @@ class Colors:
 
 ## @ingroup python_stylus_colors
 def Style(text: str, *codes: str) -> str:
-    """Wrap text in the given ANSI codes and reset; no codes returns the text unchanged."""
+    """Wrap text in the given ANSI codes and reset; no codes returns the text unchanged.
+
+    When codes are given, a non-string `text` or code raises `TypeError`.
+    """
     if not codes:
         return text
     return "".join(codes) + text + Colors.ENDC

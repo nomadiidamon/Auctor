@@ -1,4 +1,5 @@
 """Run the Carmen examples."""
+
 import sys
 from pathlib import Path
 

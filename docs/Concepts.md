@@ -26,6 +26,13 @@ Return types use each language's normal vocabulary while preserving the same sem
 
 The intended flow is to compose these responsibilities: read data with Carmen, interpret it with Scriptor, present or request input with Stylus, and record diagnostics with Livy. Applications remain responsible for their own policies and decisions.
 
+The component names draw on Latin writing terms and classical authors. Their
+individual references explain how each name relates to its responsibility:
+[Carmen](https://nomadiidamon.github.io/Auctor/carmen.html),
+[Scriptor](https://nomadiidamon.github.io/Auctor/scriptor.html),
+[Stylus](https://nomadiidamon.github.io/Auctor/stylus.html), and
+[Livy](https://nomadiidamon.github.io/Auctor/livy.html).
+
 ## Generic, not domain-specific
 
 Auctor APIs should describe reusable operations rather than encode meanings from a consuming application. Configuration access can read or set a key without knowing what it means. Runtime owns namespaced package defaults and their in-memory values; Scriptor.Config will inspect and update configuration content in memory. Carmen or the caller handles reading and writing external sources. Category names are selected by consumers. A filesystem root provides context but does not grant or restrict authority.

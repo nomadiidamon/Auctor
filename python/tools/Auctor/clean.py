@@ -1,4 +1,5 @@
 """Clean Python artifacts produced by Auctor root tests."""
+
 import subprocess
 import sys
 from pathlib import Path

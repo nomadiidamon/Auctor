@@ -73,7 +73,32 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-The `dev` extra currently installs pytest. These commands use the package's configured test discovery and do not install linters or formatters.
+The `dev` extra installs pytest, chardet, PyYAML, mypy and Ruff. These commands
+use the package's configured test discovery.
+
+### Lint and format
+
+[Ruff](https://docs.astral.sh/ruff/) is the formatter and linter; its settings
+are in `ruff.toml`. From the repository root:
+
+```sh
+python tools/lint.py          # list the files that need adjustment
+python tools/lint.py --fix    # fix them in place
+```
+
+Both accept specific files or folders. `--check` is the default.
+
+### Pre-commit hooks and shared tasks
+
+Install the hooks once with `scripts/InstallHooks.bat` (Windows) or
+`sh scripts/install-hooks.sh` (macOS/Linux), and run the installer again after
+the hooks change. They reject merge conflict markers, non-UTF-8 files, version
+mismatches, test failures and lint findings. Set `SKIP_TESTS=1` or `SKIP_LINT=1`
+to bypass the last two.
+
+The hooks and GitHub workflows share their commands through `tools/tasks.py`;
+run `python tools/tasks.py --help` to list them. Change a command there so that
+local and CI runs stay the same.
 
 ### Generate Python documentation
 
@@ -86,6 +111,8 @@ python tools/GenerateDocumentation.py
 
 The script uses the project's Doxyfile and writes the generated HTML and LaTeX
 to `docs/generated/`. Open `docs/generated/html/index.html` to view the site.
+Links to the published documentation are rewritten to the matching local pages,
+so browsing stays within your build.
 To remove its generated files, run:
 
 ```sh
@@ -94,7 +121,7 @@ python tools/RemoveGeneratedDocumentation.py
 
 Cleanup preserves untracked files and refuses to remove generated files that
 have been modified. The source templates in `docs/html/` are never removed.
-The documentation deployment workflow runs Doxygen directly, checks source
+The documentation deployment workflow runs Doxygen 1.16.1 directly, checks source
 encoding, and runs the documentation tests before publishing HTML and a PDF.
 Doxygen warnings are shown in the workflow logs without failing the build.
 

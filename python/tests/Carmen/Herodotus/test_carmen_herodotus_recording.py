@@ -1,5 +1,6 @@
-import pytest
 import errno
+
+import pytest
 
 from Auctor.Carmen.Herodotus import OperationHistory, OperationOutcome
 from Auctor.Carmen.Herodotus._recording import Done, OperationFailed, Recorder, classify

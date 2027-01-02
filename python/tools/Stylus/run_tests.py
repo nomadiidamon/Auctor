@@ -1,4 +1,5 @@
 """Run every Stylus sub-suite in order; extra arguments are passed to pytest."""
+
 import os
 import subprocess
 import sys
@@ -16,9 +17,7 @@ def main() -> int:
     env = {**os.environ, "AUCTOR_TEST_APPEND": "1"}
     rc = 0
     for name in SUBMODULES:
-        result = subprocess.call(
-            [sys.executable, str(TOOLS_DIR / name / "run_tests.py"), *sys.argv[1:]], env=env
-        )
+        result = subprocess.call([sys.executable, str(TOOLS_DIR / name / "run_tests.py"), *sys.argv[1:]], env=env)
         rc = rc or result
     return rc
 
