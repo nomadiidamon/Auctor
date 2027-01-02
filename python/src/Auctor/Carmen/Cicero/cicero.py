@@ -52,7 +52,9 @@ class Cicero:
     raises `TypeError` or `ValueError` for invalid inputs and `LookupError` for
     unknown encodings or error handlers, before an operation is recorded.
     Config-specific validation may instead be recorded as a failure; unexpected
-    exceptions may propagate.
+    exceptions may propagate: for example, a path containing a null character
+    raises `ValueError`, and a document nested beyond Python's recursion limit
+    raises `RecursionError`.
     """
 
     ## @ingroup python_cicero

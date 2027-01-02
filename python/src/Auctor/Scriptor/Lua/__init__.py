@@ -19,7 +19,10 @@ _MARKERS = (
 
 ## @ingroup python_scriptor_lua
 def looks_like(content: str) -> bool:
-    """Return True when content contains a strong Lua marker."""
+    """Return True when content contains a strong Lua marker.
+
+    Raise `TypeError` if `content` is not text.
+    """
     return any(marker.search(content) for marker in _MARKERS)
 
 

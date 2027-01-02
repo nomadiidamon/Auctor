@@ -19,7 +19,11 @@ class FileLock:
 
     ## @ingroup python_herodotus
     def __init__(self, path: str | os.PathLike[str], timeout: float | None = None) -> None:
-        """Create a lock for the given sidecar path and default timeout in seconds."""
+        """Create a lock for the given sidecar path and default timeout in seconds.
+
+        A non-text path or non-numeric timeout raises `TypeError`; a negative
+        timeout raises `ValueError`.
+        """
         target = os.fspath(path)
         if not isinstance(target, str):
             raise TypeError("path must be a str or os.PathLike")
@@ -54,7 +58,8 @@ class FileLock:
 
         None uses the instance timeout; if that is also None, wait without a
         deadline. An already acquired instance returns True immediately.
-        Other locking and filesystem errors propagate.
+        A non-numeric timeout raises `TypeError` and a negative one raises
+        `ValueError`. Other locking and filesystem errors propagate.
         """
         if self._acquired:
             return True

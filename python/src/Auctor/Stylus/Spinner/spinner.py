@@ -28,7 +28,11 @@ _JOIN_TIMEOUT = 1.0
 
 ## @ingroup python_stylus_spinner
 def format_elapsed(seconds: float) -> str:
-    """Return elapsed seconds as `12.3s`, or `1m 05s` from one minute up."""
+    """Return elapsed seconds as `12.3s`, or `1m 05s` from one minute up.
+
+    Raise `TypeError` for a non-number, `ValueError` for NaN, and `OverflowError`
+    for positive infinity.
+    """
     if seconds < 60:
         return f"{seconds:.1f}s"
     minutes, rest = divmod(int(seconds), 60)
@@ -59,7 +63,7 @@ class Spinner:
     picks up new frames on its next tick, the others on the next stop.
     Construction raises `ValueError` for a nonpositive interval, an empty or
     invalid frame sequence, or a stop frame or final message that is neither a
-    string nor `None`. Non-iterable frames can raise `TypeError`.
+    string nor `None`. A non-numeric interval or non-iterable frames raise `TypeError`.
     """
 
     ## @ingroup python_stylus_spinner
@@ -200,6 +204,8 @@ class Spinner:
         replaced by the total time spun. Does nothing if no worker is registered. If
         the worker remains blocked past the join timeout, leave it and the line alone.
         Stream `OSError` and `ValueError` during final output are suppressed.
+        `final_message` is not type-checked: a non-string raises `AttributeError`
+        after the worker has stopped.
         """
         with self._lifecycle:
             thread = self._thread

@@ -13,6 +13,7 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "docs" / "generated"
 MANIFEST = ".auctor-generated-documentation.json"
+PUBLISHED_LINK = re.compile(rb'href="https://nomadiidamon\.github\.io/Auctor/([^"#?]*)([#?][^"]*)?"')
 
 
 def digest(path: Path) -> str:
@@ -117,6 +118,27 @@ def fix_latex_anchors(latex: Path) -> None:
             path.write_bytes(text.encode("utf-8", errors="surrogateescape"))
 
 
+def localize_links(html: Path) -> None:
+    """Point links to the published site at the matching local pages.
+
+    The sources use published URLs so they work on GitHub and PyPI. Following
+    one from a local build would switch to the deployed, possibly older, site.
+    Links without a local page are left unchanged.
+    """
+
+    def localize(match: re.Match[bytes]) -> bytes:
+        name = match[1].decode("utf-8") or "index.html"
+        if not (html / name).is_file():
+            return match[0]
+        return b'href="' + name.encode("utf-8") + (match[2] or b"") + b'"'
+
+    for path in html.glob("*.html"):
+        original = path.read_bytes()
+        text = PUBLISHED_LINK.sub(localize, original)
+        if text != original:
+            path.write_bytes(text)
+
+
 def generate() -> None:
     executable = shutil.which("doxygen")
     if executable is None:
@@ -137,6 +159,7 @@ def generate() -> None:
         )
         subprocess.run([executable, "-"], input=config, text=True, cwd=ROOT, check=True)
         fix_latex_anchors(staging / "latex")
+        localize_links(staging / "html")
         generated = {
             path.relative_to(staging).as_posix(): digest(path) for path in staging.rglob("*") if path.is_file()
         }

@@ -38,7 +38,12 @@ class Livy:
     """A logging/accounting context with instance-specific last-failure state.
 
     Construction raises `ValueError` for an empty or non-string name and
-    `TypeError` if `enable_logging` is not a bool.
+    `TypeError` if `enable_logging` is not a bool. The path is not checked until
+    the log is opened.
+
+    Logging before `initialize()` opens the log implicitly and warns with
+    `RuntimeWarning` the first time in a process; an invalid path then raises as
+    it does from `initialize()`.
     """
 
     ## @ingroup python_livy
@@ -71,7 +76,8 @@ class Livy:
         """Open log output, returning `True` on success or when logging is disabled.
 
         Return `False` and record a failure if opening the log raises `OSError`.
-        Repeated calls leave an existing handler in place.
+        A path of the wrong type raises `TypeError`, and one containing a null
+        character raises `ValueError`. Repeated calls leave an existing handler in place.
         """
         with self._lock:
             if not self._enable_logging:

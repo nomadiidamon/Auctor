@@ -20,8 +20,8 @@ class LineReader:
     line keeps its terminator and joining every line rebuilds the text exactly.
     Text that ends with a line break has no trailing empty line.
 
-    Construction takes a string and reading cannot fail: the end of the text is
-    reported with ``None``, not an exception. The reader holds the text it was
+    Construction raises ``TypeError`` unless given a string. Reading cannot
+    fail: the end of the text is reported with ``None``, not an exception. The reader holds the text it was
     given, so memory use equals the text size.
     """
 

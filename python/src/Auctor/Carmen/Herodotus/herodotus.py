@@ -85,6 +85,8 @@ class Herodotus:
     `root` is path context (`root / path`), not authorization: absolute paths
     replace it and `..` is allowed. Expected failures return `False`, `None`,
     or an empty list; invalid arguments raise `TypeError` or `ValueError`.
+    Except for `exists` and the `is_*` predicates, which return `False`, a path
+    containing a null character raises `ValueError`.
     """
 
     ## @ingroup python_herodotus
@@ -99,7 +101,9 @@ class Herodotus:
         """Initialize path context, history, logging and optional locking.
 
         Invalid root, history, livy or lock types raise `TypeError`; an empty
-        root string raises `ValueError`.
+        root string raises `ValueError`. `environment` supplies only `LOCK`:
+        without `history`, the history limit comes from the Auctor environment,
+        where an invalid `MAX_HISTORY` raises `TypeError` or `ValueError`.
         """
         self._root = validate_root(root)
         settings = dict(environment) if environment is not None else get_auctor_environment("Carmen.Herodotus")
@@ -192,6 +196,9 @@ class Herodotus:
         Return an empty list after expected discovery failures. Raise
         `TypeError` for a non-string `pattern`, `ValueError` for an empty or
         absolute pattern, or path validation errors documented by Herodotus.
+        On Windows, a pattern with only a drive or only a leading separator
+        raises `NotImplementedError`. Other patterns that `pathlib` rejects may
+        raise its exception.
         """
         resolved = resolve_path(self._root, path)
         if not isinstance(pattern, str):
@@ -343,7 +350,8 @@ class Herodotus:
 
         Return `True` on success and `False` after an expected filesystem
         failure. Invalid source/destination types raise `TypeError`; invalid
-        paths raise `ValueError`.
+        paths raise `ValueError`. With locking enabled and `overwrite=False`,
+        wait without a timeout for the destination's sidecar lock.
         """
         src = resolve_path(self._root, source)
         dst = resolve_path(self._root, destination)
@@ -383,7 +391,8 @@ class Herodotus:
         """Return whether a resolved path is beneath `root`.
 
         This checks a path relationship; it does not provide sandboxing or
-        authorization. Raise `ValueError` if `root` is `None`.
+        authorization. Raise `TypeError` for an invalid root or path type, and
+        `ValueError` if `root` is `None` or either path is empty.
         """
         base = validate_root(root)
         candidate = resolve_path(base, path)

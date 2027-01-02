@@ -62,6 +62,11 @@ class TTY:
         stream: TextIO | None = None,
         environment: Mapping[str, object] | None = None,
     ) -> None:
+        """Inspect `stream`, or the current `sys.stdout`, using a copy of the settings.
+
+        Settings default to the shared Stylus.TTY environment. An `environment`
+        that cannot be converted to a dict raises TypeError or ValueError.
+        """
         self._stream = stream
         self._settings = dict(environment) if environment is not None else dict(get_auctor_environment("Stylus.TTY"))
 

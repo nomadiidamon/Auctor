@@ -54,6 +54,8 @@ class FormatDetection:
 
     Set ``format`` for a detected result, ``candidates`` for an ambiguous
     result, or neither for an unknown result. Detection never guesses.
+    Construction raises ``ValueError`` if both are set, or if the candidates are
+    a single format or contain duplicates.
     """
 
     ## @brief Detected format, or None when detection is not conclusive.

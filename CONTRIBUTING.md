@@ -111,6 +111,8 @@ python tools/GenerateDocumentation.py
 
 The script uses the project's Doxyfile and writes the generated HTML and LaTeX
 to `docs/generated/`. Open `docs/generated/html/index.html` to view the site.
+Links to the published documentation are rewritten to the matching local pages,
+so browsing stays within your build.
 To remove its generated files, run:
 
 ```sh
@@ -119,7 +121,7 @@ python tools/RemoveGeneratedDocumentation.py
 
 Cleanup preserves untracked files and refuses to remove generated files that
 have been modified. The source templates in `docs/html/` are never removed.
-The documentation deployment workflow runs Doxygen directly, checks source
+The documentation deployment workflow runs Doxygen 1.16.1 directly, checks source
 encoding, and runs the documentation tests before publishing HTML and a PDF.
 Doxygen warnings are shown in the workflow logs without failing the build.
 

@@ -30,7 +30,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - The READMEs state that the PyPI 0.4.5 release predates the `Auctor` object and explain how to install from a clone.
 - Clarified the classical and Latin-inspired component names and how they relate to each component's responsibilities.
 - Expanded Python API docstrings and linked illustrative snippets to runnable examples, including clarification that diagnostic errors can contain source excerpts.
-- Completed the A1 public-reference docstring audit: return values and success/failure sentinels are explicit across the facade, Runtime, Carmen, Scriptor, Livy, and Stylus APIs.
+- Completed the public-reference docstring audit: return values, success/failure sentinels and raised exceptions are documented across the facade, Runtime, Carmen, Scriptor, Livy, and Stylus APIs. Corrected descriptions of `Auctor.start()` with an injected Livy and of malformed INI handling in `Ovid` config edits.
 - Release builds run the tests and documentation workflows for the same ref; PyPI publishing requires both checks and a successful package build. Manual builds do not publish.
 - Documentation verification runs separately from GitHub Pages deployment, allowing release builds to verify the documentation without deploying it.
 - Python build metadata now comes from `project.ini`, which is included in source distributions.

@@ -37,7 +37,9 @@ class Auctor:
         """Create a facade with optional root, logging, environment, and shared services.
 
         Invalid root, name, logging arguments, or shared services raise TypeError
-        or ValueError. Invalid environment overrides raise ValueError.
+        or ValueError. A malformed override mapping, key, or non-scalar value raises
+        ValueError. An unusable Carmen.Herodotus.MAX_HISTORY raises TypeError or
+        ValueError; other component settings are checked when first used.
         """
         if not isinstance(name, str) or not name:
             raise ValueError("name must be a non-empty string")
@@ -112,7 +114,10 @@ class Auctor:
     ## @ingroup python_auctor
     @property
     def cicero(self) -> Cicero:
-        """Return the Cicero reader, creating it on first access."""
+        """Return the Cicero reader, creating it on first access.
+
+        Invalid Carmen.Cicero settings raise TypeError, ValueError, or LookupError.
+        """
         if self._cicero is None:
             settings = self._runtime.get_auctor_environment("Carmen.Cicero")
             self._cicero = Cicero(
@@ -127,7 +132,10 @@ class Auctor:
     ## @ingroup python_auctor
     @property
     def ovid(self) -> Ovid:
-        """Return the Ovid writer, creating it on first access."""
+        """Return the Ovid writer, creating it on first access.
+
+        Invalid Carmen.Ovid settings raise TypeError, ValueError, or LookupError.
+        """
         if self._ovid is None:
             settings = self._runtime.get_auctor_environment("Carmen.Ovid")
             self._ovid = Ovid(
@@ -142,7 +150,10 @@ class Auctor:
     ## @ingroup python_auctor
     @property
     def herodotus(self) -> Herodotus:
-        """Return the Herodotus filesystem utility, creating it on first access."""
+        """Return the Herodotus filesystem utility, creating it on first access.
+
+        Invalid Carmen.Herodotus settings raise TypeError or ValueError.
+        """
         if self._herodotus is None:
             settings = self._runtime.get_auctor_environment("Carmen.Herodotus")
             self._herodotus = Herodotus(
@@ -171,10 +182,10 @@ class Auctor:
     def start(self) -> bool:
         """Start this facade and return whether Livy is ready.
 
-        The first successful call initializes Livy when logging is enabled.
-        Repeated calls return `True` without restarting it. Initialization
-        failure returns `False`; injected Livy instances are not initialized
-        by this method.
+        The first successful call initializes Livy, including an injected one,
+        when this object's logging is enabled. Repeated calls return `True`
+        without restarting it. An `OSError` while opening the log returns `False`;
+        an injected Livy with an invalid path can raise `TypeError` or `ValueError`.
         """
         if self._started:
             return True

@@ -22,8 +22,9 @@ def parse_json(content: str | bytes | bytearray, *, strict: bool = False) -> Any
     """Return the value parsed from one JSON document.
 
     Strict mode rejects NaN and infinity constants. Raise `json.JSONDecodeError`
-    for malformed JSON, `ValueError` for strict named constants, and `TypeError`
-    for unsupported input types.
+    for malformed JSON, `ValueError` for strict named constants, `TypeError`
+    for unsupported input types, and `RecursionError` for input nested beyond
+    Python's recursion limit.
     """
     if strict:
         return json.loads(content, parse_constant=_reject_json_constant)
@@ -41,8 +42,9 @@ def serialize_json(
     """Return a JSON string for value.
 
     Strict mode rejects NaN and infinity values. Raise `TypeError` for
-    unsupported values or non-integer `indent`, and `ValueError` for circular
-    references or other invalid serialization state.
+    unsupported values or an `indent` that is not an int, str, or None,
+    `ValueError` for circular references or other invalid serialization state,
+    and `RecursionError` for values nested beyond Python's recursion limit.
     """
     return json.dumps(value, indent=indent, sort_keys=sort_keys, allow_nan=not strict)
 

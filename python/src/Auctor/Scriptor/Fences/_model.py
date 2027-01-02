@@ -267,6 +267,8 @@ def detect_fence_format(fence: Fence | str) -> FenceFormat | None:
     """Identify a fence's format from its language tag, then its content.
 
     Return None when the format is unknown or ambiguous; detection never guesses.
+    Raise `TypeError` for an input that is neither a fence nor text. Content
+    inspection can raise `RecursionError` for very deeply nested data.
     """
     content = fence.content if isinstance(fence, Fence) else fence
     if isinstance(fence, Fence):

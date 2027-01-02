@@ -24,14 +24,11 @@ CI passes on the latest Ubuntu, Windows and macOS with Python 3.10 to 3.14, incl
 
 The reference pages should be approachable without prior knowledge of the design. The aim is that a new user can succeed from the README alone.
 
-### A1. Reference clean-up
-
-- Complete the audit of public function and class docstrings for accurate success, failure and exception details, including Scriptor and inherited or re-exported APIs.
-
 ### A2. Documentation checks
 
-- Verify PDF compilation and the updated deployment workflow in GitHub Actions. The local PDF builds without duplicate-reference warnings.
-- Have someone who has not seen the project follow the README and report where they got stuck.
+- Verify PDF compilation and the updated deployment workflow in GitHub Actions. The local PDF builds without duplicate-reference or undefined-reference warnings.
+- After deployment, check the README documentation links. The Task guides link (`read_write_guide.html`) returns 404 on the currently published site.
+- Have someone who has not seen the project follow the README and report where they got stuck. An AI trial run completed the quickstart, failure, config and logging tasks, but does not replace a human reader.
 
 ## B. Lower priority: release polish
 

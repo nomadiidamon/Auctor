@@ -77,7 +77,8 @@ def parse_xml(content: str, *, decode: Callable[[str], Any] | None = None) -> di
 
     Raise ``ValueError`` for rejected declarations or malformed XML, wrapping
     ``xml.etree.ElementTree.ParseError`` for malformed XML. Invalid input types
-    and exceptions from ``decode`` propagate; no failure sentinel is returned.
+    and exceptions from ``decode`` propagate, as does ``RecursionError`` for
+    very deeply nested documents; no failure sentinel is returned.
     """
     if _DECLARATIONS.search(content):
         raise ValueError("XML DOCTYPE and ENTITY declarations are not supported")
@@ -135,8 +136,9 @@ def serialize_xml(data: Any, *, encode: Callable[[Any], str] | None = None) -> s
     not match ``[A-Za-z_][\\w.\\-]*``, unsupported scalar values, nested lists as
     mapping children, or characters XML cannot represent. This name check is not
     complete XML name validation and may allow invalid XML names.
-    Exceptions from ``encode`` and invalid callback results propagate; no failure
-    sentinel is returned.
+    Exceptions from ``encode`` and invalid callback results propagate, as does
+    ``RecursionError`` for very deeply nested values; no failure sentinel is
+    returned.
     """
     if isinstance(data, Mapping) and len(data) == 1:
         ((tag, value),) = data.items()

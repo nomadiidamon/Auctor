@@ -71,7 +71,8 @@ def detect_format(
     inspection. Assignment-only INI and ENV content is reported as ambiguous.
     No filesystem operations are performed. Return a `FormatDetection` result.
     Raise `TypeError` if `content` or `filename` has the wrong type and
-    `ValueError` if a string `format_hint` is unsupported.
+    `ValueError` if `format_hint` is unsupported. Content inspection raises
+    `RecursionError` for JSON nested beyond Python's recursion limit.
     """
     if content is not None and not isinstance(content, str):
         raise TypeError("content must be a string or None")

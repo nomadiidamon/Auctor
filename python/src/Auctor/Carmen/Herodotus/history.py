@@ -170,7 +170,11 @@ class OperationHistory:
         max_records: Optional[int] = None,
         environment: Optional[Mapping[str, object]] = None,
     ) -> None:
-        """Create a history using the supplied limit or the environment default."""
+        """Create a history using the supplied limit or the environment default.
+
+        A limit that is not an integer raises `TypeError`; a negative limit
+        raises `ValueError`.
+        """
         if max_records is None:
             settings: Mapping[str, Any] = (
                 dict(environment) if environment is not None else get_auctor_environment("Carmen.Herodotus")
@@ -256,6 +260,7 @@ class OperationHistory:
 
         The requested path is converted through Path and compared exactly to
         the stored path string. None leaves the corresponding criterion unset.
+        A path of an unsupported type raises `TypeError`.
         """
         wanted_path = None if path is None else str(Path(path))
         return tuple(

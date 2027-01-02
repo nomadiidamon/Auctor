@@ -124,7 +124,9 @@ class Ovid:
     must be nonempty strings or path-like objects and destination strings must
     not end in a separator. Serialization and config processing can instead
     convert `TypeError` or `ValueError` into recorded failures. Unexpected
-    exceptions may propagate. By default a write goes through a temporary file
+    exceptions may propagate: for example, a path containing a null character
+    raises `ValueError`, and data nested beyond Python's recursion limit raises
+    `RecursionError`. By default a write goes through a temporary file
     in the destination directory and replaces the destination only once fully
     written, so an existing file is never left half-written. Text is encoded
     without newline translation. `root` is path context, not authorization.
@@ -532,8 +534,8 @@ class Ovid:
         an expected file, encoding, or lock failure occurs. Invalid path, key,
         section, or format-hint types raise `TypeError`; an invalid path raises
         `ValueError`. The format hint also accepts `ContentFormat`. Config
-        processing `TypeError` and `ValueError` are recorded failures; malformed
-        INI may raise `configparser.Error`, which propagates.
+        processing `TypeError` and `ValueError`, including malformed content,
+        are recorded failures.
         """
         return self._edit_config(path, "set_config_value", "set", key, value, section, format_hint)
 
@@ -552,8 +554,8 @@ class Ovid:
         expected file, encoding, or lock failure. Invalid path, key, section, or
         format-hint types raise `TypeError`; an invalid path raises `ValueError`.
         The format hint also accepts `ContentFormat`. Config processing
-        `TypeError` and `ValueError` are recorded failures; malformed INI may
-        raise `configparser.Error`, which propagates.
+        `TypeError` and `ValueError`, including malformed content, are recorded
+        failures.
         """
         return self._edit_config(path, "add_config_entry", "add", key, value, section, format_hint)
 

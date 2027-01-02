@@ -13,7 +13,10 @@ TAGS = frozenset({"python", "py", "python3"})
 
 ## @ingroup python_scriptor_python
 def looks_like(content: str) -> bool:
-    """Return True when content parses as Python and defines or imports something."""
+    """Return True when content parses as Python and defines or imports something.
+
+    Invalid syntax returns False. An unsupported content type raises `TypeError`.
+    """
     try:
         tree = ast.parse(content)
     except (SyntaxError, ValueError):

@@ -142,6 +142,24 @@ def test_latex_anchor_cleanup_keeps_one_target_and_other_labels(tools, tmp_path)
     assert "\\label{group__a_1ga}" in text
 
 
+def test_published_links_with_local_pages_become_relative(tools, tmp_path):
+    generate = tools[0]
+    site = "https://nomadiidamon.github.io/Auctor/"
+    (tmp_path / "index.html").write_text("", encoding="utf-8")
+    (tmp_path / "carmen.html").write_text("", encoding="utf-8")
+    page = tmp_path / "page.html"
+    page.write_text(
+        f'<a href="{site}carmen.html#history"></a><a href="{site}"></a><a href="{site}Auctor.pdf"></a>',
+        encoding="utf-8",
+    )
+
+    generate.localize_links(tmp_path)
+
+    assert page.read_text(encoding="utf-8") == (
+        f'<a href="carmen.html#history"></a><a href="index.html"></a><a href="{site}Auctor.pdf"></a>'
+    )
+
+
 def test_missing_manifest_preserves_unmanaged_output(tools):
     _, remove, _, output = tools
     output.mkdir(parents=True)

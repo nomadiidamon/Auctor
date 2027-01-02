@@ -48,6 +48,11 @@ class Runtime:
         self,
         providers: Iterable[Callable[[], EnvironmentDefaults]] | None = None,
     ) -> None:
+        """Create an uninitialized Runtime; `None` selects the package defaults.
+
+        A non-iterable `providers` raises TypeError. Providers are not called until
+        the settings are first needed.
+        """
         self._providers = tuple(providers) if providers is not None else None
         self._lock = threading.RLock()
         self._initialized = False
@@ -59,7 +64,9 @@ class Runtime:
         """Load defaults once, apply supplied overrides, and return None.
 
         Invalid override mappings, dotted keys, or non-scalar values raise
-        ValueError. Errors raised by a defaults provider propagate to the caller.
+        ValueError. Errors raised by a defaults provider propagate to the caller;
+        a provider returning the wrong type raises TypeError, and duplicate keys
+        raise ValueError.
         """
         with self._lock:
             if not self._initialized:
